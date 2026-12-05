@@ -31,7 +31,7 @@ const OrdersAndSubscriptions = () => {
   // `AppBar` owns the top safe-area inset, so this shell (and the nested
   // `OrderHistory`) take no top edge of their own.
   return (
-    <Screen background="base" edges={[]}>
+    <Screen background="page" edges={[]}>
       <AppBar title={tab === 'orders' ? 'My Orders' : 'Meal Plans'} onBack={() => navigation.goBack()} />
 
       <View style={styles.segment} accessibilityRole="tablist">
@@ -69,6 +69,7 @@ const createStyles = (theme: ReturnType<typeof useTheme>) => StyleSheet.create({
     flexDirection: 'row',
     marginHorizontal: theme.layout.screenPadding,
     marginTop: theme.spacing.sm,
+    marginBottom: theme.spacing.xs,
     padding: 4,
     borderRadius: theme.radius.pill,
     backgroundColor: theme.colors.surface.subtle,

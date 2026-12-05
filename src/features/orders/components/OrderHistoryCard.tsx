@@ -71,7 +71,7 @@ const OrderHistoryCard: React.FC<OrderHistoryCardProps> = ({
           </View>
         </View>
 
-        {onReorder || (order.status === 'DELIVERED' && !order.isRated && onRate) ? (
+        {(order.canReorder && onReorder) || (order.status === 'DELIVERED' && !order.isRated && onRate) ? (
           <>
             <Divider spacing={theme.spacing.md} />
             <View style={styles.actions}>

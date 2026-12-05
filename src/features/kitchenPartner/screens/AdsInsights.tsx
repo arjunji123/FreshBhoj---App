@@ -74,23 +74,47 @@ const AdsInsights = () => {
     });
   };
 
-  const handleApply = (suggestion: CampaignSuggestion) => {
+  const runApply = (suggestion: CampaignSuggestion) => {
     applySuggestion.mutate(suggestion.id, {
       onError: (error) =>
         AppAlert.alert('Could not apply suggestion', error instanceof KitchenApiError ? error.message : 'Please try again.'),
     });
   };
 
+  const handleApply = (suggestion: CampaignSuggestion) => {
+    if (applySuggestion.isPending || applySelectedPending) return;
+    // A suggestion with a cost is paid from the wallet when applied — make that explicit first.
+    if (MECHANICAL_TYPES.has(suggestion.type) && suggestion.impact.costRs > 0) {
+      AppAlert.alert('Apply this suggestion?', `This charges ${formatRupees(suggestion.impact.costRs)} from your wallet.`, [
+        { text: 'Cancel', style: 'cancel' },
+        { text: 'Apply', onPress: () => runApply(suggestion) },
+      ]);
+      return;
+    }
+    runApply(suggestion);
+  };
+
   const [applySelectedPending, setApplySelectedPending] = useState(false);
 
   const handleApplySelected = async () => {
+    if (applySelectedPending) return;
     setApplySelectedPending(true);
+    // One at a time: several suggestions can touch the same campaign (and the wallet), so don't race them.
+    const applied = new Set<string>();
     try {
-      await Promise.all(selectedSuggestions.map((suggestion) => applySuggestion.mutateAsync(suggestion.id)));
+      for (const suggestion of selectedSuggestions) {
+        await applySuggestion.mutateAsync(suggestion.id);
+        applied.add(suggestion.id);
+      }
       setSelectedIds(new Set());
       compareSheetRef.current?.close();
     } catch (error) {
-      AppAlert.alert('Could not apply the selected suggestions', error instanceof KitchenApiError ? error.message : 'Please try again.');
+      // Keep only the ones that did not go through selected, so a retry doesn't re-apply the rest.
+      setSelectedIds((prev) => new Set([...prev].filter((id) => !applied.has(id))));
+      AppAlert.alert(
+        applied.size > 0 ? `Applied ${applied.size}, but one failed` : 'Could not apply the selected suggestions',
+        error instanceof KitchenApiError ? error.message : 'Please try again.',
+      );
     } finally {
       setApplySelectedPending(false);
     }
@@ -249,7 +273,14 @@ function SuggestionCard({
   return (
     <Card style={styles.card} onPress={onPress}>
       <View style={styles.topRow}>
-        <TouchableOpacity onPress={onToggleSelect} hitSlop={theme.layout.hitSlop} style={styles.checkbox}>
+        <TouchableOpacity
+          onPress={onToggleSelect}
+          hitSlop={theme.layout.hitSlop}
+          style={styles.checkbox}
+          accessibilityRole="checkbox"
+          accessibilityState={{ checked: isSelected }}
+          accessibilityLabel="Select for comparison"
+        >
           {isSelected ? (
             <SquareCheck size={20} color={theme.colors.brand.primary} />
           ) : (

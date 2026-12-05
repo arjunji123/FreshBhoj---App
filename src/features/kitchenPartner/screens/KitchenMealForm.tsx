@@ -1,12 +1,13 @@
 import { AppAlert } from '@components/AppAlert';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Image, ScrollView, StyleSheet, Switch, Text, TouchableOpacity, View } from 'react-native';
 import { launchImageLibrary } from 'react-native-image-picker';
 import { Plus, Sparkles, Trash2, X } from 'lucide-react-native';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { theme } from '@app/theme/index';
-import { AppBar, Badge, Button, Card, Chip, ChipRow, Input, Screen } from '@components/ui';
+import { AppBar, Badge, Button, Card, Chip, ChipRow, EmptyState, Input, Screen } from '@components/ui';
+import Loader from '@components/ui/Loader';
 import type { KitchenPartnerNavigation } from '@app/navigation/navigation.types';
 import AiDishDrafts from '../components/AiDishDrafts';
 import { KitchenApiError } from '../api/kitchenClient';
@@ -86,8 +87,12 @@ const KitchenMealForm = () => {
   const [isJainAvailable, setIsJainAvailable] = useState(false);
   const [customizationGroups, setCustomizationGroups] = useState<MealCustomizationGroup[]>([]);
 
+  // Hydrate the form once per dish. Re-running on every refetch of the menu
+  // would overwrite whatever the owner has typed since opening the screen.
+  const hydratedFor = useRef<string | null>(null);
   useEffect(() => {
-    if (existing) {
+    if (existing && hydratedFor.current !== existing.id) {
+      hydratedFor.current = existing.id;
       setName(existing.name);
       setDescription(existing.description ?? '');
       setPrice(String(existing.price));
@@ -132,6 +137,7 @@ const KitchenMealForm = () => {
   const isSaveBlocked = isSaving || upload.isPending || deleteMeal.isPending;
 
   const handlePickPhoto = async () => {
+    if (upload.isPending) return;
     if (images.length >= MAX_PHOTOS) {
       AppAlert.alert('Photo limit reached', `You can add up to ${MAX_PHOTOS} photos per dish.`);
       return;
@@ -211,6 +217,10 @@ const KitchenMealForm = () => {
       AppAlert.alert('Check the prep time', 'Prep time must be a whole number of minutes between 1 and 180.');
       return;
     }
+    if (isAvailable && !(Number(calories) > 0 && Number(proteinG) > 0)) {
+      AppAlert.alert('Add nutrition to publish', 'Enter calories and protein (or use AI analysis) before making this dish visible to customers.');
+      return;
+    }
     const cleanGroups = customizationGroups
       .filter((group) => group.name.trim())
       .map((group) => ({
@@ -264,6 +274,24 @@ const KitchenMealForm = () => {
       create.mutate(input, { onSuccess, onError });
     }
   };
+
+  // Editing: wait for the dish to arrive so a save can't overwrite it with blank fields.
+  if (mealId && !existing) {
+    return (
+      <Screen background="page" edges={[]}>
+        <AppBar title="Edit dish" onBack={() => navigation.goBack()} />
+        <View style={styles.centerState}>
+          {menu.isError ? (
+            <EmptyState title="Could not load this dish" description="Check your connection and try again." actionLabel="Retry" onAction={() => menu.refetch()} />
+          ) : menu.isLoading ? (
+            <Loader color={theme.colors.brand.primary} />
+          ) : (
+            <EmptyState title="Dish not found" description="It may have been removed." actionLabel="Go back" onAction={() => navigation.goBack()} />
+          )}
+        </View>
+      </Screen>
+    );
+  }
 
   return (
     <Screen background="page" edges={[]}>
@@ -678,6 +706,7 @@ function CustomizationGroupEditor({
 export default KitchenMealForm;
 
 const styles = StyleSheet.create({
+  centerState: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: theme.layout.screenPadding },
   scroll: { paddingHorizontal: theme.layout.screenPadding, paddingBottom: theme.spacing.paddings.xxl, paddingTop: theme.spacing.paddings.sm },
   photoStrip: { gap: theme.spacing.paddings.sm, paddingTop: 8, paddingBottom: theme.spacing.paddings.sm, paddingRight: 8 },
   photoThumbWrap: { width: 88, height: 88 },

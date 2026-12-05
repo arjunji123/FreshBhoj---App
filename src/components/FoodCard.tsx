@@ -47,6 +47,9 @@ const FoodCard = ({item, onFavoritePress, onAddPress}: FoodCardProps) => {
         <TouchableOpacity
           style={styles.favoriteButton}
           activeOpacity={0.7}
+          accessibilityRole="button"
+          accessibilityLabel={item.isFavorite ? 'Remove from favourites' : 'Add to favourites'}
+          hitSlop={8}
           onPress={() => onFavoritePress?.(item)}>
           <LikeHeart size={16} liked={!!item.isFavorite} color={theme.colors.palette.gray3} likedColor={theme.colors.gradient1} />
         </TouchableOpacity>

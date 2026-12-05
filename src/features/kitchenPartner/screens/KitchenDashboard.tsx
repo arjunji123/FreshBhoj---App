@@ -73,6 +73,7 @@ const KitchenDashboard = () => {
     stories.refetch();
   }, [dashboard, incomingOrders, profile, stories]);
 
+  const activeStories = (stories.data ?? []).filter((story) => story.isActive && new Date(story.expiresAt).getTime() > Date.now());
   const summary = dashboard.data;
   const isLive = !!summary && summary.isAcceptingOrders && summary.accountStatus === 'ACTIVE';
 
@@ -129,18 +130,22 @@ const KitchenDashboard = () => {
           {summary ? (
             <View style={styles.statusBadgeRow}>
               {isLive ? <Badge label="Live" tone="accent" variant="solid" size="sm" /> : null}
-              <Badge
-                label={`Status: ${KITCHEN_STATUS_LABEL[profile.data?.status ?? 'ACTIVE'] ?? profile.data?.status ?? 'Active'}`}
-                tone={(profile.data?.status ?? 'ACTIVE') === 'ACTIVE' ? 'accent' : 'warning'}
-                variant="solid"
-                size="sm"
-              />
-              <Badge
-                label={`Visibility: ${(profile.data?.status ?? 'ACTIVE') === 'ACTIVE' ? 'Public' : 'Private'}`}
-                tone={(profile.data?.status ?? 'ACTIVE') === 'ACTIVE' ? 'accent' : 'neutral'}
-                variant="solid"
-                size="sm"
-              />
+              {profile.data ? (
+                <>
+                  <Badge
+                    label={`Status: ${KITCHEN_STATUS_LABEL[profile.data.status] ?? profile.data.status}`}
+                    tone={profile.data.status === 'ACTIVE' ? 'accent' : 'warning'}
+                    variant="solid"
+                    size="sm"
+                  />
+                  <Badge
+                    label={`Visibility: ${profile.data.status === 'ACTIVE' ? 'Public' : 'Private'}`}
+                    tone={profile.data.status === 'ACTIVE' ? 'accent' : 'neutral'}
+                    variant="solid"
+                    size="sm"
+                  />
+                </>
+              ) : null}
             </View>
           ) : null}
 
@@ -348,11 +353,11 @@ const KitchenDashboard = () => {
             <Pressable onPress={() => stories.refetch()} accessibilityRole="button" style={styles.inlineRetry}>
               <Text style={styles.liveOrderItems}>{"Couldn't load stories. Tap to retry."}</Text>
             </Pressable>
-          ) : !stories.data || stories.data.length === 0 ? (
-            <Text style={styles.liveOrderItems}>No stories posted yet — show off a dish today.</Text>
+          ) : activeStories.length === 0 ? (
+            <Text style={styles.liveOrderItems}>No live stories right now — show off a dish today.</Text>
           ) : (
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.storyStrip}>
-              {stories.data.slice(0, 6).map((story) => (
+              {activeStories.slice(0, 6).map((story) => (
                 <View key={story.id} style={styles.storyCell}>
                   {story.thumbnailUrl || story.mediaType === 'IMAGE' ? (
                     <Image source={{ uri: story.thumbnailUrl ?? story.mediaUrl }} style={styles.storyThumb} accessibilityLabel="Story thumbnail" />

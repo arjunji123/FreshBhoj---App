@@ -80,7 +80,7 @@ const Notifications = () => {
   useEffect(() => {
     if (!query.data) return;
     setPagesMap((prev) => ({ ...prev, [page]: query.data!.items }));
-  }, [query.data, page]);
+  }, [query.data, query.dataUpdatedAt, page]);
 
   const items = useMemo(() => {
     const pageNumbers = Object.keys(pagesMap)
@@ -98,9 +98,22 @@ const Notifications = () => {
     setPagesMap({});
   };
 
+  /** Mirrors a read-state change into every already-loaded page — only the current page is refetched. */
+  const patchRead = (id?: string) =>
+    setPagesMap((prev) => {
+      const next: Record<number, KitchenNotification[]> = {};
+      Object.keys(prev).forEach((key) => {
+        next[Number(key)] = prev[Number(key)].map((n) => (!id || n.id === id ? { ...n, isRead: true } : n));
+      });
+      return next;
+    });
+
   /** Marks the notification read and opens whatever it is about, when the payload says what that is. */
   const handlePress = (item: KitchenNotification) => {
-    if (!item.isRead) markRead.mutate(item.id);
+    if (!item.isRead) {
+      markRead.mutate(item.id);
+      patchRead(item.id);
+    }
 
     const data = item.data;
     const orderId = typeof data?.orderId === 'string' ? data.orderId : null;
@@ -130,7 +143,10 @@ const Notifications = () => {
       { id: orderId, status: 'ACCEPTED' },
       {
         onSuccess: () => {
-          if (!item.isRead) markRead.mutate(item.id);
+          if (!item.isRead) {
+            markRead.mutate(item.id);
+            patchRead(item.id);
+          }
         },
         onError: (error) =>
           AppAlert.alert('Could not accept order', error instanceof KitchenApiError ? error.message : 'Please try again.'),
@@ -139,7 +155,9 @@ const Notifications = () => {
   };
 
   const handleMarkAllRead = () => {
+    if (markAllRead.isPending) return;
     markAllRead.mutate(undefined, {
+      onSuccess: () => patchRead(),
       onError: (error) =>
         AppAlert.alert('Could not mark all as read', error instanceof KitchenApiError ? error.message : 'Please try again.'),
     });
@@ -244,7 +262,7 @@ function NotificationRow({
   isAccepting: boolean;
 }) {
   return (
-    <Pressable onPress={onPress} style={({ pressed }) => (pressed ? styles.pressed : null)}>
+    <Pressable onPress={onPress} accessibilityRole="button" style={({ pressed }) => (pressed ? styles.pressed : null)}>
       <Card style={[styles.row, !item.isRead ? styles.rowUnread : null]} padding="md" bordered>
         <View style={styles.rowTop}>
           <View style={styles.iconWrap}>

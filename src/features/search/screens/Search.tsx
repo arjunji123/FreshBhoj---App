@@ -333,6 +333,7 @@ const Search = () => {
                       <Pressable
                         onPress={() => clearCategory()}
                         hitSlop={theme.layout.hitSlop}
+                        accessibilityRole="button"
                         accessibilityLabel="Clear category filter"
                       >
                         <X size={16} color={theme.colors.text.brand} strokeWidth={2.4} />

@@ -1,6 +1,6 @@
 import Loader from '@components/ui/Loader';
 import { ThemedScreenLayout } from '@components/DarkBackdrop';
-import React, { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { useTheme } from '@app/theme/useTheme';
@@ -54,6 +54,9 @@ function KitchenGate() {
   const theme = useTheme();
   const styles = useMemo(() => createStyles(theme), [theme]);
   const onboarding = useKitchenOnboardingStatus();
+  // A rejected application is sent back to the review step; this lets the owner reopen the
+  // documents / bank steps from there (the server only ever moves steps forward, so re-saving is safe).
+  const [editingStep, setEditingStep] = useState<'DOCUMENTS' | 'BANK_DETAILS' | null>(null);
 
   if (onboarding.isLoading) {
     return (
@@ -87,6 +90,8 @@ function KitchenGate() {
   }
 
   if (status === 'ONBOARDING') {
+    if (editingStep === 'DOCUMENTS') return <KitchenRegisterDocuments onDone={() => setEditingStep(null)} />;
+    if (editingStep === 'BANK_DETAILS') return <KitchenRegisterBankDetails onDone={() => setEditingStep(null)} />;
     switch (onboarding.data?.currentStep) {
       case 'PHONE_VERIFIED':
         return <KitchenRegisterOwnerDetails />;
@@ -101,7 +106,7 @@ function KitchenGate() {
       case 'BANK_DETAILS':
       case 'MENU_SETUP':
       default:
-        return <KitchenRegisterReview />;
+        return <KitchenRegisterReview onEditStep={setEditingStep} />;
     }
   }
 

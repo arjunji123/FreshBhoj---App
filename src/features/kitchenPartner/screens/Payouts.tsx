@@ -37,7 +37,7 @@ const Payouts = () => {
   useEffect(() => {
     if (!transactions.data) return;
     setPagesMap((prev) => ({ ...prev, [page]: transactions.data!.items }));
-  }, [transactions.data, page]);
+  }, [transactions.data, transactions.dataUpdatedAt, page]);
 
   const items = useMemo(() => {
     const pageNumbers = Object.keys(pagesMap)
@@ -64,7 +64,13 @@ const Payouts = () => {
         text: 'Request payout',
         onPress: () =>
           requestPayout.mutate(undefined, {
-            onSuccess: () => AppAlert.alert('Payout requested', 'Your payout request was submitted successfully.'),
+            onSuccess: () => {
+              // A new payout row lands at the top — restart the list from a fresh page 1.
+              setPage(1);
+              setPagesMap({});
+              transactions.refetch();
+              AppAlert.alert('Payout requested', 'Your payout request was submitted successfully.');
+            },
             onError: (error) =>
               AppAlert.alert('Could not request payout', error instanceof KitchenApiError ? error.message : 'Please try again.'),
           }),

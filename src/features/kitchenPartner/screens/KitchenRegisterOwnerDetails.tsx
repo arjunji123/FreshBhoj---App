@@ -7,7 +7,10 @@ import { Button, Input, Screen } from '@components/ui';
 import { KitchenApiError } from '../api/kitchenClient';
 import { useKitchenLogout } from '../hooks/useKitchenAuth';
 import { useKitchenOnboardingStatus, useSaveOwnerDetails } from '../hooks/useKitchenPortal';
+import { useKitchenAuthStore } from '../store/kitchenAuthStore';
 import RegistrationProgressBar from '../components/RegistrationProgressBar';
+
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 /** Step 1 of registration — who's running this kitchen. */
 const KitchenRegisterOwnerDetails = () => {
@@ -16,8 +19,10 @@ const KitchenRegisterOwnerDetails = () => {
   const saveOwnerDetails = useSaveOwnerDetails();
   const logout = useKitchenLogout();
 
-  const [ownerName, setOwnerName] = useState('');
-  const [email, setEmail] = useState('');
+  const account = useKitchenAuthStore((s) => s.account);
+  // Pre-fill from the signed-in account so a returning owner doesn't retype (or lose) what they entered.
+  const [ownerName, setOwnerName] = useState(account?.ownerName ?? '');
+  const [email, setEmail] = useState(account?.email ?? '');
 
   const handleLogout = () => {
     AppAlert.alert('Log out?', 'You will need your phone number to sign back in.', [
@@ -31,6 +36,11 @@ const KitchenRegisterOwnerDetails = () => {
       AppAlert.alert('Add your name', 'Your full name needs to be at least 2 characters.');
       return;
     }
+    if (email.trim() && !EMAIL_PATTERN.test(email.trim())) {
+      AppAlert.alert('Check your email', 'Enter a valid email address, or leave it blank.');
+      return;
+    }
+    if (saveOwnerDetails.isPending) return;
     saveOwnerDetails.mutate(
       { ownerName: ownerName.trim(), email: email.trim() || undefined },
       {
@@ -63,6 +73,7 @@ const KitchenRegisterOwnerDetails = () => {
           value={ownerName}
           onChangeText={setOwnerName}
           placeholder="e.g. Priya Sharma"
+          maxLength={100}
           autoCapitalize="words"
           containerStyle={styles.field}
         />

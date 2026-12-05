@@ -1,5 +1,5 @@
 import { AppAlert } from '@components/AppAlert';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { theme } from '@app/theme/index';
@@ -12,7 +12,7 @@ import RegistrationProgressBar from '../components/RegistrationProgressBar';
 const IFSC_PATTERN = /^[A-Z]{4}0[A-Z0-9]{6}$/;
 
 /** Step 5 of registration — payout details. Verification always lands `false` right after save. */
-const KitchenRegisterBankDetails = () => {
+const KitchenRegisterBankDetails = ({ onDone }: { onDone?: () => void } = {}) => {
   const insets = useSafeAreaInsets();
   const onboarding = useKitchenOnboardingStatus();
   const saveBankDetails = useSaveBankDetails();
@@ -26,6 +26,16 @@ const KitchenRegisterBankDetails = () => {
   const [upiId, setUpiId] = useState(existing?.upiId ?? '');
   const [justSaved, setJustSaved] = useState(false);
 
+  // The onboarding status can arrive after first render — fill the saved (non-secret) fields once it does,
+  // without clobbering anything the owner has already started typing.
+  useEffect(() => {
+    if (!existing) return;
+    setAccountHolderName((v) => v || existing.accountHolderName);
+    setIfsc((v) => v || existing.ifsc);
+    setBankName((v) => v || existing.bankName || '');
+    setUpiId((v) => v || existing.upiId || '');
+  }, [existing]);
+
   const showVerificationPending = justSaved || existing?.isVerified === false;
 
   const handleLogout = () => {
@@ -36,7 +46,7 @@ const KitchenRegisterBankDetails = () => {
   };
 
   const handleContinue = () => {
-    if (!accountHolderName.trim()) {
+    if (accountHolderName.trim().length < 2) {
       AppAlert.alert('Add the account holder name', 'This should match the bank account exactly.');
       return;
     }
@@ -49,6 +59,7 @@ const KitchenRegisterBankDetails = () => {
       AppAlert.alert('Check your IFSC code', 'e.g. HDFC0001234 — 4 letters, a 0, then 6 letters/digits.');
       return;
     }
+    if (saveBankDetails.isPending) return;
     saveBankDetails.mutate(
       {
         accountHolderName: accountHolderName.trim(),
@@ -58,7 +69,10 @@ const KitchenRegisterBankDetails = () => {
         upiId: upiId.trim() || undefined,
       },
       {
-        onSuccess: () => setJustSaved(true),
+        onSuccess: () => {
+          setJustSaved(true);
+          onDone?.();
+        },
         onError: (error) =>
           AppAlert.alert('Could not save', error instanceof KitchenApiError ? error.message : 'Please try again.'),
       },
@@ -134,6 +148,7 @@ const KitchenRegisterBankDetails = () => {
           disabled={saveBankDetails.isPending}
           style={styles.field}
         />
+        {onDone ? <Button title="Back to review" variant="ghost" onPress={onDone} style={styles.field} /> : null}
       </ScrollView>
     </Screen>
   );

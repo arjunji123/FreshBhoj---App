@@ -238,11 +238,16 @@ function KitchenDetailsCard({
 
   const [form, setForm] = useState(() => fromProfile(profile));
 
+  // Re-sync only when the editable fields actually changed on the server (e.g. after a save).
+  // Re-syncing on every profile refetch would wipe in-progress edits whenever an unrelated
+  // field (like the "accepting orders" switch) refreshes the profile.
+  const baseline = fromProfile(profile);
+  const baselineKey = JSON.stringify(baseline);
   useEffect(() => {
     setForm(fromProfile(profile));
-  }, [profile]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [baselineKey]);
 
-  const baseline = fromProfile(profile);
   const username = useUsernameField(profile.username);
   const isDirty =
     username.changed || (Object.keys(form) as (keyof typeof form)[]).some((key) => form[key] !== baseline[key]);
@@ -315,6 +320,7 @@ function KitchenDetailsCard({
   };
 
   const handlePickLogo = async () => {
+    if (upload.isPending || updateProfile.isPending) return;
     const result = await launchImageLibrary({ mediaType: 'photo', quality: 0.8, selectionLimit: 1 });
     if (result.didCancel || !result.assets?.[0]?.uri) return;
     const asset = result.assets[0];

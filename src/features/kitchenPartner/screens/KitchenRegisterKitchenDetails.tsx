@@ -191,6 +191,7 @@ const KitchenRegisterKitchenDetails = () => {
           value={name}
           onChangeText={setName}
           placeholder="e.g. Priya's Kitchen"
+          maxLength={80}
           containerStyle={styles.field}
         />
 
@@ -212,6 +213,7 @@ const KitchenRegisterKitchenDetails = () => {
           value={tagline}
           onChangeText={setTagline}
           placeholder="e.g. Home-style North Indian meals"
+          maxLength={120}
           containerStyle={styles.field}
         />
         <Input
@@ -221,6 +223,7 @@ const KitchenRegisterKitchenDetails = () => {
           placeholder="Tell customers what makes your kitchen special"
           multiline
           numberOfLines={3}
+          maxLength={1000}
           containerStyle={styles.field}
         />
 

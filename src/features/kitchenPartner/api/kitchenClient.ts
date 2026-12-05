@@ -165,7 +165,9 @@ async function executeRequest<T>(path: string, options: RequestOptions, isRetry 
     }
   }
 
-  throw new KitchenApiError(json?.message ?? `Something went wrong (${response.status})`, response.status, json);
+  // class-validator failures arrive as `message: string[]` — join them so the alert reads naturally.
+  const serverMessage = Array.isArray(json?.message) ? json.message.join('. ') : json?.message;
+  throw new KitchenApiError(serverMessage || `Something went wrong (${response.status})`, response.status, json);
 }
 
 function safeParse(text: string): any {

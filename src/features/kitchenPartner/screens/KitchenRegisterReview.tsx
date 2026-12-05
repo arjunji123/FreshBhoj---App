@@ -13,7 +13,7 @@ import { useKitchenOnboardingStatus, useKitchenProfile, useSubmitOnboarding } fr
 import RegistrationProgressBar from '../components/RegistrationProgressBar';
 
 /** Step 6 — everything the partner entered, a checklist of what's left, then submit. */
-const KitchenRegisterReview = () => {
+const KitchenRegisterReview = ({ onEditStep }: { onEditStep?: (step: 'DOCUMENTS' | 'BANK_DETAILS') => void } = {}) => {
   const navigation = useNavigation<KitchenPartnerNavigation>();
   const insets = useSafeAreaInsets();
   const onboarding = useKitchenOnboardingStatus();
@@ -33,6 +33,7 @@ const KitchenRegisterReview = () => {
   };
 
   const handleSubmit = () => {
+    if (submit.isPending) return;
     submit.mutate(undefined, {
       onError: (error) =>
         AppAlert.alert('Could not submit', error instanceof KitchenApiError ? error.message : 'Please try again.'),
@@ -86,13 +87,16 @@ const KitchenRegisterReview = () => {
           <Card style={styles.field}>
             <Text style={styles.cardHeading}>Documents</Text>
             {onboarding.data.documents.map((doc) => (
-              <View key={doc.id} style={styles.docRow}>
-                <Text style={styles.docLabel}>{doc.type.replace(/_/g, ' ')}</Text>
-                <Badge
-                  label={doc.status === 'VERIFIED' ? 'Verified' : doc.status === 'REJECTED' ? 'Rejected' : 'Pending'}
-                  tone={doc.status === 'VERIFIED' ? 'accent' : doc.status === 'REJECTED' ? 'danger' : 'info'}
-                  size="sm"
-                />
+              <View key={doc.id}>
+                <View style={styles.docRow}>
+                  <Text style={styles.docLabel}>{doc.type.replace(/_/g, ' ')}</Text>
+                  <Badge
+                    label={doc.status === 'VERIFIED' ? 'Verified' : doc.status === 'REJECTED' ? 'Rejected' : 'Pending'}
+                    tone={doc.status === 'VERIFIED' ? 'accent' : doc.status === 'REJECTED' ? 'danger' : 'info'}
+                    size="sm"
+                  />
+                </View>
+                {doc.status === 'REJECTED' && doc.remarks ? <Text style={styles.pendingItem}>{doc.remarks}</Text> : null}
               </View>
             ))}
           </Card>
@@ -148,6 +152,13 @@ const KitchenRegisterReview = () => {
             style={styles.field}
           />
         )}
+
+        {onEditStep && (onboarding.data?.rejectionReason || onboarding.data?.documents.some((doc) => doc.status === 'REJECTED')) ? (
+          <>
+            <Button title="Update documents" variant="outline" onPress={() => onEditStep('DOCUMENTS')} style={styles.field} />
+            <Button title="Update bank details" variant="outline" onPress={() => onEditStep('BANK_DETAILS')} style={styles.field} />
+          </>
+        ) : null}
 
         <Button
           title="Refresh status"

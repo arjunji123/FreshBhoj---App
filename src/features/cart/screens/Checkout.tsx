@@ -1,5 +1,5 @@
 import { AppAlert } from '@components/AppAlert';
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
@@ -33,18 +33,15 @@ const Checkout = () => {
   const { data: defaultAddress, isLoading: isDefaultAddressLoading } = useDefaultAddress();
   const placeOrder = usePlaceOrder();
 
-  const [addressId, setAddressId] = useState<string | undefined>();
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('UPI');
   const [slot, setSlot] = useState<SlotChoice>({ type: 'NOW' });
   const [notes, setNotes] = useState('');
 
-  useEffect(() => {
-    if (!addressId && defaultAddress) setAddressId(defaultAddress.id);
-  }, [defaultAddress, addressId]);
-
+  // Always follow the default address: the "Change" picker works by setting a
+  // new default, so a copy pinned in local state would ignore the choice.
   const selectedAddress = useMemo(
-    () => addresses?.find((address) => address.id === addressId) ?? defaultAddress ?? null,
-    [addresses, addressId, defaultAddress],
+    () => defaultAddress ?? addresses?.find((address) => address.isDefault) ?? addresses?.[0] ?? null,
+    [addresses, defaultAddress],
   );
 
   const submitOrder = () => {
@@ -154,6 +151,7 @@ const Checkout = () => {
               style={[theme.text.label, styles.link]}
               onPress={() => navigation.navigate('Addresses', { selectMode: true })}
               suppressHighlighting
+              accessibilityRole="button"
             >
               Change
             </Text>
@@ -216,6 +214,16 @@ const Checkout = () => {
         </View>
 
         <BillSummary pricing={cart.pricing} couponCode={cart.coupon.code} title="Bill details" />
+
+        {cart.checkout.blockers.length ? (
+          <View style={styles.blockers}>
+            {cart.checkout.blockers.map((blocker) => (
+              <Text key={blocker} style={[theme.text.caption, styles.blockerText]}>
+                {blocker}
+              </Text>
+            ))}
+          </View>
+        ) : null}
       </KeyboardAwareScrollView>
 
       <StickyBar>
@@ -266,6 +274,13 @@ const createStyles = (theme: ReturnType<typeof useTheme>) => StyleSheet.create({
   },
   loadingBlock: {
     marginTop: theme.spacing.lg,
+  },
+  blockers: {
+    marginTop: theme.spacing.md,
+    gap: 4,
+  },
+  blockerText: {
+    color: theme.colors.state.error,
   },
   // One surface style for every group, matching the cart.
   block: {

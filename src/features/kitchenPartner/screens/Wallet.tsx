@@ -43,7 +43,7 @@ const Wallet = () => {
   useEffect(() => {
     if (!transactions.data) return;
     setPagesMap((prev) => ({ ...prev, [page]: transactions.data!.items }));
-  }, [transactions.data, page]);
+  }, [transactions.data, transactions.dataUpdatedAt, page]);
 
   const items = useMemo(() => {
     const pageNumbers = Object.keys(pagesMap)
@@ -51,6 +51,13 @@ const Wallet = () => {
       .sort((a, b) => a - b);
     return pageNumbers.flatMap((p) => pagesMap[p] ?? []);
   }, [pagesMap]);
+
+  // A new ledger row lands at the top — drop the stale pages so the list restarts from a fresh page 1.
+  const handleToppedUp = () => {
+    setPage(1);
+    setPagesMap({});
+    transactions.refetch();
+  };
 
   const addMoneySheetRef = React.useRef<SheetHandle>(null);
   const paymentsEnabled = usePaymentsEnabled();
@@ -189,12 +196,12 @@ const Wallet = () => {
         )}
       </ScrollView>
 
-      {paymentsEnabled ? <AddMoneySheet sheetRef={addMoneySheetRef} /> : null}
+      {paymentsEnabled ? <AddMoneySheet sheetRef={addMoneySheetRef} onToppedUp={handleToppedUp} /> : null}
     </Screen>
   );
 };
 
-function AddMoneySheet({ sheetRef }: { sheetRef: React.RefObject<SheetHandle | null> }) {
+function AddMoneySheet({ sheetRef, onToppedUp }: { sheetRef: React.RefObject<SheetHandle | null>; onToppedUp: () => void }) {
   const topup = useTopupWallet();
   const [amountInput, setAmountInput] = useState('');
 
@@ -205,11 +212,12 @@ function AddMoneySheet({ sheetRef }: { sheetRef: React.RefObject<SheetHandle | n
 
   const handleSubmit = () => {
     const amountRs = Number(amountInput);
-    if (!Number.isFinite(amountRs) || amountRs <= 0) {
+    if (!Number.isInteger(amountRs) || amountRs <= 0) {
       AppAlert.alert('Enter an amount', 'Enter an amount greater than ₹0.');
       return;
     }
-    topup.mutate(amountRs);
+    if (topup.isPending) return;
+    topup.mutate(amountRs, { onSuccess: onToppedUp });
   };
 
   return (

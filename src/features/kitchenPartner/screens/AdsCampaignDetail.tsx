@@ -58,7 +58,7 @@ const AdsCampaignDetail = () => {
 
   const handleStop = () => {
     if (!campaign) return;
-    AppAlert.alert('Stop this campaign?', 'This ends promotion for good — you can start a new campaign on this reel later.', [
+    AppAlert.alert('Stop this campaign?', 'This ends promotion for good and the budget you already paid is not refunded. You can start a new campaign on this reel later.', [
       { text: 'Cancel', style: 'cancel' },
       {
         text: 'Stop campaign',

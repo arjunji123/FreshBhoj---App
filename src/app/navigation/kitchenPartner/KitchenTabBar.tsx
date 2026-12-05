@@ -52,6 +52,9 @@ export default function KitchenTabBar({ state, navigation }: BottomTabBarProps) 
             onPress={onPress}
             style={styles.tab}
             activeOpacity={0.7}
+            accessibilityRole="tab"
+            accessibilityState={{ selected: isFocused }}
+            accessibilityLabel={LABELS[route.name] ?? route.name}
           >
             <Icon size={20} color={color} />
             <Text style={[styles.label, { color }]}>{LABELS[route.name] ?? route.name}</Text>
@@ -71,6 +74,6 @@ const createStyles = (theme: ReturnType<typeof useTheme>) => StyleSheet.create({
     paddingTop: theme.spacing.paddings.xs,
     paddingBottom: theme.spacing.paddings.sm,
   },
-  tab: { flex: 1, alignItems: 'center', gap: 2 },
+  tab: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 2, minHeight: 44 },
   label: { ...theme.text.caption, fontSize: 10 },
 });

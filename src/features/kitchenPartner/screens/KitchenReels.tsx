@@ -19,6 +19,8 @@ import {
 } from '../hooks/useKitchenPortal';
 import type { KitchenReel } from '../kitchenPartner.types';
 
+const MAX_REEL_SEC = 120;
+
 const KitchenReels = () => {
   const query = useKitchenReels();
   const menu = useKitchenMenu();
@@ -37,6 +39,7 @@ const KitchenReels = () => {
   const [hashtagsInput, setHashtagsInput] = useState('');
   const [mealId, setMealId] = useState<string | undefined>(undefined);
   const [hideLikes, setHideLikes] = useState(false);
+  const [durationSec, setDurationSec] = useState<number | undefined>(undefined);
 
   const resetCompose = () => {
     setVideoUrl(null);
@@ -44,17 +47,28 @@ const KitchenReels = () => {
     setHashtagsInput('');
     setMealId(undefined);
     setHideLikes(false);
+    setDurationSec(undefined);
   };
 
   const handlePickVideo = async () => {
+    if (upload.isPending) return;
     const result = await launchImageLibrary({ mediaType: 'video', quality: 0.8, selectionLimit: 1 });
     if (result.didCancel || !result.assets?.[0]?.uri) return;
     const asset = result.assets[0];
+    // Reels are capped at 120s server-side; catch a longer clip before a slow upload.
+    if (asset.duration && asset.duration > MAX_REEL_SEC) {
+      AppAlert.alert('Video is too long', `Reels can be up to ${MAX_REEL_SEC} seconds. Please trim it and try again.`);
+      return;
+    }
+    const picked = asset.duration ? Math.max(3, Math.round(asset.duration)) : undefined;
 
     upload.mutate(
       { asset: { uri: asset.uri!, type: asset.type, fileName: asset.fileName, fileSize: asset.fileSize }, purpose: 'REEL_VIDEO', fallbackType: 'video/mp4' },
       {
-        onSuccess: (res) => setVideoUrl(res.url),
+        onSuccess: (res) => {
+          setVideoUrl(res.url);
+          setDurationSec(picked);
+        },
         onError: (error) =>
           AppAlert.alert('Could not upload', error instanceof KitchenApiError ? error.message : 'Please try again.'),
       },
@@ -62,7 +76,7 @@ const KitchenReels = () => {
   };
 
   const handlePublish = () => {
-    if (!videoUrl) return;
+    if (!videoUrl || publish.isPending) return;
     const hashtags = hashtagsInput
       .split(/[\s,]+/)
       .map((tag) => tag.trim().replace(/^#/, ''))
@@ -76,6 +90,7 @@ const KitchenReels = () => {
         hashtags: hashtags.length ? hashtags : undefined,
         mealId,
         hideLikeCount: hideLikes || undefined,
+        durationSec,
       },
       {
         onSuccess: resetCompose,
@@ -116,6 +131,7 @@ const KitchenReels = () => {
   };
 
   const saveCaption = (id: string) => {
+    if (updateReel.isPending) return;
     updateReel.mutate(
       { id, input: { caption: draftCaption.trim() } },
       {
@@ -148,7 +164,7 @@ const KitchenReels = () => {
             onChangeText={setCaption}
             placeholder="Caption…"
             containerStyle={styles.captionInput}
-            maxLength={150}
+            maxLength={300}
             multiline
             size="md"
           />
@@ -256,7 +272,7 @@ const KitchenReels = () => {
                     onChangeText={setDraftCaption}
                     placeholder="Caption…"
                     containerStyle={styles.captionInput}
-                    maxLength={150}
+                    maxLength={300}
                     multiline
                     size="md"
                   />
@@ -299,6 +315,7 @@ const KitchenReels = () => {
                   </View>
                   <HideLikesRow
                     compact
+                    disabled={updateReel.isPending && updateReel.variables?.id === item.id}
                     value={item.hideLikeCount}
                     onChange={(next) =>
                       updateReel.mutate(

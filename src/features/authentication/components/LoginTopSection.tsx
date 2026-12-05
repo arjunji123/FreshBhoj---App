@@ -1,7 +1,7 @@
 import React, { useMemo } from 'react';
 import { View, Text, StyleSheet, Dimensions, Image } from 'react-native';
 import AppGradient from '@components/AppGradient';
-import { AUTH_COPY, AUTH_VALUES } from '../auth.constants';
+import { AUTH_VALUES } from '../auth.constants';
 import { scale } from '@utils/responsive';
 import Logo from '@components/Logo';
 import { useTheme } from "@app/theme/useTheme";

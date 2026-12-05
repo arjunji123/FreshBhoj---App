@@ -63,7 +63,12 @@ const SetupPlanChooseKitchen = () => {
           leftIcon={<SearchIcon size={18} color={theme.colors.text.tertiary} strokeWidth={2.2} />}
           rightIcon={
             query ? (
-              <Pressable onPress={() => setQuery('')} hitSlop={staticTheme.layout.hitSlop}>
+              <Pressable
+                onPress={() => setQuery('')}
+                hitSlop={staticTheme.layout.hitSlop}
+                accessibilityRole="button"
+                accessibilityLabel="Clear search"
+              >
                 <X size={16} color={theme.colors.text.tertiary} strokeWidth={2.2} />
               </Pressable>
             ) : undefined

@@ -43,7 +43,10 @@ const PaymentProcessing = () => {
 
   const confirmPayment = useConfirmPayment();
   const failPayment = useFailPayment();
-  const hasStarted = useRef(false);
+  // Mutation objects are re-created every render; keep them in a ref so the
+  // 3.2s confirm timer below is not cleared (and never re-armed) by re-renders.
+  const actionsRef = useRef({ confirmPayment, failPayment, navigation });
+  actionsRef.current = { confirmPayment, failPayment, navigation };
 
   const progress = useSharedValue(0);
   const pulse = useSharedValue(1);
@@ -66,17 +69,14 @@ const PaymentProcessing = () => {
   }, [progress, pulse]);
 
   useEffect(() => {
-    // Guarded so a re-render never fires a second confirmation for one order.
-    if (hasStarted.current) return;
-    hasStarted.current = true;
-
     const timer = setTimeout(() => {
-      confirmPayment.mutate(
+      const { confirmPayment: confirm, failPayment: fail, navigation: nav } = actionsRef.current;
+      confirm.mutate(
         { orderId: params.orderId, paymentRef: `${params.paymentMethod}-${Date.now()}` },
         {
-          onSuccess: () => navigation.replace('OrderConfirmation', { orderId: params.orderId }),
+          onSuccess: () => nav.replace('OrderConfirmation', { orderId: params.orderId }),
           onError: () => {
-            failPayment.mutate(params.orderId);
+            fail.mutate(params.orderId);
             setFailed(true);
           },
         },
@@ -84,7 +84,7 @@ const PaymentProcessing = () => {
     }, 3200);
 
     return () => clearTimeout(timer);
-  }, [params.orderId, params.paymentMethod, confirmPayment, failPayment, navigation]);
+  }, [params.orderId, params.paymentMethod]);
 
   const progressStyle = useAnimatedStyle(() => ({
     width: `${progress.value * 100}%`,
@@ -111,7 +111,6 @@ const PaymentProcessing = () => {
             title="Retry payment"
             onPress={() => {
               setFailed(false);
-              hasStarted.current = false;
               navigation.replace('PaymentProcessing', params);
             }}
             style={styles.retryButton}

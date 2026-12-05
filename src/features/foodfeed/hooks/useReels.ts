@@ -39,7 +39,7 @@ export function useToggleReelLike() {
         isLiked: !reel.isLiked,
         stats: {
           ...reel.stats,
-          likes: reel.stats.likes + (reel.isLiked ? -1 : 1),
+          likes: Math.max(0, reel.stats.likes + (reel.isLiked ? -1 : 1)),
         },
       }));
     },
@@ -50,7 +50,7 @@ export function useToggleReelLike() {
         isLiked: !reel.isLiked,
         stats: {
           ...reel.stats,
-          likes: reel.stats.likes + (reel.isLiked ? -1 : 1),
+          likes: Math.max(0, reel.stats.likes + (reel.isLiked ? -1 : 1)),
         },
       }));
     },

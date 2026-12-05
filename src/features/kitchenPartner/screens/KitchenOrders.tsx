@@ -159,7 +159,7 @@ function LiveOrders({ bucket }: { bucket: Exclude<OrderTab, 'completed'> }) {
   };
 
   const submitReject = () => {
-    if (!rejectTarget) return;
+    if (!rejectTarget || advance.isPending) return;
     advance.mutate(
       { id: rejectTarget.id, status: 'CANCELLED', note: rejectReason.trim() || undefined },
       {
@@ -222,6 +222,7 @@ function LiveOrders({ bucket }: { bucket: Exclude<OrderTab, 'completed'> }) {
             onChangeText={setRejectReason}
             placeholder="e.g. Out of stock, kitchen too busy"
             multiline
+            maxLength={300}
             containerStyle={styles.rejectInput}
           />
           <Button

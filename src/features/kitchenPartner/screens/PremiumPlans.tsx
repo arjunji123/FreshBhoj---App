@@ -166,7 +166,7 @@ const PremiumPlans = () => {
                       : 'Choose Plan'
                   }
                   variant={isCurrent ? 'outline' : 'primary'}
-                  disabled={isCurrent || isBusy}
+                  disabled={isCurrent || purchase.isPending}
                   loading={isBusy}
                   onPress={() => handlePurchase(tierCatalog.tier)}
                 />

@@ -19,6 +19,8 @@ import {
 } from '../hooks/useKitchenPortal';
 import type { KitchenStory } from '../kitchenPartner.types';
 
+const MAX_STORY_VIDEO_SEC = 60;
+
 const KitchenStories = () => {
   const query = useKitchenStories();
   const deactivate = useDeactivateStory();
@@ -31,7 +33,7 @@ const KitchenStories = () => {
 
   const composeSheetRef = useRef<SheetHandle>(null);
   const menu = useKitchenMenu();
-  const [pickedAsset, setPickedAsset] = useState<{ uri: string; type?: string; fileName?: string; fileSize?: number } | null>(null);
+  const [pickedAsset, setPickedAsset] = useState<{ uri: string; type?: string; fileName?: string; fileSize?: number; durationSec?: number } | null>(null);
   const [composeCaption, setComposeCaption] = useState('');
   const [composeMealId, setComposeMealId] = useState('');
   const [composeHideLikes, setComposeHideLikes] = useState(false);
@@ -57,17 +59,32 @@ const KitchenStories = () => {
   };
 
   const handlePickMedia = async () => {
+    if (upload.isPending || publish.isPending) return;
     const result = await launchImageLibrary({ mediaType: 'mixed', quality: 0.8, selectionLimit: 1 });
     if (result.didCancel || !result.assets?.[0]?.uri) return;
     const asset = result.assets[0];
-    setPickedAsset({ uri: asset.uri!, type: asset.type, fileName: asset.fileName, fileSize: asset.fileSize });
+    // Stories are capped at 60s server-side; catch a longer clip now instead of after a long upload.
+    if (asset.type?.startsWith('video') && asset.duration && asset.duration > MAX_STORY_VIDEO_SEC) {
+      AppAlert.alert('Video is too long', `Story videos can be up to ${MAX_STORY_VIDEO_SEC} seconds. Please trim it and try again.`);
+      return;
+    }
+    setPickedAsset({
+      uri: asset.uri!,
+      type: asset.type,
+      fileName: asset.fileName,
+      fileSize: asset.fileSize,
+      durationSec: asset.duration ? Math.max(3, Math.round(asset.duration)) : undefined,
+    });
   };
 
   const handlePublish = () => {
-    if (!pickedAsset) return;
+    if (!pickedAsset || upload.isPending || publish.isPending) return;
     const mediaType = pickedIsVideo ? 'VIDEO' : 'IMAGE';
     upload.mutate(
-      { asset: pickedAsset, purpose: 'STORY_MEDIA', fallbackType: mediaType === 'VIDEO' ? 'video/mp4' : 'image/jpeg' },
+      {
+        asset: { uri: pickedAsset.uri, type: pickedAsset.type, fileName: pickedAsset.fileName, fileSize: pickedAsset.fileSize },
+        purpose: 'STORY_MEDIA', fallbackType: mediaType === 'VIDEO' ? 'video/mp4' : 'image/jpeg',
+      },
       {
         onSuccess: (res) =>
           publish.mutate(
@@ -77,7 +94,7 @@ const KitchenStories = () => {
               caption: composeCaption.trim() || undefined,
               mealId: composeMealId || undefined,
               hideLikeCount: composeHideLikes || undefined,
-              durationSec: mediaType === 'VIDEO' ? 15 : undefined,
+              durationSec: mediaType === 'VIDEO' ? pickedAsset.durationSec ?? 15 : undefined,
             },
             {
               onSuccess: () => {
@@ -114,6 +131,7 @@ const KitchenStories = () => {
   };
 
   const saveCaption = (id: string) => {
+    if (updateCaption.isPending) return;
     updateCaption.mutate(
       { id, caption: draftCaption.trim() },
       {
@@ -234,6 +252,7 @@ const KitchenStories = () => {
                   </View>
                   <HideLikesRow
                     compact
+                    disabled={updateStory.isPending && updateStory.variables?.id === item.id}
                     value={item.hideLikeCount}
                     onChange={(next) =>
                       updateStory.mutate(

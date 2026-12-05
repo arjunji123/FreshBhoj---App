@@ -100,6 +100,8 @@ const PersonalDetails = () => {
             <TouchableOpacity
               style={styles.backButton}
               onPress={handleBack}
+              accessibilityRole="button"
+              accessibilityLabel="Go back"
               activeOpacity={0.7}
             >
               <ChevronLeft size={26} color={theme.colors.text.primary} strokeWidth={2.4} />

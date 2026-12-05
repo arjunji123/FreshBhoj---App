@@ -50,12 +50,14 @@ const FssaiAssistanceDocuments: React.FC<Props> = ({ documents }) => {
   };
 
   const handlePickDocument = async (type: 'IDENTITY_PROOF' | 'ADDRESS_PROOF') => {
+    // One upload at a time — the shared mutation only reports back for its latest call.
+    if (pendingSlot) return;
     try {
       const result = await DocumentPicker.pickSingle({ type: [DocumentPickerTypes.pdf, DocumentPickerTypes.images] });
       setPendingSlot(type);
       upload.mutate(
         {
-          asset: { uri: result.uri, type: result.type ?? undefined, fileName: result.name ?? undefined },
+          asset: { uri: result.uri, type: result.type ?? undefined, fileName: result.name ?? undefined, fileSize: result.size ?? undefined },
           purpose: 'FSSAI_ASSISTANCE_DOCUMENT',
         },
         {
@@ -73,6 +75,7 @@ const FssaiAssistanceDocuments: React.FC<Props> = ({ documents }) => {
   };
 
   const handlePickPhoto = async (type: 'KITCHEN_PHOTO' | 'PASSPORT_PHOTO') => {
+    if (pendingSlot) return;
     const result = await launchImageLibrary({ mediaType: 'photo', quality: 0.8, selectionLimit: 1 });
     if (result.didCancel || !result.assets?.[0]?.uri) return;
     const asset = result.assets[0];

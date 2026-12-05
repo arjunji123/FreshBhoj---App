@@ -17,7 +17,7 @@ const KitchenMenu = () => {
   const query = useKitchenMenu();
   const setAvailability = useSetMealAvailability();
   const deleteMeal = useDeleteMeal();
-  const [categorySlug, setCategorySlug] = useState<string>(ALL_CATEGORY);
+  const [selectedCategory, setCategorySlug] = useState<string>(ALL_CATEGORY);
 
   const categories = useMemo(() => {
     const bySlug = new Map<string, string>();
@@ -26,6 +26,9 @@ const KitchenMenu = () => {
     });
     return Array.from(bySlug.entries()).map(([slug, name]) => ({ slug, name }));
   }, [query.data]);
+
+  // If the last dish in the selected category was deleted, fall back to "All" so the list isn't stuck on an empty, un-removable filter.
+  const categorySlug = selectedCategory === ALL_CATEGORY || categories.some((c) => c.slug === selectedCategory) ? selectedCategory : ALL_CATEGORY;
 
   const confirmDelete = (meal: MealDetail) => {
     AppAlert.alert('Remove this dish?', `"${meal.name}" will be removed permanently.`, [

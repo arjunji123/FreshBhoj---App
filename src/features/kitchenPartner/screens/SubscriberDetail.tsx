@@ -43,6 +43,11 @@ function formatRupees(value: number): string {
   return `₹${Math.round(value).toLocaleString('en-IN')}`;
 }
 
+/** Today's calendar date in India (`YYYY-MM-DD`) — deliveries are scheduled on IST days. */
+function istDateKey(): string {
+  return new Date(Date.now() + 5.5 * 60 * 60 * 1000).toISOString().slice(0, 10);
+}
+
 function titleCase(value: string): string {
   return value.charAt(0) + value.slice(1).toLowerCase();
 }
@@ -66,7 +71,11 @@ const SubscriberDetail = () => {
   const [skipReason, setSkipReason] = useState('');
 
   const subscription = query.data;
-  const today = subscription?.deliverySchedule?.[0];
+  // The server returns every delivery row ever created (oldest first), not just the upcoming
+  // week — so "today" must be looked up by its IST calendar date, never taken as `[0]`.
+  const todayKey = istDateKey();
+  const upcomingSchedule = (subscription?.deliverySchedule ?? []).filter((entry) => entry.date.slice(0, 10) >= todayKey).slice(0, 7);
+  const today = upcomingSchedule.find((entry) => entry.date.slice(0, 10) === todayKey);
 
   const handleApprove = () => {
     AppAlert.alert('Approve this subscriber?', 'This starts their subscription — deliveries begin on schedule.', [
@@ -86,6 +95,7 @@ const SubscriberDetail = () => {
       AppAlert.alert('Reason required', 'Let the customer know why this plan was rejected.');
       return;
     }
+    if (rejectSubscription.isPending) return;
     rejectSubscription.mutate(
       { id: subscriptionId, reason: rejectReason.trim() },
       {
@@ -130,7 +140,7 @@ const SubscriberDetail = () => {
         text: 'Mark dispatched',
         onPress: () =>
           dispatchDelivery.mutate(
-            { id: subscriptionId, date: today.date },
+            { id: subscriptionId, date: today.date.slice(0, 10) },
             {
               onError: (error) => AppAlert.alert('Could not dispatch', error instanceof KitchenApiError ? error.message : 'Please try again.'),
             },
@@ -142,7 +152,7 @@ const SubscriberDetail = () => {
   const submitSkip = () => {
     if (!today) return;
     skipDelivery.mutate(
-      { id: subscriptionId, date: today.date, reason: skipReason.trim() || undefined },
+      { id: subscriptionId, date: today.date.slice(0, 10), reason: skipReason.trim() || undefined },
       {
         onSuccess: () => {
           skipSheetRef.current?.close();
@@ -272,8 +282,13 @@ const SubscriberDetail = () => {
                 Delivery schedule
               </Text>
             </View>
+            {upcomingSchedule.length === 0 ? (
+              <Text variant="bodySmall" color="secondary" style={styles.todayStatusNote}>
+                No upcoming deliveries are scheduled.
+              </Text>
+            ) : null}
             <View style={styles.scheduleStrip}>
-              {subscription.deliverySchedule.map((entry, index) => (
+              {upcomingSchedule.map((entry) => (
                 <View key={entry.date} style={styles.scheduleCell}>
                   <Text variant="caption" color="tertiary">
                     {new Date(entry.date).toLocaleDateString('en-IN', { weekday: 'short' })}
@@ -284,13 +299,13 @@ const SubscriberDetail = () => {
                     </Text>
                   </View>
                   <Text variant="caption" color="tertiary">
-                    {index === 0 ? 'Today' : entry.status === 'SCHEDULED' ? '' : titleCase(entry.status)}
+                    {entry.date.slice(0, 10) === todayKey ? 'Today' : entry.status === 'SCHEDULED' ? '' : titleCase(entry.status)}
                   </Text>
                 </View>
               ))}
             </View>
 
-            {today && today.status === 'SCHEDULED' ? (
+            {today && today.status === 'SCHEDULED' && subscription.status === 'ACTIVE' ? (
               <View style={styles.todayActionsRow}>
                 <Button
                   title="Mark dispatched"
@@ -407,6 +422,7 @@ const SubscriberDetail = () => {
             onChangeText={setRejectReason}
             placeholder="e.g. Can't accommodate this delivery time"
             multiline
+            maxLength={300}
             containerStyle={styles.sheetInput}
           />
           <Button title={rejectSubscription.isPending ? 'Rejecting…' : 'Reject subscription'} variant="danger" onPress={submitReject} loading={rejectSubscription.isPending} />
@@ -422,6 +438,7 @@ const SubscriberDetail = () => {
             onChangeText={setSkipReason}
             placeholder="e.g. Public holiday"
             multiline
+            maxLength={300}
             containerStyle={styles.sheetInput}
           />
           <Button title={skipDelivery.isPending ? 'Skipping…' : 'Skip delivery'} variant="danger" onPress={submitSkip} loading={skipDelivery.isPending} />

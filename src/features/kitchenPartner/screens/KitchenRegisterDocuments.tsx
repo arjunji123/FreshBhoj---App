@@ -30,7 +30,7 @@ const STATUS_TONE: Record<DocumentStatus, 'info' | 'accent' | 'danger'> = {
 const REQUIRED_TYPES: KitchenDocumentType[] = ['FSSAI', 'KITCHEN_PHOTO_FRONT', 'KITCHEN_PHOTO_MAIN'];
 
 /** Step 4 of registration — FSSAI licence plus two kitchen photos. */
-const KitchenRegisterDocuments = () => {
+const KitchenRegisterDocuments = ({ onDone }: { onDone?: () => void } = {}) => {
   const navigation = useNavigation<KitchenPartnerNavigation>();
   const insets = useSafeAreaInsets();
   const onboarding = useKitchenOnboardingStatus();
@@ -60,6 +60,13 @@ const KitchenRegisterDocuments = () => {
   };
 
   const handlePickFssai = async () => {
+    // One upload at a time — the shared mutation only reports back for its latest call.
+    if (pendingSlot) return;
+    const licenceNumber = fssaiNumber.trim();
+    if (licenceNumber && !/^\d{14}$/.test(licenceNumber)) {
+      AppAlert.alert('Check the licence number', 'An FSSAI licence number is 14 digits. Fix it or leave it blank.');
+      return;
+    }
     try {
       const result = await DocumentPicker.pickSingle({ type: [DocumentPickerTypes.pdf, DocumentPickerTypes.images] });
       setPendingSlot('FSSAI');
@@ -87,6 +94,7 @@ const KitchenRegisterDocuments = () => {
 
   /** Optional supporting documents (GST / shop licence) — PDF or photo, same upload path as the website. */
   const handlePickOptionalDoc = async (type: 'GST' | 'SHOP_LICENSE') => {
+    if (pendingSlot) return;
     try {
       const result = await DocumentPicker.pickSingle({ type: [DocumentPickerTypes.pdf, DocumentPickerTypes.images] });
       setPendingSlot(type);
@@ -114,6 +122,7 @@ const KitchenRegisterDocuments = () => {
   };
 
   const handlePickPhoto = async (type: 'KITCHEN_PHOTO_FRONT' | 'KITCHEN_PHOTO_MAIN') => {
+    if (pendingSlot) return;
     const result = await launchImageLibrary({ mediaType: 'photo', quality: 0.8, selectionLimit: 1 });
     if (result.didCancel || !result.assets?.[0]?.uri) return;
     const asset = result.assets[0];
@@ -140,6 +149,11 @@ const KitchenRegisterDocuments = () => {
   const handleContinue = () => {
     if (!hasAllRequired) {
       AppAlert.alert('Almost there', 'Upload your FSSAI licence and both kitchen photos to continue.');
+      return;
+    }
+    // Re-opened from the review step to fix a rejected document: go back there.
+    if (onDone) {
+      onDone();
       return;
     }
     onboarding.refetch();
@@ -182,6 +196,7 @@ const KitchenRegisterDocuments = () => {
           value={fssaiNumber}
           onChangeText={setFssaiNumber}
           placeholder="14-digit licence number"
+          maxLength={14}
           keyboardType="numeric"
           containerStyle={styles.field}
         />
@@ -261,7 +276,7 @@ function DocumentSlot({
   icon: React.ReactNode;
   title: string;
   hint: string;
-  doc?: { status: DocumentStatus };
+  doc?: { status: DocumentStatus; remarks?: string | null };
   isUploading: boolean;
   onPress: () => void;
 }) {
@@ -272,8 +287,14 @@ function DocumentSlot({
         <Text style={styles.slotTitle} numberOfLines={1}>
           {title}
         </Text>
-        <Text style={styles.slotHint} numberOfLines={2}>
-          {isUploading ? 'Uploading…' : doc ? 'Uploaded — tap to replace' : hint}
+        <Text style={styles.slotHint} numberOfLines={3}>
+          {isUploading
+            ? 'Uploading…'
+            : doc?.status === 'REJECTED'
+            ? `Rejected${doc.remarks ? `: ${doc.remarks}` : ''} — tap to upload a new one`
+            : doc
+            ? 'Uploaded — tap to replace'
+            : hint}
         </Text>
       </View>
       {doc ? <Badge label={doc.status === 'VERIFIED' ? 'Verified' : doc.status === 'REJECTED' ? 'Rejected' : 'Pending review'} tone={STATUS_TONE[doc.status]} size="sm" /> : null}

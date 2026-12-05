@@ -224,6 +224,7 @@ function PlanForm({ plan, onDone }: { plan: SubscriptionPlan | null; onDone: () 
   const [isPopular, setIsPopular] = useState(plan?.isPopular ?? false);
 
   const handleSubmit = () => {
+    if (isSaving) return;
     if (name.trim().length < 3) return AppAlert.alert('Missing name', 'Give this plan a name of at least 3 characters.');
     if (deliveryDays.length === 0) return AppAlert.alert('Pick delivery days', 'Select at least one delivery day.');
     if (dietOptions.length === 0) return AppAlert.alert('Pick diet options', 'Select at least one diet option this plan offers.');
@@ -304,7 +305,7 @@ function PlanForm({ plan, onDone }: { plan: SubscriptionPlan | null; onDone: () 
         <Input
           label="Price (₹)"
           value={priceRs}
-          onChangeText={setPriceRs}
+          onChangeText={(v) => setPriceRs(v.replace(/\D/g, ''))}
           keyboardType="number-pad"
           placeholder="e.g. 1499"
           containerStyle={styles.priceField}
@@ -312,7 +313,7 @@ function PlanForm({ plan, onDone }: { plan: SubscriptionPlan | null; onDone: () 
         <Input
           label="Original price (optional)"
           value={originalPriceRs}
-          onChangeText={setOriginalPriceRs}
+          onChangeText={(v) => setOriginalPriceRs(v.replace(/\D/g, ''))}
           keyboardType="number-pad"
           placeholder="e.g. 1799"
           containerStyle={styles.priceField}

@@ -80,9 +80,9 @@ const KitchenTimings = () => {
         <Card style={styles.emergencyCard} padding="md" bordered>
           <View style={styles.emergencyRow}>
             <View style={styles.emergencyText}>
-              <Text variant="label">Emergency Close</Text>
+              <Text variant="label">{profile.data?.isAcceptingOrders === false ? 'Orders paused (emergency close)' : 'Accepting orders'}</Text>
               <Text variant="caption" color="secondary" style={styles.emergencyHint}>
-                Stop all incoming orders immediately for today.
+                Switch off to stop all incoming orders immediately.
               </Text>
             </View>
             <Switch
@@ -278,6 +278,7 @@ function HolidaysSection({ holidays }: { holidays: OperatingHoursHoliday[] }) {
   const [note, setNote] = useState('');
 
   const handleAdd = () => {
+    if (addHoliday.isPending) return;
     const dateValue = date.trim();
     if (!isRealCalendarDate(dateValue)) {
       AppAlert.alert('Invalid date', 'Use YYYY-MM-DD, e.g. 2026-10-02.');
@@ -380,7 +381,7 @@ function HolidaysSection({ holidays }: { holidays: OperatingHoursHoliday[] }) {
             <SessionInputs label="Session 2 (optional)" start={s2Start} end={s2End} onStart={setS2Start} onEnd={setS2End} />
           </>
         ) : null}
-        <Input label="Note (optional)" value={note} onChangeText={setNote} placeholder="e.g. Diwali" containerStyle={styles.field} />
+        <Input label="Note (optional)" value={note} onChangeText={setNote} placeholder="e.g. Diwali" maxLength={200} containerStyle={styles.field} />
         <Button title={addHoliday.isPending ? 'Adding…' : 'Add holiday'} size="sm" fullWidth={false} loading={addHoliday.isPending} onPress={handleAdd} />
       </Card>
     </>

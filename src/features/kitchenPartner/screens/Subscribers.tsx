@@ -67,7 +67,7 @@ const Subscribers = () => {
   useEffect(() => {
     if (!query.data) return;
     setPagesMap((prev) => ({ ...prev, [page]: query.data!.items }));
-  }, [query.data, page]);
+  }, [query.data, query.dataUpdatedAt, page]);
 
   const items = useMemo(() => {
     const pageNumbers = Object.keys(pagesMap).map(Number).sort((a, b) => a - b);
@@ -85,6 +85,14 @@ const Subscribers = () => {
     }
   };
 
+  // Approve/reject changes which tab a row belongs on; only the current page refetches, so restart from page 1.
+  const restartIfPaged = () => {
+    if (page > 1) {
+      setPage(1);
+      setPagesMap({});
+    }
+  };
+
   const openReject = (subscription: Subscription) => {
     setRejectTarget(subscription);
     setRejectReason('');
@@ -92,7 +100,7 @@ const Subscribers = () => {
   };
 
   const submitReject = () => {
-    if (!rejectTarget) return;
+    if (!rejectTarget || rejectSubscription.isPending) return;
     if (!rejectReason.trim()) {
       AppAlert.alert('Reason required', 'Let the customer know why this plan was rejected.');
       return;
@@ -100,14 +108,19 @@ const Subscribers = () => {
     rejectSubscription.mutate(
       { id: rejectTarget.id, reason: rejectReason.trim() },
       {
-        onSuccess: () => rejectSheetRef.current?.close(),
+        onSuccess: () => {
+          rejectSheetRef.current?.close();
+          restartIfPaged();
+        },
         onError: (error) => AppAlert.alert('Could not reject', error instanceof KitchenApiError ? error.message : 'Please try again.'),
       },
     );
   };
 
   const handleApprove = (subscription: Subscription) => {
+    if (approveSubscription.isPending) return;
     approveSubscription.mutate(subscription.id, {
+      onSuccess: restartIfPaged,
       onError: (error) => AppAlert.alert('Could not approve', error instanceof KitchenApiError ? error.message : 'Please try again.'),
     });
   };
@@ -203,6 +216,7 @@ const Subscribers = () => {
             onChangeText={setRejectReason}
             placeholder="e.g. Can't accommodate this delivery time"
             multiline
+            maxLength={300}
             containerStyle={styles.rejectInput}
           />
           <Button

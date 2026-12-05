@@ -162,7 +162,10 @@ const OrderChat = () => {
         )}
 
         <View style={styles.suggestionRow}>
-          {QUICK_REPLIES.map((reply) => (
+          {QUICK_REPLIES.filter(
+            // A status-moving reply is only offered while the server would accept that transition.
+            (reply) => !reply.advanceToStatus || !order || order.allowedNextStatuses.includes(reply.advanceToStatus),
+          ).map((reply) => (
             <Pressable
               key={reply.label}
               onPress={() => handleSend(reply.body, reply.advanceToStatus)}

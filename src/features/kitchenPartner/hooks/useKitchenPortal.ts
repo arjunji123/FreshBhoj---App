@@ -186,7 +186,10 @@ export function useUpdateKitchenProfile() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (input: Partial<KitchenProfile>) => kitchenProfileApi.update(input),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: kitchenKeys.profile }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: kitchenKeys.profile });
+      queryClient.invalidateQueries({ queryKey: kitchenKeys.dashboard });
+    },
   });
 }
 
@@ -352,7 +355,11 @@ export function useArchiveReel() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (id: string) => kitchenReelsApi.archive(id),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: kitchenKeys.reels }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: kitchenKeys.reels });
+      // A taken-down reel can no longer be boosted — keep boost lists honest.
+      queryClient.invalidateQueries({ queryKey: kitchenKeys.campaigns });
+    },
   });
 }
 
@@ -620,7 +627,9 @@ export function useSendOrderMessage(orderId: string) {
     onSuccess: (message) => {
       // Splice the confirmed message straight into the cache instead of
       // waiting for the next poll — keeps the thread from flickering.
-      queryClient.setQueryData<OrderMessage[]>(kitchenKeys.orderMessages(orderId), (old) => (old ? [...old, message] : [message]));
+      queryClient.setQueryData<OrderMessage[]>(kitchenKeys.orderMessages(orderId), (old) =>
+        old ? (old.some((m) => m.id === message.id) ? old : [...old, message]) : [message],
+      );
       // A quick-reply can carry `advanceToStatus`, which moves the order —
       // keep the orders list and dashboard in sync either way.
       queryClient.invalidateQueries({ queryKey: kitchenKeys.orders });
@@ -761,7 +770,7 @@ export function useDispatchDelivery() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: ({ id, date }: { id: string; date: string }) => kitchenSubscriptionsApi.dispatchDelivery(id, date),
-    onSuccess: (_result, variables) => queryClient.invalidateQueries({ queryKey: kitchenKeys.subscriptionDetail(variables.id) }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: kitchenKeys.subscriptions }),
   });
 }
 
@@ -769,7 +778,7 @@ export function useSkipDelivery() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: ({ id, date, reason }: { id: string; date: string; reason?: string }) => kitchenSubscriptionsApi.skipDelivery(id, date, reason),
-    onSuccess: (_result, variables) => queryClient.invalidateQueries({ queryKey: kitchenKeys.subscriptionDetail(variables.id) }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: kitchenKeys.subscriptions }),
   });
 }
 
@@ -868,6 +877,8 @@ export function useApplySuggestion() {
       // A BUDGET_INCREASE/DELIVERY_RADIUS suggestion can mechanically change
       // a campaign — keep the campaigns list in sync too.
       queryClient.invalidateQueries({ queryKey: kitchenKeys.campaigns });
+      // A budget increase charges the wallet for the extra days.
+      queryClient.invalidateQueries({ queryKey: kitchenKeys.wallet });
     },
   });
 }
@@ -901,6 +912,7 @@ export function usePurchasePremium() {
     mutationFn: (tier: PremiumTier) => kitchenPremiumApi.purchase(tier),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: kitchenKeys.premiumSubscription });
+      queryClient.invalidateQueries({ queryKey: kitchenKeys.premiumTiers });
       // Purchase charges the wallet immediately.
       queryClient.invalidateQueries({ queryKey: kitchenKeys.wallet });
     },

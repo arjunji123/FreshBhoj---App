@@ -26,6 +26,11 @@ const FssaiAssistanceChoice: React.FC<Props> = ({ previousRequest, onGetAssistan
   const [licenceNumber, setLicenceNumber] = useState('');
 
   const handleAlreadyHaveFssai = async () => {
+    const number = licenceNumber.trim();
+    if (number && !/^\d{14}$/.test(number)) {
+      AppAlert.alert('Check the licence number', 'An FSSAI licence number is 14 digits. Fix it or leave it blank.');
+      return;
+    }
     try {
       setIsPicking(true);
       const result = await DocumentPicker.pickSingle({ type: [DocumentPickerTypes.pdf, DocumentPickerTypes.images] });
@@ -90,6 +95,7 @@ const FssaiAssistanceChoice: React.FC<Props> = ({ previousRequest, onGetAssistan
           value={licenceNumber}
           onChangeText={setLicenceNumber}
           placeholder="e.g. 12345678901234"
+          maxLength={14}
           keyboardType="numeric"
           editable={!isBusy}
           containerStyle={styles.numberField}

@@ -20,6 +20,8 @@ const OTPHeader: React.FC<OTPHeaderProps> = ({ phoneNumber }) => {
             <TouchableOpacity
                 style={[styles.backButton, { top: insets.top + theme.spacing.lg }]}
                 onPress={() => navigation.goBack()}
+                accessibilityRole="button"
+                accessibilityLabel="Go back"
                 activeOpacity={0.8}
             >
 <BrandFill />

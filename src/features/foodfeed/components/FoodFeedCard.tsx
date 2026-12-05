@@ -70,6 +70,10 @@ const FoodFeedCard: React.FC<FoodFeedCardProps> = ({
             style={StyleSheet.absoluteFillObject}
           />
 
+          {reel.isSponsored ? (
+            <Text style={[theme.text.caption, styles.sponsored]}>Sponsored</Text>
+          ) : null}
+
           {/* who posted it */}
           <View style={styles.kitchenPill}>
             {reel.kitchen.logoUrl ? (
@@ -178,6 +182,19 @@ const createStyles = (theme: ReturnType<typeof useTheme>) => StyleSheet.create({
   },
   fallback: {
     backgroundColor: neutral[800],
+  },
+  sponsored: {
+    position: 'absolute',
+    top: theme.spacing.md + 34,
+    left: theme.spacing.md,
+    color: 'rgba(255,255,255,0.85)',
+    fontSize: 11,
+    fontWeight: '600' as const,
+    paddingHorizontal: 8,
+    paddingVertical: 2,
+    borderRadius: theme.radius.pill,
+    backgroundColor: 'rgba(8,20,16,0.5)',
+    overflow: 'hidden',
   },
   kitchenPill: {
     position: 'absolute',

@@ -3,7 +3,7 @@ import React, { useEffect, useState } from 'react';
 import { Image, RefreshControl, ScrollView, Share, StyleSheet, Switch, Text, TouchableOpacity, View } from 'react-native';
 import { launchImageLibrary } from 'react-native-image-picker';
 import { useNavigation } from '@react-navigation/native';
-import { Camera, Clock, Crown, LogOut, Mail, MapPin, Phone, Plus, Share2, ShieldCheck, Star, Trash2, X } from 'lucide-react-native';
+import { Camera, Clock, Crown, HelpCircle, LogOut, MessageSquare, Mail, MapPin, Phone, Plus, Share2, ShieldCheck, Star, Trash2, X } from 'lucide-react-native';
 import { theme } from '@app/theme/index';
 import { Badge, Button, Card, EmptyState, Input, Screen, Skeleton } from '@components/ui';
 import { usePaymentsEnabled } from '@features/profile/hooks/useAppConfig';
@@ -183,6 +183,30 @@ const KitchenProfile = () => {
         </Card>
         ) : null}
 
+        <Card style={styles.card} onPress={() => navigation.navigate('KitchenReviews')}>
+          <View style={styles.fssaiRow}>
+            <View style={styles.fssaiIconWrap}>
+              <MessageSquare size={16} color={theme.colors.brand.primary} />
+            </View>
+            <View style={styles.fssaiTextWrap}>
+              <Text style={styles.fssaiTitle}>Reviews</Text>
+              <Text style={styles.fssaiSubtitle}>See what customers say about your kitchen.</Text>
+            </View>
+          </View>
+        </Card>
+
+        <Card style={styles.card} onPress={() => navigation.navigate('KitchenSupport')}>
+          <View style={styles.fssaiRow}>
+            <View style={styles.fssaiIconWrap}>
+              <HelpCircle size={16} color={theme.colors.brand.primary} />
+            </View>
+            <View style={styles.fssaiTextWrap}>
+              <Text style={styles.fssaiTitle}>Help & Support</Text>
+              <Text style={styles.fssaiSubtitle}>Contact us and read common questions.</Text>
+            </View>
+          </View>
+        </Card>
+
         {profile.data ? <KitchenDetailsCard profile={profile.data} onDraftSpecialities={setDraftSpecialities} /> : null}
 
         {profile.data ? <SpecialitiesCard profile={profile.data} draftSpecialities={draftSpecialities} /> : null}
@@ -277,7 +301,7 @@ function KitchenDetailsCard({
     if (username.changed) patch.username = username.value;
     if (form.tagline.trim() !== baseline.tagline) patch.tagline = form.tagline.trim();
     if (form.description.trim() !== baseline.description) patch.description = form.description.trim();
-    if (form.contactPhone !== baseline.contactPhone) patch.contactPhone = form.contactPhone ? `+91${form.contactPhone}` : undefined;
+    if (form.contactPhone !== baseline.contactPhone) patch.contactPhone = form.contactPhone ? `+91${form.contactPhone}` : null;
     if (form.prepTimeMins !== baseline.prepTimeMins) patch.prepTimeMins = prep;
     if (form.opensAt !== baseline.opensAt) patch.opensAt = form.opensAt;
     if (form.closesAt !== baseline.closesAt) patch.closesAt = form.closesAt;

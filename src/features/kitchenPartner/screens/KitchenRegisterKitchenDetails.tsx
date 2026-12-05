@@ -80,6 +80,13 @@ const KitchenRegisterKitchenDetails = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [name, usernameTouched, savedUsername]);
   const [kitchenType, setKitchenType] = useState<KitchenType | null>(null);
+  // Resuming registration: prefill what was already saved, without overwriting anything typed since.
+  const savedName = onboarding.data?.kitchenName ?? null;
+  const savedType = onboarding.data?.kitchenType ?? null;
+  useEffect(() => {
+    if (savedName) setName((current) => current || savedName);
+    if (savedType) setKitchenType((current) => current ?? savedType);
+  }, [savedName, savedType]);
   const [tagline, setTagline] = useState('');
   const [description, setDescription] = useState('');
   const [prepTimeMins, setPrepTimeMins] = useState('25');

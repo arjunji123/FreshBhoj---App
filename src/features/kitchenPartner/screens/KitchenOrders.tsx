@@ -84,6 +84,20 @@ function parseDateInput(value: string): { year: number; month: number; day: numb
   return { year, month, day };
 }
 
+/** Inline message for a custom range the filter would otherwise silently ignore; null when fine or untouched. */
+function customRangeError(customFrom: string, customTo: string): string | null {
+  const fromText = customFrom.trim();
+  const toText = customTo.trim();
+  const from = parseDateInput(fromText);
+  const to = parseDateInput(toText);
+  if (fromText && !from) return 'The "From" date must be a real date like 2026-12-31.';
+  if (toText && !to) return 'The "To" date must be a real date like 2026-12-31.';
+  if (from && to && new Date(from.year, from.month - 1, from.day) > new Date(to.year, to.month - 1, to.day)) {
+    return 'The "From" date must be on or before the "To" date.';
+  }
+  return null;
+}
+
 function periodToRange(period: Period, customFrom: string, customTo: string): { dateFrom?: string; dateTo?: string } {
   const now = new Date();
   if (period === 'today') return { dateFrom: new Date(now.getFullYear(), now.getMonth(), now.getDate()).toISOString() };
@@ -335,6 +349,7 @@ function OrderHistoryList() {
   const [pagesMap, setPagesMap] = useState<Record<number, KitchenOrderCard[]>>({});
   const [customFrom, setCustomFrom] = useState('');
   const [customTo, setCustomTo] = useState('');
+  const customError = period === 'custom' ? customRangeError(customFrom, customTo) : null;
   const range = useMemo(() => periodToRange(period, customFrom, customTo), [period, customFrom, customTo]);
   const query = useKitchenOrderHistory({ page, ...range, status: ['DELIVERED', 'CANCELLED'] });
 
@@ -394,6 +409,11 @@ function OrderHistoryList() {
             containerStyle={styles.customRangeField}
           />
         </View>
+      ) : null}
+      {customError ? (
+        <Text style={styles.customRangeError} accessibilityLiveRegion="polite">
+          {customError}
+        </Text>
       ) : null}
 
       {query.isError && items.length === 0 ? (
@@ -503,6 +523,7 @@ const styles = StyleSheet.create({
   itemInstruction: { ...theme.text.caption, color: theme.colors.text.secondary, fontStyle: 'italic' as const, marginLeft: theme.spacing.paddings.sm },
   customRangeRow: { flexDirection: 'row', alignItems: 'center', gap: theme.spacing.paddings.sm, paddingHorizontal: theme.layout.screenPadding, marginBottom: theme.spacing.paddings.sm },
   customRangeField: { flex: 1 },
+  customRangeError: { ...theme.text.caption, color: theme.colors.state.error, paddingHorizontal: theme.layout.screenPadding, marginBottom: theme.spacing.paddings.sm },
   notesRow: {
     flexDirection: 'row',
     alignItems: 'flex-start',

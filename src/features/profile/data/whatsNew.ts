@@ -28,6 +28,11 @@ export const WHATS_NEW: MonthUpdates[] = [
     headline: 'A prettier, friendlier FreshBhoj',
     items: [
       {
+        tag: 'better',
+        title: 'Sponsored reels are labelled',
+        text: 'When a kitchen promotes a reel, you will now see a small "Sponsored" tag on it, so it is always clear.',
+      },
+      {
         tag: 'new',
         title: 'Dark mode',
         text: 'Easy on the eyes at night. Turn it on in Profile → App Preferences and watch the moon and stars come out.',

@@ -796,6 +796,8 @@ export interface Reel {
   };
   isLiked: boolean;
   isSaved: boolean;
+  /** True when the kitchen is paying to promote this reel. */
+  isSponsored?: boolean;
   kitchen: {
     id: string;
     slug: string;

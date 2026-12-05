@@ -159,6 +159,8 @@ export type KitchenPartnerStackParamList = {
   SuggestionHistory: undefined;
   PremiumPlans: undefined;
   PremiumSubscriptionDetail: undefined;
+  KitchenReviews: undefined;
+  KitchenSupport: undefined;
 };
 
 export type KitchenPartnerNavigation = NativeStackNavigationProp<KitchenPartnerStackParamList>;

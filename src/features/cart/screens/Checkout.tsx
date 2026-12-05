@@ -147,14 +147,15 @@ const Checkout = () => {
                   .join(', ')}
               </Text>
             </View>
-            <Text
-              style={[theme.text.label, styles.link]}
+            <Pressable
               onPress={() => navigation.navigate('Addresses', { selectMode: true })}
-              suppressHighlighting
+              hitSlop={theme.layout.hitSlop}
               accessibilityRole="button"
+              accessibilityLabel="Change delivery address"
+              style={styles.changeLink}
             >
-              Change
-            </Text>
+              <Text style={[theme.text.label, styles.link]}>Change</Text>
+            </Pressable>
           </View>
         ) : (
           <Pressable
@@ -294,6 +295,7 @@ const createStyles = (theme: ReturnType<typeof useTheme>) => StyleSheet.create({
   blockTitle: {
     marginBottom: theme.spacing.sm,
   },
+  changeLink: { minHeight: 40, minWidth: 40, alignItems: 'center', justifyContent: 'center' },
   link: {
     color: theme.colors.text.brand,
   },

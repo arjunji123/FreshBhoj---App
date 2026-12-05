@@ -168,6 +168,7 @@ async function executeRequest<T>(
   const timeout = setTimeout(() => controller.abort(), timeoutMs);
 
   let response: Response;
+  let text: string;
   try {
     response = await fetch(`${BASE_URL}${path}${buildQueryString(query)}`, {
       ...rest,
@@ -180,6 +181,9 @@ async function executeRequest<T>(
       },
       body: body === undefined ? undefined : isFormData ? (body as FormData) : JSON.stringify(body),
     });
+    // 204 and other empty bodies have nothing to parse. The timer stays armed
+    // until the body is fully read, so a stalled body cannot hang forever.
+    text = await response.text();
   } catch (error: any) {
     throw new ApiError(
       error?.name === 'AbortError'
@@ -190,9 +194,6 @@ async function executeRequest<T>(
   } finally {
     clearTimeout(timeout);
   }
-
-  // 204 and other empty bodies have nothing to parse.
-  const text = await response.text();
   const json = text ? safeParse(text) : null;
 
   if (response.ok) {

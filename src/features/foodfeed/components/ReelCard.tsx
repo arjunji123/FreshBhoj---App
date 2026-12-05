@@ -173,6 +173,9 @@ const ReelCard: React.FC<ReelCardProps> = ({
 
       {/* ── Bottom content ────────────────────────────────────────── */}
       <View style={styles.bottom}>
+        {reel.isSponsored ? (
+          <Text style={[theme.text.caption, styles.sponsored]}>Sponsored</Text>
+        ) : null}
         <Pressable style={styles.kitchenRow} onPress={onOpenKitchen} accessibilityRole="button">
           {reel.kitchen.logoUrl ? (
             <Image source={{ uri: reel.kitchen.logoUrl }} style={styles.kitchenLogo} />
@@ -365,6 +368,17 @@ const createStyles = (theme: ReturnType<typeof useTheme>) => StyleSheet.create({
     borderRadius: 8,
     marginTop: -7.5,
     marginLeft: -7.5,
+  },
+  sponsored: {
+    alignSelf: 'flex-start',
+    color: 'rgba(255,255,255,0.85)',
+    fontSize: 11,
+    fontWeight: '600' as const,
+    paddingHorizontal: 8,
+    paddingVertical: 2,
+    borderRadius: theme.radius.pill,
+    backgroundColor: 'rgba(8,20,16,0.5)',
+    overflow: 'hidden',
   },
   kitchenRow: {
     flexDirection: 'row',

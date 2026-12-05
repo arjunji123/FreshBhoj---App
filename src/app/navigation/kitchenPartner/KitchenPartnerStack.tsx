@@ -33,6 +33,8 @@ import SuggestionDetail from '@features/kitchenPartner/screens/SuggestionDetail'
 import SuggestionHistory from '@features/kitchenPartner/screens/SuggestionHistory';
 import PremiumPlans from '@features/kitchenPartner/screens/PremiumPlans';
 import PremiumSubscriptionDetail from '@features/kitchenPartner/screens/PremiumSubscriptionDetail';
+import KitchenReviews from '@features/kitchenPartner/screens/KitchenReviews';
+import KitchenSupport from '@features/kitchenPartner/screens/KitchenSupport';
 import type { KitchenPartnerStackParamList } from '../navigation.types';
 import { KitchenTabNavigator } from './KitchenTabNavigator';
 
@@ -146,6 +148,8 @@ export function KitchenPartnerStack() {
       <Stack.Screen name="SuggestionHistory" component={SuggestionHistory} />
       <Stack.Screen name="PremiumPlans" component={PremiumPlans} />
       <Stack.Screen name="PremiumSubscriptionDetail" component={PremiumSubscriptionDetail} />
+      <Stack.Screen name="KitchenReviews" component={KitchenReviews} />
+      <Stack.Screen name="KitchenSupport" component={KitchenSupport} />
     </Stack.Navigator>
   );
 }

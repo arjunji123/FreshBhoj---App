@@ -104,6 +104,9 @@ export interface OnboardingStatus {
   bankAccount: KitchenBankAccount | null;
   kitchenId: string | null;
   kitchenUsername?: string | null;
+  /** Saved at the kitchen-details step, so a resumed registration can prefill the form. */
+  kitchenName?: string | null;
+  kitchenType?: KitchenType | null;
 }
 
 export interface KitchenProfile {
@@ -842,4 +845,37 @@ export interface UsernameAvailability {
   username: string;
   available: boolean;
   reason: string | null;
+}
+
+// ── Reviews & support (public read endpoints) ───────────────────────────
+
+export interface KitchenReview {
+  id: string;
+  rating: number;
+  comment: string | null;
+  photos: string[];
+  tags: string[];
+  createdAt: string;
+  meal: { id: string; name: string } | null;
+  author: { name: string; initials: string; avatar: string | null };
+}
+
+export interface ReviewSummary {
+  average: number;
+  total: number;
+  distribution: { star: number; count: number; percent: number }[];
+}
+
+export interface SupportContact {
+  whatsapp: { number: string; url: string } | null;
+  email: string | null;
+  phone: string | null;
+  hours: string | null;
+}
+
+export interface SupportFaq {
+  id: string;
+  category: string;
+  question: string;
+  answer: string;
 }

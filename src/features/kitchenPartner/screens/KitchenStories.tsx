@@ -34,6 +34,8 @@ const KitchenStories = () => {
   const composeSheetRef = useRef<SheetHandle>(null);
   const menu = useKitchenMenu();
   const [pickedAsset, setPickedAsset] = useState<{ uri: string; type?: string; fileName?: string; fileSize?: number; durationSec?: number } | null>(null);
+  // Kept once the upload succeeds so a failed publish retries without uploading the file again.
+  const [uploadedUrl, setUploadedUrl] = useState<string | null>(null);
   const [composeCaption, setComposeCaption] = useState('');
   const [composeMealId, setComposeMealId] = useState('');
   const [composeHideLikes, setComposeHideLikes] = useState(false);
@@ -48,6 +50,7 @@ const KitchenStories = () => {
 
   const resetCompose = () => {
     setPickedAsset(null);
+    setUploadedUrl(null);
     setComposeCaption('');
     setComposeMealId('');
     setComposeHideLikes(false);
@@ -68,6 +71,7 @@ const KitchenStories = () => {
       AppAlert.alert('Video is too long', `Story videos can be up to ${MAX_STORY_VIDEO_SEC} seconds. Please trim it and try again.`);
       return;
     }
+    setUploadedUrl(null);
     setPickedAsset({
       uri: asset.uri!,
       type: asset.type,
@@ -80,31 +84,40 @@ const KitchenStories = () => {
   const handlePublish = () => {
     if (!pickedAsset || upload.isPending || publish.isPending) return;
     const mediaType = pickedIsVideo ? 'VIDEO' : 'IMAGE';
+    const publishWith = (mediaUrl: string) =>
+      publish.mutate(
+        {
+          mediaType,
+          mediaUrl,
+          caption: composeCaption.trim() || undefined,
+          mealId: composeMealId || undefined,
+          hideLikeCount: composeHideLikes || undefined,
+          durationSec: mediaType === 'VIDEO' ? pickedAsset.durationSec ?? 15 : undefined,
+        },
+        {
+          onSuccess: () => {
+            composeSheetRef.current?.close();
+            resetCompose();
+          },
+          onError: (error) =>
+            AppAlert.alert('Could not post story', error instanceof KitchenApiError ? error.message : 'Please try again.'),
+        },
+      );
+
+    if (uploadedUrl) {
+      publishWith(uploadedUrl);
+      return;
+    }
     upload.mutate(
       {
         asset: { uri: pickedAsset.uri, type: pickedAsset.type, fileName: pickedAsset.fileName, fileSize: pickedAsset.fileSize },
         purpose: 'STORY_MEDIA', fallbackType: mediaType === 'VIDEO' ? 'video/mp4' : 'image/jpeg',
       },
       {
-        onSuccess: (res) =>
-          publish.mutate(
-            {
-              mediaType,
-              mediaUrl: res.url,
-              caption: composeCaption.trim() || undefined,
-              mealId: composeMealId || undefined,
-              hideLikeCount: composeHideLikes || undefined,
-              durationSec: mediaType === 'VIDEO' ? pickedAsset.durationSec ?? 15 : undefined,
-            },
-            {
-              onSuccess: () => {
-                composeSheetRef.current?.close();
-                resetCompose();
-              },
-              onError: (error) =>
-                AppAlert.alert('Could not post story', error instanceof KitchenApiError ? error.message : 'Please try again.'),
-            },
-          ),
+        onSuccess: (res) => {
+          setUploadedUrl(res.url);
+          publishWith(res.url);
+        },
         onError: (error) =>
           AppAlert.alert('Could not upload', error instanceof KitchenApiError ? error.message : 'Please try again.'),
       },

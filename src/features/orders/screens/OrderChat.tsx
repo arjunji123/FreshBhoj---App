@@ -1,6 +1,6 @@
 import { AppAlert } from '@components/AppAlert';
-import React, { useCallback, useMemo, useRef, useState } from 'react';
-import { FlatList, KeyboardAvoidingView, Platform, Pressable, StyleSheet, View } from 'react-native';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { FlatList, KeyboardAvoidingView, type NativeScrollEvent, type NativeSyntheticEvent, Platform, Pressable, StyleSheet, View } from 'react-native';
 import { useNavigation, useRoute, type RouteProp } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { MessageSquare, Send, ShieldAlert } from 'lucide-react-native';
@@ -34,17 +34,37 @@ const OrderChat = () => {
 
   const messages = messagesQuery.data ?? [];
 
+  // Only follow new messages while the reader is already near the bottom, so a
+  // poll adding a message never yanks them away from older ones. Sending resets it.
+  const nearBottomRef = useRef(true);
+
+  const handleScroll = useCallback((e: NativeSyntheticEvent<NativeScrollEvent>) => {
+    const { contentOffset, contentSize, layoutMeasurement } = e.nativeEvent;
+    nearBottomRef.current =
+      contentSize.height - (contentOffset.y + layoutMeasurement.height) < 120;
+  }, []);
+
   const scrollToEnd = useCallback(() => {
     requestAnimationFrame(() => listRef.current?.scrollToEnd({ animated: true }));
   }, []);
 
+  const handleContentSizeChange = useCallback(() => {
+    if (nearBottomRef.current) scrollToEnd();
+  }, [scrollToEnd]);
+
   // Opening the thread marks the kitchen's messages read server-side, so the
   // "new message" dot on the tracking screen must be re-checked on the way out.
-  const handleBack = () => {
-    queryClient.invalidateQueries({ queryKey: qk.orders.tracking(orderId) });
-    queryClient.invalidateQueries({ queryKey: qk.notifications.unreadCount });
-    navigation.goBack();
-  };
+  // Runs for every way out (app bar back, Android hardware back, swipe back).
+  useEffect(
+    () =>
+      navigation.addListener('beforeRemove', () => {
+        queryClient.invalidateQueries({ queryKey: qk.orders.tracking(orderId) });
+        queryClient.invalidateQueries({ queryKey: qk.notifications.unreadCount });
+      }),
+    [navigation, queryClient, orderId],
+  );
+
+  const handleBack = () => navigation.goBack();
 
   const handleSend = () => {
     const body = draft.trim();
@@ -53,6 +73,7 @@ const OrderChat = () => {
     sendMessage.mutate(body, {
       onSuccess: () => {
         setDraft('');
+        nearBottomRef.current = true;
         scrollToEnd();
       },
       onError: (error) =>
@@ -96,7 +117,9 @@ const OrderChat = () => {
         contentContainerStyle={styles.listContent}
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
-        onContentSizeChange={scrollToEnd}
+        onContentSizeChange={handleContentSizeChange}
+        onScroll={handleScroll}
+        scrollEventThrottle={64}
         ListEmptyComponent={
           <View style={styles.emptyWrap}>
             <MessageSquare size={32} color={theme.colors.text.tertiary} strokeWidth={1.8} />

@@ -21,6 +21,10 @@ import type {
   AiDraftRequest,
   AiDraftResponse,
   KitchenReel,
+  KitchenReview,
+  ReviewSummary,
+  SupportContact,
+  SupportFaq,
   KitchenStory,
   KitchenTokenPair,
   KitchenType,
@@ -160,9 +164,10 @@ export interface UpsertMealInput {
   goalTags?: string[];
   calories: number;
   proteinG: number;
-  carbsG?: number;
-  fatG?: number;
-  fiberG?: number;
+  /** `null` explicitly clears a previously saved value on update; omit to leave it untouched. */
+  carbsG?: number | null;
+  fatG?: number | null;
+  fiberG?: number | null;
   servingSize?: string;
   ingredients?: string[];
   allergens?: string[];
@@ -493,4 +498,21 @@ export const kitchenUploadApi = {
     // a slow connection — give uploads more room than a normal API call.
     return kitchenClient.post<{ url: string }>('/partner/upload', form, { timeoutMs: 90_000 });
   },
+};
+
+// ── Reviews & support (public endpoints, no auth) ───────────────────────
+
+export const kitchenReviewsApi = {
+  summary: (kitchenId: string) =>
+    kitchenClient.get<ReviewSummary>(`/kitchens/${encodeURIComponent(kitchenId)}/reviews/summary`, { skipAuth: true }),
+  list: (kitchenId: string, params: { page?: number; limit?: number; sortBy?: string } = {}) =>
+    kitchenClient.get<Paginated<KitchenReview>>(`/kitchens/${encodeURIComponent(kitchenId)}/reviews`, {
+      skipAuth: true,
+      query: params,
+    }),
+};
+
+export const kitchenSupportApi = {
+  contact: () => kitchenClient.get<SupportContact>('/config/support', { skipAuth: true }),
+  faqs: () => kitchenClient.get<SupportFaq[]>('/config/faqs', { skipAuth: true }),
 };

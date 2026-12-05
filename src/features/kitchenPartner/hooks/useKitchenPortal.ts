@@ -16,6 +16,8 @@ import {
   kitchenPremiumApi,
   kitchenProfileApi,
   kitchenReelsApi,
+  kitchenReviewsApi,
+  kitchenSupportApi,
   kitchenStoriesApi,
   kitchenSubscriptionPlansApi,
   kitchenSubscriptionsApi,
@@ -917,4 +919,30 @@ export function usePurchasePremium() {
       queryClient.invalidateQueries({ queryKey: kitchenKeys.wallet });
     },
   });
+}
+
+// ── Reviews & support ─────────────────────────────────────────────────────
+
+export function useKitchenReviewSummary(kitchenId: string | undefined) {
+  return useQuery({
+    queryKey: ['kitchen', 'reviews', 'summary', kitchenId],
+    queryFn: () => kitchenReviewsApi.summary(kitchenId as string),
+    enabled: !!kitchenId,
+  });
+}
+
+export function useKitchenReviewsList(kitchenId: string | undefined, params: { page: number; sortBy: string }) {
+  return useQuery({
+    queryKey: ['kitchen', 'reviews', 'list', kitchenId, params],
+    queryFn: () => kitchenReviewsApi.list(kitchenId as string, { ...params, limit: 10 }),
+    enabled: !!kitchenId,
+  });
+}
+
+export function useKitchenSupportContact() {
+  return useQuery({ queryKey: ['kitchen', 'support', 'contact'], queryFn: kitchenSupportApi.contact, staleTime: 10 * 60_000 });
+}
+
+export function useKitchenFaqs() {
+  return useQuery({ queryKey: ['kitchen', 'support', 'faqs'], queryFn: kitchenSupportApi.faqs, staleTime: 10 * 60_000 });
 }

@@ -362,7 +362,7 @@ const SubscriberDetail = () => {
           {subscription.billingHistory.length > 0 ? (
             <Card style={styles.chartCard}>
               <Text variant="overline" color="tertiary" style={styles.chartLabel}>
-                Billing history
+                Amount billed per cycle
               </Text>
               <BarChart
                 data={subscription.billingHistory.map((entry) => ({
@@ -388,7 +388,7 @@ const SubscriberDetail = () => {
 
           <Card style={styles.chartCard}>
             <Text variant="overline" color="tertiary" style={styles.chartLabel}>
-              Billing history
+              Billing cycles
             </Text>
             {subscription.billingHistory.length === 0 ? (
               <Text variant="bodySmall" color="secondary">

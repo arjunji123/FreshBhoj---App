@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { Image, LayoutAnimation, Pressable, StyleProp, StyleSheet, Text, View, ViewStyle, Dimensions } from 'react-native';
-import { ChevronDown, Clock, Heart, Leaf } from 'lucide-react-native';
+import { ChevronDown, Heart, Leaf } from 'lucide-react-native';
 import { formatCurrency } from '@utils/format';
 import type { MealCard as MealCardType } from '@api/types';
 import AddToCartControl from './AddToCartControl';
@@ -63,7 +63,7 @@ const MealCard: React.FC<MealCardProps> = ({
     setOpen((v) => !v);
   };
   const hasDetails =
-    (meal.nutrition.calories ?? 0) > 0 || (meal.nutrition.proteinG ?? 0) > 0 || meal.goalTags.length > 0 || !!meal.prepTimeMins;
+    (meal.nutrition.calories ?? 0) > 0 || (meal.nutrition.proteinG ?? 0) > 0 || meal.goalTags.length > 0;
 
   if (!isCompact) {
     return (
@@ -98,7 +98,7 @@ const MealCard: React.FC<MealCardProps> = ({
 
           <View style={styles.rowInfo}>
             <View style={styles.titleRow}>
-              <FoodTypeDot type={meal.foodType} size={12} />
+              <FoodTypeDot type={meal.foodType} size={12} style={{ marginTop: 5 }} />
               <Text style={[theme.text.h4, styles.name]} numberOfLines={2}>{meal.name}</Text>
               {onToggleFavorite ? (
                 <PressableScale
@@ -110,7 +110,7 @@ const MealCard: React.FC<MealCardProps> = ({
                 >
                   <Heart
                     size={18}
-                    color={meal.isFavorite ? theme.colors.primary[600] : theme.colors.neutral[400]}
+                    color={meal.isFavorite ? theme.colors.text.brand : theme.colors.text.tertiary}
                     fill={meal.isFavorite ? theme.colors.primary[600] : 'transparent'}
                     strokeWidth={2.2}
                   />
@@ -120,6 +120,7 @@ const MealCard: React.FC<MealCardProps> = ({
             <Text style={[theme.text.bodySmall, styles.kitchen]} numberOfLines={1}>
               {meal.kitchen.name}
               {meal.rating > 0 ? `  ·  ★ ${meal.rating.toFixed(1)}` : ''}
+              {meal.prepTimeMins ? `  ·  ${meal.prepTimeMins} min` : ''}
             </Text>
             <View style={styles.rowFooter}>
               <View style={styles.priceWrap}>
@@ -155,24 +156,17 @@ const MealCard: React.FC<MealCardProps> = ({
                 {open ? 'Hide details' : 'Nutrition & details'}
               </Text>
               <View style={{ transform: [{ rotate: open ? '180deg' : '0deg' }] }}>
-                <ChevronDown size={14} color={theme.colors.text.brand} strokeWidth={2.6} />
+                <ChevronDown size={13} color={theme.colors.text.tertiary} strokeWidth={2} />
               </View>
             </Pressable>
             {open ? (
               <View style={styles.detailsBody}>
                 <NutritionBadgeRow calories={meal.nutrition.calories} proteinG={meal.nutrition.proteinG} />
-                {meal.goalTags.length || meal.prepTimeMins ? (
+                {meal.goalTags.length ? (
                   <View style={styles.tagRow}>
                     {meal.goalTags.slice(0, 3).map((tag) => (
                       <Badge key={tag} label={GOAL_TAG_LABELS[tag] ?? tag} tone="accent" />
                     ))}
-                    {meal.prepTimeMins ? (
-                      <Badge
-                        label={`${meal.prepTimeMins} min`}
-                        tone="neutral"
-                        icon={<Clock size={11} color={theme.colors.neutral[600]} strokeWidth={2.4} />}
-                      />
-                    ) : null}
                   </View>
                 ) : null}
               </View>
@@ -224,7 +218,7 @@ const MealCard: React.FC<MealCardProps> = ({
           >
             <Heart
               size={18}
-              color={meal.isFavorite ? theme.colors.primary[600] : theme.colors.neutral[400]}
+              color={meal.isFavorite ? theme.colors.text.brand : theme.colors.text.tertiary}
               fill={meal.isFavorite ? theme.colors.primary[600] : 'transparent'}
               strokeWidth={2.2}
             />
@@ -242,7 +236,7 @@ const MealCard: React.FC<MealCardProps> = ({
 
       <View style={[styles.body, isCompact ? styles.bodyCompact : null]}>
         <View style={styles.titleRow}>
-          <FoodTypeDot type={meal.foodType} size={13} />
+          <FoodTypeDot type={meal.foodType} size={13} style={{ marginTop: 4.5 }} />
           <Text style={[theme.text.h4, styles.name]} numberOfLines={isCompact ? 1 : 2}>
             {meal.name}
           </Text>
@@ -252,6 +246,7 @@ const MealCard: React.FC<MealCardProps> = ({
           {meal.kitchen.name}
           {meal.rating > 0 ? '  ·  ' : ''}
           {meal.rating > 0 ? `★ ${meal.rating.toFixed(1)}` : ''}
+          {meal.prepTimeMins ? `  ·  ${meal.prepTimeMins} min` : ''}
         </Text>
 
         <NutritionBadgeRow
@@ -265,13 +260,6 @@ const MealCard: React.FC<MealCardProps> = ({
             {meal.goalTags.slice(0, 2).map((tag) => (
               <Badge key={tag} label={GOAL_TAG_LABELS[tag] ?? tag} tone="accent" />
             ))}
-            {meal.prepTimeMins ? (
-              <Badge
-                label={`${meal.prepTimeMins} min`}
-                tone="neutral"
-                icon={<Clock size={11} color={theme.colors.neutral[600]} strokeWidth={2.4} />}
-              />
-            ) : null}
           </View>
         ) : null}
 
@@ -334,14 +322,11 @@ const createStyles = (theme: ReturnType<typeof useTheme>) => StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     alignSelf: 'flex-start',
-    gap: 4,
-    marginTop: 8,
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-    borderRadius: theme.radius.pill,
-    backgroundColor: theme.colors.surface.brandWash,
+    gap: 3,
+    marginTop: 6,
+    paddingVertical: 2,
   },
-  detailsToggleText: { color: theme.colors.text.brand, fontWeight: '700' },
+  detailsToggleText: { color: theme.colors.text.secondary, fontWeight: '500', letterSpacing: 0.2 },
   detailsBody: { marginTop: 8, gap: 8 },
   // Photo-first: the picture runs edge to edge and leads the card.
   card: {

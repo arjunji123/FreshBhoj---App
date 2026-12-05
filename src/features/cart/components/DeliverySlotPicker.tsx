@@ -75,7 +75,7 @@ const DeliverySlotPicker: React.FC<DeliverySlotPickerProps> = ({
           >
             <Icon
               size={17}
-              color={selected ? theme.colors.primary[600] : theme.colors.text.tertiary}
+              color={selected ? theme.colors.text.brand : theme.colors.text.tertiary}
               strokeWidth={2.4}
             />
             <View style={styles.optionText}>
@@ -139,7 +139,7 @@ const createStyles = (theme: ReturnType<typeof useTheme>) => StyleSheet.create({
     borderRadius: theme.radius.md,
     borderWidth: StyleSheet.hairlineWidth,
     borderColor: theme.colors.borders.subtle,
-    backgroundColor: theme.colors.surface.page,
+    backgroundColor: theme.colors.surface.pageSolid,
   },
   optionSelected: {
     borderWidth: 1,

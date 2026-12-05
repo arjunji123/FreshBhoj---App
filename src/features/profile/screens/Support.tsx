@@ -58,17 +58,17 @@ const Support = () => {
         <Text style={[theme.text.overline, styles.sectionLabel]}>Quick support</Text>
         <View style={styles.quickRow}>
           <QuickTile
-            icon={<Receipt size={20} color={theme.colors.primary[600]} strokeWidth={2.2} />}
+            icon={<Receipt size={20} color={theme.colors.text.brand} strokeWidth={2.2} />}
             label="Track Order"
             onPress={handleTrackOrder}
           />
           <QuickTile
-            icon={<CreditCard size={20} color={theme.colors.primary[600]} strokeWidth={2.2} />}
+            icon={<CreditCard size={20} color={theme.colors.text.brand} strokeWidth={2.2} />}
             label="Payments"
             onPress={handlePayments}
           />
           <QuickTile
-            icon={<CalendarClock size={20} color={theme.colors.primary[600]} strokeWidth={2.2} />}
+            icon={<CalendarClock size={20} color={theme.colors.text.brand} strokeWidth={2.2} />}
             label="Subscription"
             onPress={handleSubscription}
           />
@@ -128,7 +128,7 @@ const Support = () => {
             </Text>
 
             <View style={styles.aiButton}>
-              <Send size={15} color={theme.colors.primary[700]} strokeWidth={2.4} />
+              <Send size={15} color={theme.colors.text.brand} strokeWidth={2.4} />
               <Text style={styles.aiButtonText}>Start Chat</Text>
             </View>
           </AppGradient>
@@ -153,7 +153,7 @@ const Support = () => {
               ) : null}
               {contact.phone ? (
                 <ContactButton
-                  icon={<Phone size={19} color={theme.colors.primary[600]} strokeWidth={2.2} />}
+                  icon={<Phone size={19} color={theme.colors.text.brand} strokeWidth={2.2} />}
                   label="Call us"
                   tone="brand"
                   onPress={() => open(`tel:${contact.phone}`)}
@@ -161,7 +161,7 @@ const Support = () => {
               ) : null}
               {contact.email ? (
                 <ContactButton
-                  icon={<Mail size={19} color={theme.colors.primary[600]} strokeWidth={2.2} />}
+                  icon={<Mail size={19} color={theme.colors.text.brand} strokeWidth={2.2} />}
                   label="Email"
                   tone="brand"
                   onPress={() => open(`mailto:${contact.email}`)}
@@ -376,7 +376,7 @@ const createStyles = (theme: ReturnType<typeof useTheme>) => StyleSheet.create({
   },
   aiButtonText: {
     ...theme.text.label,
-    color: theme.colors.primary[700],
+    color: theme.colors.text.brand,
   },
   contactCard: {
     marginBottom: theme.spacing.lg,

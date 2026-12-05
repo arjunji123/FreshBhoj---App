@@ -10,6 +10,7 @@ import SplashScreen from '@components/SplashScreen';
 import { useCaptureReferralLink } from '@features/referral/useCaptureReferralLink';
 import { useThemeStore } from '@app/theme/themeStore';
 import { AppNavigator } from './navigation/AppNavigator';
+import ThemeTransitionOverlay from '@components/ThemeTransitionOverlay';
 
 // Long enough for the brand moment, short enough to feel instant: the app
 // underneath is already mounted (and, after the first launch, already filled
@@ -51,6 +52,7 @@ const MainApp = () => {
             translucent
           />
           <AppNavigator />
+          <ThemeTransitionOverlay />
           {showSplashOverlay ? (
             <Animated.View style={[StyleSheet.absoluteFill, { opacity: splashOpacity }]}>
               <SplashScreen />

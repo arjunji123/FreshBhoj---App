@@ -136,7 +136,7 @@ const createStyles = (theme: ReturnType<typeof useTheme>) => StyleSheet.create({
   sheetContainer: {
     borderTopLeftRadius: 40,
     borderTopRightRadius: 40,
-    backgroundColor: theme.colors.surface.page,
+    backgroundColor: theme.colors.surface.pageSolid,
   },
   draggableIcon: {
     display: 'none',

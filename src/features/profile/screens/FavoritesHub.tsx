@@ -23,14 +23,14 @@ const FavoritesHub = () => {
           <ListItem
             title="Favourite Dishes"
             subtitle="Meals you've hearted"
-            icon={<Heart {...ICON_PROPS} color={theme.colors.primary[600]} />}
+            icon={<Heart {...ICON_PROPS} color={theme.colors.text.brand} />}
             onPress={() => navigation.navigate('Favorites')}
           />
           <Divider spacing={0} />
           <ListItem
             title="Favourite Kitchens"
             subtitle="Kitchens you follow"
-            icon={<ChefHat {...ICON_PROPS} color={theme.colors.primary[600]} />}
+            icon={<ChefHat {...ICON_PROPS} color={theme.colors.text.brand} />}
             onPress={() => navigation.navigate('FollowedKitchens')}
           />
         </Card>

@@ -244,7 +244,7 @@ const Search = () => {
   // Frosted-glass wash: the page colour at ~88% so whatever is underneath
   // (header text, cards) reads as soft shapes even where the native blur
   // can't sample the screen behind a transparent modal.
-  const pageColor = theme.colors.surface.page;
+  const pageColor = theme.colors.surface.pageSolid;
   const frostColor = /^#[0-9a-f]{6}$/i.test(pageColor) ? `${pageColor}E0` : theme.colors.surface.overlay;
 
   return (
@@ -571,7 +571,7 @@ const createStyles = (theme: ReturnType<typeof useTheme>) => StyleSheet.create({
   panel: {
     flex: 1,
     marginTop: theme.spacing.xs,
-    backgroundColor: theme.colors.surface.page,
+    backgroundColor: theme.colors.surface.pageSolid,
     borderTopLeftRadius: theme.radius.card,
     borderTopRightRadius: theme.radius.card,
     overflow: 'hidden',

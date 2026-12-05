@@ -1,5 +1,6 @@
-import React, { useMemo } from 'react';
-import { Alert, ScrollView, StyleSheet, View } from 'react-native';
+import React, { useMemo, useRef } from 'react';
+import { Alert, ScrollView, StyleSheet, Switch, View } from 'react-native';
+import { Moon } from 'lucide-react-native';
 import { useNavigation } from '@react-navigation/native';
 import Animated from 'react-native-reanimated';
 import { formatCurrency, formatPhone } from '@utils/format';
@@ -22,10 +23,20 @@ import { useWalletSummary } from '@features/wallet/hooks/useWallet';
 import { useLogout, useProfile, useProfileStats } from '../hooks/useProfile';
 import { useTabBarFootprint, useTabBarScrollHandler } from '@app/navigation/private/tabBarVisibility';
 import { useTheme } from '@app/theme/useTheme';
+import { useThemeStore } from '@app/theme/themeStore';
+import { switchThemeAnimated } from '@app/theme/themeTransition';
 
 /** Account home: hero, balances, quick actions, grouped settings, partner promo, destructive group. */
+/** Lucide's Moon in the icon shape the profile rows expect. */
+const MoonIcon: React.FC<{ size?: number; color?: string }> = ({ size = 20, color }) => (
+  <Moon size={size} color={color} strokeWidth={2.2} />
+);
+
 const Profile = () => {
   const theme = useTheme();
+  const isDark = useThemeStore((s) => s.resolvedScheme) === 'dark';
+  // Remember where the finger last touched, so the dark-mode wave starts from there.
+  const touch = useRef({ x: 0, y: 0 });
   const styles = useMemo(() => createStyles(theme), [theme]);
   const navigation = useNavigation<PrivateNavigation>();
   const requireAuth = useRequireAuth();
@@ -164,8 +175,29 @@ const Profile = () => {
           </Card>
         </Animated.View>
 
-        <Animated.View entering={enterRise(4)}>
+        <Animated.View
+          entering={enterRise(4)}
+          onTouchStart={(e) => {
+            touch.current = { x: e.nativeEvent.pageX, y: e.nativeEvent.pageY };
+          }}
+        >
           <Card padding="none" elevation="xs" style={styles.section}>
+            <SettingsRow
+              icon={MoonIcon}
+              title="Dark mode"
+              subtitle={isDark ? 'On' : 'Off'}
+              showChevron={false}
+              onPress={() => switchThemeAnimated(isDark ? 'light' : 'dark', touch.current)}
+              right={
+                <Switch
+                  value={isDark}
+                  onValueChange={(on) => switchThemeAnimated(on ? 'dark' : 'light', touch.current)}
+                  trackColor={{ false: theme.colors.borders.default, true: theme.colors.primary[600] }}
+                  thumbColor={theme.colors.palette.white}
+                />
+              }
+            />
+            <Divider spacing={0} />
             <SettingsRow
               icon={BellIcon}
               title="Notifications"

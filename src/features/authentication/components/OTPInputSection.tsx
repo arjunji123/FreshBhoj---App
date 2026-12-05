@@ -132,7 +132,7 @@ const createStyles = (theme: ReturnType<typeof useTheme>, boxW: number) => Style
     color: theme.colors.text.secondary,
   },
   resendLink: {
-    color: theme.colors.primary[600],
+    color: theme.colors.text.brand,
   },
   resendLine: {
     height: 1.5,

@@ -268,7 +268,7 @@ export default FitHub;
 const createStyles = (theme: ReturnType<typeof useTheme>) =>
   StyleSheet.create({
     screen: { flex: 1, backgroundColor: theme.colors.surface.page },
-    statusShield: { position: 'absolute', top: 0, left: 0, right: 0, backgroundColor: theme.colors.surface.page },
+    statusShield: { position: 'absolute', top: 0, left: 0, right: 0, backgroundColor: theme.colors.surface.pageSolid },
     section: { marginTop: theme.spacing.xl },
     // Vertical padding keeps the card shadows and bottom edges inside the rail.
     rail: {

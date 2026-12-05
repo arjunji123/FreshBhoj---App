@@ -1,3 +1,4 @@
+import { ThemedScreenLayout } from '@components/DarkBackdrop';
 import React, { useMemo } from 'react';
 import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
@@ -117,7 +118,7 @@ const createStyles = (theme: ReturnType<typeof useTheme>) => StyleSheet.create({
 
 export function KitchenPartnerStack() {
   return (
-    <Stack.Navigator screenOptions={{ headerShown: false, animation: 'slide_from_right' }}>
+    <Stack.Navigator screenLayout={ThemedScreenLayout} screenOptions={{ headerShown: false, animation: 'slide_from_right' }}>
       <Stack.Screen name="KitchenTabs" component={KitchenGate} />
       <Stack.Screen name="KitchenMealForm" component={KitchenMealForm} options={{ presentation: 'modal', animation: 'slide_from_bottom' }} />
       <Stack.Screen name="KitchenDeleteAccount" component={KitchenDeleteAccount} />

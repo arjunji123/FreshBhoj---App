@@ -102,9 +102,9 @@ const SelectLocationContent: React.FC<SelectLocationContentProps> = ({ onSaveAnd
         style={({ pressed }) => [styles.currentLocationRow, pressed ? styles.pressed : null]}
       >
         {isLocating ? (
-          <ActivityIndicator size="small" color={theme.colors.primary[600]} />
+          <ActivityIndicator size="small" color={theme.colors.text.brand} />
         ) : (
-          <LocateFixed size={18} color={theme.colors.primary[600]} strokeWidth={2.2} />
+          <LocateFixed size={18} color={theme.colors.text.brand} strokeWidth={2.2} />
         )}
         <Text style={[theme.text.bodyMedium, styles.currentLocationText]}>
           {AUTH_COPY.locationUseCurrent}

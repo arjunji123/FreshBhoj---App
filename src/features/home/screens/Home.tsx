@@ -24,7 +24,6 @@ import { useTabBarFootprint, useTabBarScrollHandler } from '@app/navigation/priv
 import { useAuthStore } from '@features/authentication/store/authStore';
 import { useRequireAuth } from '@features/authentication/hooks/useRequireAuth';
 import { useUnreadNotificationCount } from '@features/notifications/hooks/useNotifications';
-import BhojuFab from '@features/bhoju/components/BhojuFab';
 import HomeSectionHeader from '../components/HomeSectionHeader';
 import HomeHeader from '../components/HomeHeader';
 import GoalFilterRow from '../components/GoalFilterRow';
@@ -187,7 +186,7 @@ const Home = () => {
           <RefreshControl
             refreshing={homeQuery.isRefetching && !homeQuery.isLoading}
             onRefresh={handleRefresh}
-            tintColor={theme.colors.primary[600]}
+            tintColor={theme.colors.text.brand}
             colors={[theme.colors.primary[600]]}
           />
         }
@@ -344,7 +343,6 @@ const Home = () => {
         />
       ) : null}
 
-      <BhojuFab extraBottom={activeOrder ? ACTIVE_ORDER_CLEARANCE - 12 : 0} />
 
       {conflictDialog}
     </View>

@@ -1,3 +1,4 @@
+import { ThemedScreenLayout } from '@components/DarkBackdrop';
 import React from 'react';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import type { PrivateStackParamList } from '../navigation.types';
@@ -63,6 +64,7 @@ const Stack = createNativeStackNavigator<PrivateStackParamList>();
 export function PrivateTabs() {
   return (
     <Stack.Navigator
+      screenLayout={ThemedScreenLayout}
       screenOptions={{
         headerShown: false,
         // Native slide keeps transitions at 60fps without a JS animation cost.

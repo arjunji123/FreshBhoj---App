@@ -29,7 +29,7 @@ export const useTone = (tone: Tone) => {
     }
     return {
       bg: theme.colors.brand.primarySubtle,
-      ink: theme.colors.primary[600],
+      ink: theme.colors.text.brand,
       tint: theme.colors.brand.primarySubtle,
     };
   }, [theme, tone]);
@@ -59,11 +59,13 @@ interface RowProps {
   subtitle?: string;
   tone?: Tone;
   showChevron?: boolean;
+  /** Replaces the chevron (e.g. a Switch). */
+  right?: React.ReactNode;
   onPress: () => void;
 }
 
 /** One settings row: badge, title, subtitle, chevron. */
-export const SettingsRow: React.FC<RowProps> = ({ icon, title, subtitle, tone = 'brand', showChevron = true, onPress }) => {
+export const SettingsRow: React.FC<RowProps> = ({ icon, title, subtitle, tone = 'brand', showChevron = true, right, onPress }) => {
   const theme = useTheme();
   const s = useMemo(() => createStyles(theme), [theme]);
   return (
@@ -82,7 +84,7 @@ export const SettingsRow: React.FC<RowProps> = ({ icon, title, subtitle, tone = 
           </Text>
         ) : null}
       </View>
-      {showChevron ? <ChevronRightIcon size={20} color={theme.colors.text.tertiary} /> : null}
+      {right ?? (showChevron ? <ChevronRightIcon size={20} color={theme.colors.text.tertiary} /> : null)}
     </PressableScale>
   );
 };

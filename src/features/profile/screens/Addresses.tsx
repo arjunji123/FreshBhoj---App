@@ -82,7 +82,7 @@ const Addresses = () => {
         />
       ) : !addresses?.length ? (
         <EmptyState
-          icon={<AddressIcon size={44} color={theme.colors.primary[600]} />}
+          icon={<AddressIcon size={44} color={theme.colors.text.brand} />}
           title="No saved addresses"
           description="Add where you want your food delivered and checkout gets a lot faster."
           actionLabel="Add address"
@@ -96,7 +96,7 @@ const Addresses = () => {
             <RefreshControl
               refreshing={isRefetching}
               onRefresh={() => refetch()}
-              tintColor={theme.colors.primary[600]}
+              tintColor={theme.colors.text.brand}
             />
           }
         >
@@ -118,7 +118,7 @@ const Addresses = () => {
                   </AppGradient>
                 ) : (
                   <View style={[styles.iconWrap, styles.iconWrapIdle]}>
-                    <Icon size={20} color={theme.colors.primary[600]} strokeWidth={2.2} />
+                    <Icon size={20} color={theme.colors.text.brand} strokeWidth={2.2} />
                   </View>
                 )}
 
@@ -183,7 +183,7 @@ const Addresses = () => {
             accessibilityLabel="Add new address"
             style={styles.addTile}
           >
-            <Plus size={18} color={theme.colors.primary[600]} strokeWidth={2.6} />
+            <Plus size={18} color={theme.colors.text.brand} strokeWidth={2.6} />
             <Text style={[theme.text.label, styles.addText]}>Add new address</Text>
           </PressableScale>
         </ScrollView>
@@ -264,7 +264,7 @@ const createStyles = (theme: ReturnType<typeof useTheme>) => StyleSheet.create({
     borderRadius: 16,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: theme.colors.surface.page,
+    backgroundColor: theme.colors.surface.pageSolid,
   },
   addTile: {
     flexDirection: 'row',

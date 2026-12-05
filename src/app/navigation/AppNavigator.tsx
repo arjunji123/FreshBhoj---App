@@ -28,6 +28,7 @@ export function AppNavigator() {
       colors: {
         ...base.colors,
         primary: theme.colors.primary[600],
+        // Transparent in dark: each screen paints the gradient itself (see DarkBackdrop).
         background: theme.colors.surface.page,
         card: theme.colors.surface.base,
         text: theme.colors.text.primary,
@@ -42,6 +43,7 @@ export function AppNavigator() {
   const stackMode = isKitchenAuthenticated ? 'kitchen' : isAuthenticated || isGuest ? 'private' : 'public';
 
   return (
+    <View style={{ flex: 1, backgroundColor: theme.colors.surface.pageSolid }}>
     <NavigationContainer key={stackMode} ref={navigationRef} theme={navigationTheme}>
       {isKitchenAuthenticated ? (
         // A phone signed in as a kitchen partner never sees the customer app —
@@ -57,5 +59,6 @@ export function AppNavigator() {
         <PublicStack />
       )}
     </NavigationContainer>
+    </View>
   );
 }

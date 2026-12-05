@@ -69,7 +69,7 @@ const ReviewCard: React.FC<ReviewCardProps> = ({ review, onHelpful }) => {
       >
         <ThumbsUp
           size={14}
-          color={review.isHelpful ? theme.colors.primary[600] : theme.colors.text.tertiary}
+          color={review.isHelpful ? theme.colors.text.brand : theme.colors.text.tertiary}
           fill={review.isHelpful ? theme.colors.primary[600] : 'transparent'}
           strokeWidth={2.2}
         />
@@ -159,6 +159,6 @@ const createStyles = (theme: ReturnType<typeof useTheme>) => StyleSheet.create({
     color: theme.colors.text.tertiary,
   },
   footerTextActive: {
-    color: theme.colors.primary[600],
+    color: theme.colors.text.brand,
   },
 });

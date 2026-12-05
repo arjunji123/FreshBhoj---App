@@ -19,7 +19,7 @@ export function getPersistedMode(): ThemeMode {
   return raw === 'light' || raw === 'dark' ? raw : 'system';
 }
 
-function resolveScheme(mode: ThemeMode): ResolvedScheme {
+export function resolveScheme(mode: ThemeMode): ResolvedScheme {
   if (mode === 'system') return Appearance.getColorScheme() === 'dark' ? 'dark' : 'light';
   return mode;
 }

@@ -47,7 +47,7 @@ const KitchenReviews = () => {
               })
             }
           >
-            <PenLine size={18} color={theme.colors.primary[600]} strokeWidth={2.2} />
+            <PenLine size={18} color={theme.colors.text.brand} strokeWidth={2.2} />
           </AppBarAction>
         }
       />
@@ -82,7 +82,7 @@ const KitchenReviews = () => {
           ListEmptyComponent={
             <EmptyState
               icon={
-                <MessageSquare size={34} color={theme.colors.primary[600]} strokeWidth={1.8} />
+                <MessageSquare size={34} color={theme.colors.text.brand} strokeWidth={1.8} />
               }
               title={starFilter === 0 ? 'No reviews yet' : `No ${starFilter}-star reviews`}
               description="Order once and your review can be the first."

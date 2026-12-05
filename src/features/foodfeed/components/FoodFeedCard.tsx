@@ -109,7 +109,7 @@ const FoodFeedCard: React.FC<FoodFeedCardProps> = ({
         <Pressable onPress={onLike} hitSlop={theme.layout.hitSlop} style={styles.statButton} accessibilityRole="button" accessibilityLabel={reel.isLiked ? 'Unlike' : 'Like'}>
           <Heart
             size={18}
-            color={reel.isLiked ? theme.colors.primary[600] : theme.colors.text.secondary}
+            color={reel.isLiked ? theme.colors.text.brand : theme.colors.text.secondary}
             fill={reel.isLiked ? theme.colors.primary[600] : 'transparent'}
             strokeWidth={2.2}
           />

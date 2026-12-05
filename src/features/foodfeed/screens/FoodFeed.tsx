@@ -160,7 +160,7 @@ const FoodFeed = () => {
             <RefreshControl
               refreshing={query.isRefetching && !query.isFetchingNextPage}
               onRefresh={() => query.refetch()}
-              tintColor={theme.colors.primary[600]}
+              tintColor={theme.colors.text.brand}
             />
           }
           keyExtractor={(reel) => reel.id}
@@ -180,7 +180,7 @@ const FoodFeed = () => {
           }
           ListEmptyComponent={
             <EmptyState
-              icon={<Clapperboard size={36} color={theme.colors.primary[600]} strokeWidth={1.8} />}
+              icon={<Clapperboard size={36} color={theme.colors.text.brand} strokeWidth={1.8} />}
               title={showSaved ? 'No saved reels' : 'No reels yet'}
               description={
                 showSaved

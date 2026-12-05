@@ -79,7 +79,7 @@ const FollowedKitchens = () => {
             <RefreshControl
               refreshing={isRefetching}
               onRefresh={() => refetch()}
-              tintColor={theme.colors.primary[600]}
+              tintColor={theme.colors.text.brand}
             />
           }
           keyExtractor={(kitchen) => kitchen.id}
@@ -89,13 +89,13 @@ const FollowedKitchens = () => {
           ListEmptyComponent={
             hasSearch ? (
               <EmptyState
-                icon={<SearchIcon size={34} color={theme.colors.primary[600]} strokeWidth={1.8} />}
+                icon={<SearchIcon size={34} color={theme.colors.text.brand} strokeWidth={1.8} />}
                 title={`No matches for "${query.trim()}"`}
                 description="Try a different kitchen name."
               />
             ) : (
               <EmptyState
-                icon={<KitchenIcon size={44} color={theme.colors.primary[600]} />}
+                icon={<KitchenIcon size={44} color={theme.colors.text.brand} />}
                 title="Not following anyone yet"
                 description="Follow a kitchen and their new dishes and reels show up in your feed."
                 actionLabel="Discover kitchens"

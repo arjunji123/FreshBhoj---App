@@ -140,7 +140,7 @@ const MealDetailScreen = () => {
         <View style={styles.sheet}>
           <View style={styles.titleBlock}>
             <View style={styles.titleRow}>
-              <FoodTypeDot type={meal.foodType} size={16} />
+              <FoodTypeDot type={meal.foodType} size={16} style={{ marginTop: 7 }} />
               <Text style={[{ color: theme.colors.text.primary }, theme.text.h1, styles.title]}>{meal.name}</Text>
             </View>
 
@@ -244,7 +244,7 @@ const MealDetailScreen = () => {
               <Text style={[{ color: theme.colors.text.primary }, theme.text.h3]}>Portion</Text>
               <Card padding="md" elevation="sm" style={styles.portionCard}>
                 <View style={styles.portionBadge}>
-                  <UtensilsCrossed size={18} color={theme.colors.primary[600]} strokeWidth={2.2} />
+                  <UtensilsCrossed size={18} color={theme.colors.text.brand} strokeWidth={2.2} />
                 </View>
                 <Text style={[{ color: theme.colors.text.primary }, theme.text.body]}>{meal.servingSize}</Text>
               </Card>
@@ -320,7 +320,7 @@ const MealDetailScreen = () => {
               >
                 <Heart
                   size={18}
-                  color={meal.isFavorite ? theme.colors.primary[600] : theme.colors.text.primary}
+                  color={meal.isFavorite ? theme.colors.text.brand : theme.colors.text.primary}
                   fill={meal.isFavorite ? theme.colors.primary[600] : 'transparent'}
                   strokeWidth={2.2}
                 />
@@ -361,11 +361,11 @@ const MealDetailScreen = () => {
 
         {cartCount && cartCount.itemCount > 0 ? (
           <Pressable style={styles.viewCart} onPress={() => navigation.navigate('Cart')}>
-            <ShoppingBag size={14} color={theme.colors.primary[600]} strokeWidth={2.2} />
+            <ShoppingBag size={14} color={theme.colors.text.brand} strokeWidth={2.2} />
             <Text style={[theme.text.label, styles.viewCartText]}>
               View cart ({cartCount.itemCount} {cartCount.itemCount === 1 ? 'item' : 'items'})
             </Text>
-            <ChevronRight size={14} color={theme.colors.primary[600]} strokeWidth={2.4} />
+            <ChevronRight size={14} color={theme.colors.text.brand} strokeWidth={2.4} />
           </Pressable>
         ) : null}
       </StickyBar>
@@ -424,7 +424,7 @@ const createStyles = (theme: ReturnType<typeof useTheme>) => StyleSheet.create({
     marginTop: -theme.spacing.xl,
     borderTopLeftRadius: theme.radius.sheet,
     borderTopRightRadius: theme.radius.sheet,
-    backgroundColor: theme.colors.surface.page,
+    backgroundColor: theme.colors.surface.pageSolid,
     paddingTop: theme.spacing.xl,
   },
   titleBlock: {
@@ -432,7 +432,7 @@ const createStyles = (theme: ReturnType<typeof useTheme>) => StyleSheet.create({
   },
   titleRow: {
     flexDirection: 'row',
-    alignItems: 'center',
+    alignItems: 'flex-start',
     gap: theme.spacing.sm,
   },
   title: {
@@ -497,7 +497,7 @@ const createStyles = (theme: ReturnType<typeof useTheme>) => StyleSheet.create({
     justifyContent: 'space-between',
   },
   seeAll: {
-    color: theme.colors.primary[600],
+    color: theme.colors.text.brand,
   },
   ingredientWrap: {
     flexDirection: 'row',
@@ -599,6 +599,6 @@ const createStyles = (theme: ReturnType<typeof useTheme>) => StyleSheet.create({
     backgroundColor: theme.colors.surface.brandWash,
   },
   viewCartText: {
-    color: theme.colors.primary[600],
+    color: theme.colors.text.brand,
   },
 });

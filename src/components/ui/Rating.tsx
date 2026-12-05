@@ -99,7 +99,7 @@ export const StarRow: React.FC<StarRowProps> = ({ value, size = 20, onChange, st
         <Star
           key={star}
           size={size}
-          color={filled ? theme.colors.primary[600] : theme.colors.neutral[300]}
+          color={filled ? theme.colors.text.brand : theme.colors.text.tertiary}
           fill={filled ? theme.colors.primary[600] : 'transparent'}
           strokeWidth={1.8}
           onPress={onChange ? () => onChange(star) : undefined}

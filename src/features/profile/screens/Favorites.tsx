@@ -47,7 +47,7 @@ const Favorites = () => {
             <RefreshControl
               refreshing={isRefetching}
               onRefresh={() => refetch()}
-              tintColor={theme.colors.primary[600]}
+              tintColor={theme.colors.text.brand}
             />
           }
           keyExtractor={(meal) => meal.id}
@@ -58,7 +58,7 @@ const Favorites = () => {
           ]}
           ListEmptyComponent={
             <EmptyState
-              icon={<HeartIcon size={44} color={theme.colors.primary[600]} />}
+              icon={<HeartIcon size={44} color={theme.colors.text.brand} />}
               title="No favourites yet"
               description="Tap the heart on any meal and it lands here for next time."
               actionLabel="Browse meals"

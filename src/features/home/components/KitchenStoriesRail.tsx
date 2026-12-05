@@ -115,14 +115,14 @@ const createStyles = (theme: ReturnType<typeof useTheme>) => StyleSheet.create({
   ringGap: {
     padding: RING_GAP,
     borderRadius: 999,
-    backgroundColor: theme.colors.surface.page,
+    backgroundColor: theme.colors.surface.pageSolid,
   },
   seenRing: {
     padding: RING_GAP,
     margin: RING_PADDING - 1,
     borderRadius: 999,
     borderWidth: 1,
-    borderColor: theme.colors.borders.subtle,
+    borderColor: theme.colors.borders.default,
   },
   username: {
     width: AVATAR + 2 * (RING_PADDING + RING_GAP),

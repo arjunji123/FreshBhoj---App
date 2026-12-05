@@ -3,7 +3,7 @@ import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { Bell, Check, Moon, Smartphone, Sun } from 'lucide-react-native';
 import { useTheme } from '@app/theme/useTheme';
-import { commitThemeMode } from '@app/theme/commitThemeMode';
+import { switchThemeAnimated } from '@app/theme/themeTransition';
 import { useThemeStore, type ThemeMode } from '@app/theme/themeStore';
 import { AppBar, Card, Divider, ListItem, Screen, Text } from '@components/ui';
 import type { PrivateNavigation } from '@app/navigation/navigation.types';
@@ -38,9 +38,11 @@ const Preferences = () => {
 
   // Every screen using useTheme() re-renders instantly — the tap itself
   // commits, no separate "confirm"/"restart now?" step needed.
+  const touch = React.useRef({ x: 0, y: 0 });
   const handleSelect = (next: ThemeMode) => {
     if (next === mode) return;
-    commitThemeMode(next);
+    // The wave starts where the finger is; no restart, no confirm step.
+    switchThemeAnimated(next, touch.current);
   };
 
   return (
@@ -49,6 +51,11 @@ const Preferences = () => {
 
       <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
         <Text style={[theme.text.overline, styles.sectionLabel]}>Appearance</Text>
+        <View
+          onTouchStart={(e) => {
+            touch.current = { x: e.nativeEvent.pageX, y: e.nativeEvent.pageY };
+          }}
+        >
         <Card padding="none" elevation="xs">
           {APPEARANCE_OPTIONS.map(({ key, title, subtitle, Icon }, index) => {
             const selected = mode === key;
@@ -58,7 +65,7 @@ const Preferences = () => {
                 <ListItem
                   title={title}
                   subtitle={subtitle}
-                  icon={<Icon size={18} color={theme.colors.primary[600]} strokeWidth={2.2} />}
+                  icon={<Icon size={18} color={theme.colors.text.brand} strokeWidth={2.2} />}
                   showChevron={false}
                   onPress={() => handleSelect(key)}
                   right={
@@ -75,13 +82,14 @@ const Preferences = () => {
             );
           })}
         </Card>
+        </View>
 
         <Text style={[theme.text.overline, styles.sectionLabel]}>Notifications</Text>
         <Card padding="none" elevation="xs">
           <ListItem
             title="Manage Notifications"
             subtitle="Order updates, offers, Food Feed and more"
-            icon={<Bell size={18} color={theme.colors.primary[600]} strokeWidth={2.2} />}
+            icon={<Bell size={18} color={theme.colors.text.brand} strokeWidth={2.2} />}
             onPress={() => navigation.navigate('Notifications')}
           />
         </Card>

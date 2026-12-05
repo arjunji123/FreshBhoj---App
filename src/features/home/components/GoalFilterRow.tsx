@@ -80,7 +80,7 @@ const GoalFilterRow: React.FC<GoalFilterRowProps> = ({ options, selected, onTogg
                 {isSelected ? <BrandFill /> : null}
                 <Icon
                   size={14}
-                  color={isSelected ? staticTheme.colors.palette.white : theme.colors.primary[600]}
+                  color={isSelected ? staticTheme.colors.palette.white : theme.colors.text.brand}
                   strokeWidth={2.4}
                 />
                 <Text

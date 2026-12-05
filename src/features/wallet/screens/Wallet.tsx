@@ -205,7 +205,7 @@ const Wallet = () => {
                     <View style={[styles.txIcon, isCredit ? styles.txIconCredit : styles.txIconDebit]}>
                       <DirectionIcon
                         size={18}
-                        color={isCredit ? theme.colors.primary[600] : theme.colors.state.error}
+                        color={isCredit ? theme.colors.text.brand : theme.colors.state.error}
                         strokeWidth={2.4}
                       />
                     </View>

@@ -102,7 +102,7 @@ const Cart = () => {
                     {cart.kitchen.name}
                   </Text>
                   {cart.kitchen.isVerified ? (
-                    <BadgeCheck size={16} color={theme.colors.primary[600]} strokeWidth={2.4} />
+                    <BadgeCheck size={16} color={theme.colors.text.brand} strokeWidth={2.4} />
                   ) : null}
                 </View>
                 <Text style={[theme.text.caption, styles.kitchenMeta]}>

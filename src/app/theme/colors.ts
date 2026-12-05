@@ -187,6 +187,8 @@ export const colors = {
         base: neutral[0],
         /** Page background — soft mint-white so white cards lift off the page. */
         page: neutral[50],
+        /** Opaque twin of `page` — use where a layer must actually cover what is behind it (sheets, rings, notches). Same as `page` in light mode. */
+        pageSolid: neutral[50],
         subtle: neutral[100],
         raised: neutral[0],
         inverse: neutral[900],

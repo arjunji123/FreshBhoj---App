@@ -86,7 +86,7 @@ const NearbyMealTile: React.FC<NearbyMealTileProps> = ({
         >
           <Heart
             size={15}
-            color={meal.isFavorite ? theme.colors.primary[600] : theme.colors.neutral[400]}
+            color={meal.isFavorite ? theme.colors.text.brand : theme.colors.text.tertiary}
             fill={meal.isFavorite ? theme.colors.primary[600] : 'transparent'}
           />
         </Pressable>

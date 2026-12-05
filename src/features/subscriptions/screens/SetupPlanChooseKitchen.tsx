@@ -87,7 +87,7 @@ const SetupPlanChooseKitchen = () => {
           }}
           ListEmptyComponent={
             <EmptyState
-              icon={<ChefHat size={34} color={staticTheme.colors.primary[600]} strokeWidth={1.8} />}
+              icon={<ChefHat size={34} color={theme.colors.text.brand} strokeWidth={1.8} />}
               title="No kitchens found"
               description="Try a different name or locality."
             />
@@ -103,7 +103,7 @@ const SetupPlanChooseKitchen = () => {
           ListFooterComponent={
             isFetchingNextPage ? (
               <View style={styles.footerLoading}>
-                <ActivityIndicator color={staticTheme.colors.primary[600]} />
+                <ActivityIndicator color={theme.colors.text.brand} />
               </View>
             ) : null
           }

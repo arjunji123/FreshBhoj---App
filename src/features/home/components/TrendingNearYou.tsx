@@ -79,7 +79,7 @@ const TrendingNearYou: React.FC<TrendingNearYouProps> = ({
           style={styles.noLocationCard}
         >
           <View style={styles.noLocationIcon}>
-            <MapPinOff size={20} color={theme.colors.primary[600]} strokeWidth={2} />
+            <MapPinOff size={20} color={theme.colors.text.brand} strokeWidth={2} />
           </View>
           <Text style={[theme.text.bodyMedium, styles.noLocationText]}>
             Set your delivery area to see what’s trending near you

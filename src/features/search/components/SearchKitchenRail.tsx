@@ -57,11 +57,11 @@ const SearchKitchenRail: React.FC<Props> = ({ kitchens, loading, onPressKitchen 
                 {item.name}
               </Text>
               {item.isVerified ? (
-                <BadgeCheck size={15} color={theme.colors.primary[600]} strokeWidth={2.2} />
+                <BadgeCheck size={15} color={theme.colors.text.brand} strokeWidth={2.2} />
               ) : null}
             </View>
             <View style={styles.metaRow}>
-              <Star size={12} color={theme.colors.primary[600]} strokeWidth={2.4} />
+              <Star size={12} color={theme.colors.text.brand} strokeWidth={2.4} />
               <Text style={[theme.text.caption, styles.meta]}>
                 {item.ratingCount > 0 ? item.rating.toFixed(1) : 'New'}
               </Text>

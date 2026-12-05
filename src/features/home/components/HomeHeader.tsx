@@ -124,7 +124,7 @@ const HomeHeader = ({
               theme.colors.primary[900],
               theme.colors.primary[600],
               theme.colors.primary[400],
-              theme.colors.surface.page,
+              `${theme.colors.surface.pageSolid}00`,
             ]}
             locations={[0, 0.38, 0.72, 1]}
             glow

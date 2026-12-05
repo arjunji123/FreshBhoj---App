@@ -162,7 +162,7 @@ const EditProfile = () => {
             style={({ pressed }) => [styles.addressBox, pressed ? styles.addressBoxPressed : null]}
           >
             <View style={styles.addressIconWrap}>
-              <MapPin size={16} color={theme.colors.primary[600]} strokeWidth={2.4} />
+              <MapPin size={16} color={theme.colors.text.brand} strokeWidth={2.4} />
             </View>
             <Text
               style={[theme.text.body, defaultAddress ? styles.addressText : styles.addressPrompt]}
@@ -250,7 +250,7 @@ const createStyles = (theme: ReturnType<typeof useTheme>) => StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 2,
-    borderColor: theme.colors.surface.page,
+    borderColor: theme.colors.surface.pageSolid,
   },
   field: {
     marginTop: theme.spacing.lg,

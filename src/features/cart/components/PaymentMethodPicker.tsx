@@ -73,7 +73,7 @@ const PaymentMethodPicker: React.FC<PaymentMethodPickerProps> = ({ value, onChan
             <View style={[styles.iconWrap, isSelected ? styles.iconWrapSelected : null]}>
               <Icon
                 size={16}
-                color={isSelected ? theme.colors.primary[600] : theme.colors.text.secondary}
+                color={isSelected ? theme.colors.text.brand : theme.colors.text.secondary}
                 strokeWidth={2.2}
               />
             </View>
@@ -124,7 +124,7 @@ const createStyles = (theme: ReturnType<typeof useTheme>) => StyleSheet.create({
     borderRadius: 10,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: theme.colors.surface.page,
+    backgroundColor: theme.colors.surface.pageSolid,
   },
   iconWrapSelected: {
     backgroundColor: theme.colors.surface.brandWash,

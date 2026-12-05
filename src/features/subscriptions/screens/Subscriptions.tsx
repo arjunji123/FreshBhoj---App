@@ -91,7 +91,7 @@ const Subscriptions = () => {
             <RefreshControl
               refreshing={isRefetching && !isLoading}
               onRefresh={refetch}
-              tintColor={theme.colors.primary[600]}
+              tintColor={theme.colors.text.brand}
               colors={[theme.colors.primary[600]]}
             />
           }
@@ -100,7 +100,7 @@ const Subscriptions = () => {
               <Card style={styles.vacationCard} padding="md">
                 <View style={styles.vacationRow}>
                   <View style={styles.vacationIcon}>
-                    <CalendarOff size={18} color={theme.colors.primary[600]} strokeWidth={2} />
+                    <CalendarOff size={18} color={theme.colors.text.brand} strokeWidth={2} />
                   </View>
                   <View style={styles.vacationTextWrap}>
                     <Text style={theme.text.h4}>Going away?</Text>
@@ -121,7 +121,7 @@ const Subscriptions = () => {
           }
           ListEmptyComponent={
             <EmptyState
-              icon={<CalendarClock size={36} color={theme.colors.primary[600]} strokeWidth={1.8} />}
+              icon={<CalendarClock size={36} color={theme.colors.text.brand} strokeWidth={1.8} />}
               title="No meal plans yet"
               description="Set up a recurring plan with a kitchen you love and never think about today's meal again."
               actionLabel="Set Up a Meal Plan"

@@ -48,7 +48,7 @@ const BhojuMealCards = ({ meals }: Props) => {
               <Image source={{ uri: m.imageUrl }} style={styles.image} />
             ) : (
               <View style={[styles.image, styles.placeholder]}>
-                <Utensils size={26} color={theme.colors.primary[600]} strokeWidth={2} />
+                <Utensils size={26} color={theme.colors.text.brand} strokeWidth={2} />
               </View>
             )}
             <View style={styles.dotWrap}>

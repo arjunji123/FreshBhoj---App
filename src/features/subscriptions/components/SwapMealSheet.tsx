@@ -114,7 +114,7 @@ const SwapMealSheet: React.FC<SwapMealSheetProps> = ({
           )}
           ListFooterComponent={
             query.isFetchingNextPage ? (
-              <ActivityIndicator color={theme.colors.primary[600]} style={styles.footerLoader} />
+              <ActivityIndicator color={theme.colors.text.brand} style={styles.footerLoader} />
             ) : null
           }
         />

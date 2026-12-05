@@ -298,11 +298,11 @@ const KitchenProfile = () => {
         </View>
 
         <Animated.View entering={enterRise(2)} style={styles.statsRow}>
-          <Stat label="Dishes" value={String(kitchen.counts.meals)} />
-          <View style={styles.statDivider} />
-          <Stat label="Followers" value={formatCompact(kitchen.followerCount)} />
-          <View style={styles.statDivider} />
-          <Stat label="Reviews" value={formatCompact(kitchen.counts.reviews)} />
+          <Stat label="dishes" value={String(kitchen.counts.meals)} />
+          <View style={styles.statDot} />
+          <Stat label="followers" value={formatCompact(kitchen.followerCount)} />
+          <View style={styles.statDot} />
+          <Stat label="reviews" value={formatCompact(kitchen.counts.reviews)} />
         </Animated.View>
 
         <View style={styles.followRow}>
@@ -493,7 +493,7 @@ const KitchenProfile = () => {
             </View>
           ) : (
             <EmptyState
-              icon={<CalendarCheck size={38} color={theme.colors.primary[600]} strokeWidth={1.8} />}
+              icon={<CalendarCheck size={38} color={theme.colors.text.brand} strokeWidth={1.8} />}
               title="No subscription plans yet"
               description="This kitchen hasn't set up subscription plans yet — check back soon!"
             />
@@ -560,15 +560,12 @@ const KitchenProfile = () => {
 };
 
 const Stat: React.FC<{ label: string; value: string }> = ({ label, value }) => {
-    const theme = useTheme();
-    const styles = useMemo(() => createStyles(theme), [theme]);
+  const theme = useTheme();
+  const styles = useMemo(() => createStyles(theme), [theme]);
   return (
-(
-  <View style={styles.stat}>
-    <Text style={[{ color: theme.colors.text.primary }, theme.text.h3]}>{value}</Text>
-    <Text style={[theme.text.caption, styles.statLabel]}>{label}</Text>
-  </View>
-)
+    <Text style={[theme.text.caption, styles.statLabel]}>
+      <Text style={[theme.text.label, { color: theme.colors.text.primary }]}>{value}</Text> {label}
+    </Text>
   );
 };
 
@@ -725,25 +722,20 @@ const createStyles = (theme: ReturnType<typeof useTheme>) => StyleSheet.create({
   },
   statsRow: {
     flexDirection: 'row',
-    marginTop: theme.spacing.md,
-    marginHorizontal: theme.layout.screenPadding,
-    paddingVertical: theme.spacing.lg,
-    borderRadius: theme.radius.card,
-    backgroundColor: theme.colors.surface.raised,
-    ...theme.elevation.sm,
-  },
-  statDivider: {
-    width: 1,
-    marginVertical: 2,
-    backgroundColor: theme.colors.borders.subtle,
-  },
-  stat: {
-    flex: 1,
     alignItems: 'center',
+    flexWrap: 'wrap',
+    gap: theme.spacing.sm,
+    marginTop: theme.spacing.sm,
+    paddingHorizontal: theme.layout.screenPadding,
+  },
+  statDot: {
+    width: 3,
+    height: 3,
+    borderRadius: 1.5,
+    backgroundColor: theme.colors.text.tertiary,
   },
   statLabel: {
-    color: theme.colors.text.tertiary,
-    marginTop: 2,
+    color: theme.colors.text.secondary,
   },
   followRow: {
     paddingHorizontal: theme.layout.screenPadding,
@@ -799,6 +791,6 @@ const createStyles = (theme: ReturnType<typeof useTheme>) => StyleSheet.create({
     paddingVertical: theme.spacing.md,
   },
   seeAllText: {
-    color: theme.colors.primary[600],
+    color: theme.colors.text.brand,
   },
 });

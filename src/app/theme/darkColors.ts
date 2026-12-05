@@ -45,7 +45,7 @@ export const darkColors = {
   neutral,
   amber,
 
-  background: neutral[0],
+  background: 'transparent',
   glass: darkPalette.glass,
   defaultLocations: [0.09, 0.77, 1] as [number, number, number],
 
@@ -93,8 +93,10 @@ export const darkColors = {
 
   surface: {
     base: neutral[50],
-    /** Page background — near-black throughout the app in dark mode. */
-    page: neutral[0],
+    /** Page background — transparent in dark mode: the navigators paint the dark gradient (`DarkBackdrop`) behind every screen. */
+    page: 'transparent',
+    /** Opaque page tone for layers that must cover what is behind them. */
+    pageSolid: '#0A241C',
     subtle: neutral[100],
     raised: neutral[100],
     inverse: neutral[900],

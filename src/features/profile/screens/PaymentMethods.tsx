@@ -118,7 +118,7 @@ const PaymentMethods = () => {
                       ? `Expired ${card.expiry}`
                       : `Expires ${card.expiry}${card.isDefault ? ' · Default' : ''}`
                   }
-                  icon={<CreditCard size={18} color={theme.colors.primary[600]} strokeWidth={2.2} />}
+                  icon={<CreditCard size={18} color={theme.colors.text.brand} strokeWidth={2.2} />}
                   onPress={
                     card.isDefault ? undefined : () => setDefaultCard.mutate(card.id)
                   }
@@ -158,7 +158,7 @@ const PaymentMethods = () => {
                       ? 'Default'
                       : undefined
                   }
-                  icon={<Smartphone size={18} color={theme.colors.primary[600]} strokeWidth={2.2} />}
+                  icon={<Smartphone size={18} color={theme.colors.text.brand} strokeWidth={2.2} />}
                   onPress={
                     method.isDefault ? undefined : () => setDefaultUpi.mutate(method.id)
                   }
@@ -181,7 +181,7 @@ const PaymentMethods = () => {
             <Divider spacing={0} />
             <ListItem
               title="Add UPI ID"
-              icon={<Plus size={18} color={theme.colors.primary[600]} strokeWidth={2.2} />}
+              icon={<Plus size={18} color={theme.colors.text.brand} strokeWidth={2.2} />}
               onPress={() => addUpiSheetRef.current?.open()}
             />
           </Card>
@@ -195,7 +195,7 @@ const PaymentMethods = () => {
             <ListItem
               title="FreshBhoj Wallet"
               subtitle={`Balance: ${formatCurrency(walletSummary.data?.balanceRs ?? 0)}`}
-              icon={<WalletIcon size={18} color={theme.colors.primary[600]} strokeWidth={2.2} />}
+              icon={<WalletIcon size={18} color={theme.colors.text.brand} strokeWidth={2.2} />}
               onPress={() => navigation.navigate('Wallet')}
             />
           </Card>

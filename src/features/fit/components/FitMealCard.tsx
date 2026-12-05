@@ -44,7 +44,7 @@ const FitMealCard: React.FC<FitMealCardProps> = ({ meal, targets, quantity, onPr
         </View>
         <View style={styles.body}>
           <View style={styles.nameRow}>
-            <FoodTypeDot type={meal.foodType} size={12} />
+            <FoodTypeDot type={meal.foodType} size={12} style={{ marginTop: 3 }} />
             <Text style={styles.name} numberOfLines={2}>
               {meal.name}
             </Text>

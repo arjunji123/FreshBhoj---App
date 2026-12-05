@@ -128,7 +128,7 @@ const WriteReview = () => {
               >
                 <Icon
                   size={20}
-                  color={isSelected ? theme.colors.primary[600] : theme.colors.text.secondary}
+                  color={isSelected ? theme.colors.text.brand : theme.colors.text.secondary}
                   strokeWidth={2.2}
                 />
                 <Text

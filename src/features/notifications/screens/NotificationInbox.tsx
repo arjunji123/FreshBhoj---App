@@ -82,7 +82,7 @@ const NotificationInbox = () => {
   );
 
   const renderIcon = (category: CustomerNotificationCategory) => {
-    const props = { size: 16, color: theme.colors.primary[600], strokeWidth: 2.2 };
+    const props = { size: 16, color: theme.colors.text.brand, strokeWidth: 2.2 };
     if (category === 'WALLET') return <Wallet {...props} />;
     if (category === 'SUBSCRIPTION') return <CalendarClock {...props} />;
     return <Receipt {...props} />;
@@ -157,7 +157,7 @@ const NotificationInbox = () => {
           <RefreshControl
             refreshing={query.isRefetching && !query.isFetchingNextPage}
             onRefresh={() => query.refetch()}
-            tintColor={theme.colors.primary[600]}
+            tintColor={theme.colors.text.brand}
           />
         }
         onEndReachedThreshold={0.4}
@@ -173,7 +173,7 @@ const NotificationInbox = () => {
         }
         ListFooterComponent={
           query.isFetchingNextPage ? (
-            <ActivityIndicator style={styles.footer} color={theme.colors.primary[600]} />
+            <ActivityIndicator style={styles.footer} color={theme.colors.text.brand} />
           ) : null
         }
       />

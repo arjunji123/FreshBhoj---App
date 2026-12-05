@@ -112,7 +112,7 @@ const Notifications = () => {
                   {section.toggles.map(({ key, title, subtitle, Icon }, index) => (
                     <View key={key} style={[styles.row, index > 0 ? styles.rowDivider : null]}>
                       <View style={styles.iconWrap}>
-                        <Icon size={16} color={theme.colors.primary[600]} strokeWidth={2.2} />
+                        <Icon size={16} color={theme.colors.text.brand} strokeWidth={2.2} />
                       </View>
                       <View style={styles.rowText}>
                         <Text style={theme.text.label}>{title}</Text>

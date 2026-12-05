@@ -43,7 +43,7 @@ const ReferralCodeContent: React.FC<ReferralCodeContentProps> = ({ onSaveAndCont
     return (
       <View style={styles.successContainer}>
         <View style={styles.successIcon}>
-          <PartyPopper size={32} color={theme.colors.primary[600]} strokeWidth={2} />
+          <PartyPopper size={32} color={theme.colors.text.brand} strokeWidth={2} />
         </View>
         <Text style={[theme.text.h2, styles.title]}>+{coinsEarned} FreshBhoj Coins!</Text>
         <Text style={[theme.text.body, styles.subtitle]}>Added to your account. On to the next step…</Text>
@@ -54,7 +54,7 @@ const ReferralCodeContent: React.FC<ReferralCodeContentProps> = ({ onSaveAndCont
   return (
     <View style={styles.container}>
       <View style={styles.icon}>
-        <Gift size={28} color={theme.colors.primary[600]} strokeWidth={2} />
+        <Gift size={28} color={theme.colors.text.brand} strokeWidth={2} />
       </View>
       <Text style={[theme.text.h2, styles.title]}>Got a referral code?</Text>
       <Text style={[theme.text.body, styles.subtitle]}>

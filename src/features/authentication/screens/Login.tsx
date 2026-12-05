@@ -172,7 +172,7 @@ const createStyles = (theme: ReturnType<typeof useTheme>) => StyleSheet.create({
   },
   bottomSection: {
     flex: 1,
-    backgroundColor: theme.colors.background,
+    backgroundColor: theme.colors.surface.pageSolid,
     borderTopLeftRadius: theme.spacing.borderRadius.xxxl,
     borderTopRightRadius: theme.spacing.borderRadius.xxxl,
     marginTop: -theme.spacing.paddings.xl,

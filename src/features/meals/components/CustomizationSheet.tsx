@@ -200,7 +200,7 @@ const createStyles = (theme: ReturnType<typeof useTheme>) => StyleSheet.create({
     color: theme.colors.text.tertiary,
   },
   required: {
-    color: theme.colors.primary[600],
+    color: theme.colors.text.brand,
   },
   optional: {
     color: theme.colors.text.tertiary,

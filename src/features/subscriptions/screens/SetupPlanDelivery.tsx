@@ -77,7 +77,7 @@ const SetupPlanDelivery = () => {
           <Card padding="md" elevation="xs">
             <View style={styles.addressRow}>
               <View style={styles.addressIcon}>
-                <MapPin size={16} color={theme.colors.primary[600]} strokeWidth={2.4} />
+                <MapPin size={16} color={theme.colors.text.brand} strokeWidth={2.4} />
               </View>
               <View style={styles.addressText}>
                 <Text style={theme.text.h4}>
@@ -103,7 +103,7 @@ const SetupPlanDelivery = () => {
             onPress={() => navigation.navigate('AddressForm')}
             style={styles.addAddressCard}
           >
-            <Plus size={18} color={theme.colors.primary[600]} strokeWidth={2.4} />
+            <Plus size={18} color={theme.colors.text.brand} strokeWidth={2.4} />
             <Text style={[theme.text.h4, styles.link]}>Add a delivery address</Text>
           </Card>
         )}

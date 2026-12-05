@@ -1,3 +1,4 @@
+import { ThemedScreenLayout } from '@components/DarkBackdrop';
 import React from 'react';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import Login from '@features/authentication/screens/Login';
@@ -28,6 +29,7 @@ export function PublicStack() {
 
   return (
     <Stack.Navigator
+      screenLayout={ThemedScreenLayout}
       initialRouteName={getInitialRouteName(isProfilePending)}
       screenOptions={{ headerShown: false, animation: 'slide_from_right' }}
     >

@@ -301,7 +301,7 @@ const createStyles = (theme: ReturnType<typeof useTheme>) => StyleSheet.create({
     borderTopColor: theme.colors.borders.subtle,
   },
   resetText: {
-    color: theme.colors.primary[600],
+    color: theme.colors.text.brand,
   },
   applyButton: {
     flex: 1,

@@ -60,7 +60,7 @@ const SplashScreen = () => {
         </View>
 
         {/* Main Title */}
-        <Logo variant="inverse" width={Math.min(scale(54) * 5.05, width * 0.8)} />
+        <Logo variant="inverse" intro width={Math.min(scale(54) * 5.05, width * 0.8)} />
 
         {/* Tagline */}
         <Text

@@ -1,13 +1,18 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { PermissionsAndroid, Platform } from 'react-native';
-import Voice, {
-  type SpeechErrorEvent,
-  type SpeechResultsEvent,
-} from '@react-native-voice/voice';
+import { DeviceEventEmitter, NativeModules, PermissionsAndroid, Platform } from 'react-native';
 
 const LOCALE = 'en-IN';
 const UNAVAILABLE = "Voice input isn't available";
 const NO_PERMISSION = 'Allow microphone access to talk to Bhoju';
+
+interface BhojuSpeechNative {
+  isAvailable(): Promise<boolean>;
+  start(locale: string): void;
+  stop(): void;
+  cancel(): void;
+}
+// Native bridge lives in android/.../BhojuSpeechModule.kt. Absent on iOS, where the mic stays unavailable.
+const Speech: BhojuSpeechNative | undefined = NativeModules.BhojuSpeech;
 
 interface Options {
   /** Receives the live transcript (partial and final). */
@@ -21,61 +26,48 @@ export function useVoiceInput({ onTranscript }: Options) {
   const cbRef = useRef(onTranscript);
   cbRef.current = onTranscript;
   const activeRef = useRef(false);
-  const mountedRef = useRef(true);
 
   useEffect(() => {
-    mountedRef.current = true;
-    const safe = (fn: () => void) => {
-      if (mountedRef.current) fn();
-    };
-    Voice.onSpeechStart = () => safe(() => setListening(true));
-    Voice.onSpeechEnd = () =>
-      safe(() => {
+    const subs = [
+      DeviceEventEmitter.addListener('bhojuSpeechStart', () => setListening(true)),
+      DeviceEventEmitter.addListener('bhojuSpeechPartial', (e: { text?: string }) => {
+        if (e.text && activeRef.current) cbRef.current(e.text);
+      }),
+      DeviceEventEmitter.addListener('bhojuSpeechResult', (e: { text?: string }) => {
+        if (e.text) cbRef.current(e.text);
+      }),
+      DeviceEventEmitter.addListener('bhojuSpeechEnd', () => {
         activeRef.current = false;
         setListening(false);
-      });
-    const onText = (e: SpeechResultsEvent) => {
-      const t = e.value?.[0];
-      if (t && activeRef.current) safe(() => cbRef.current(t));
-    };
-    Voice.onSpeechPartialResults = onText;
-    Voice.onSpeechResults = (e) => {
-      const t = e.value?.[0];
-      if (t) safe(() => cbRef.current(t));
-    };
-    Voice.onSpeechError = (e: SpeechErrorEvent) =>
-      safe(() => {
+      }),
+      DeviceEventEmitter.addListener('bhojuSpeechError', (e: { code?: number }) => {
         activeRef.current = false;
         setListening(false);
-        const code = String(e.error?.code ?? '');
-        // 5/7/8: client/no-match/busy; 6: no speech. Stay quiet for those.
-        if (code === '9') setMessage(NO_PERMISSION);
-        else if (!['5', '6', '7', '8', '11'].includes(code) && Platform.OS === 'android') {
-          setMessage(UNAVAILABLE);
-        }
-      });
+        // SpeechRecognizer codes: 9 = no permission; 6/7 = silence / no match, 5 = client (our own cancel).
+        if (e.code === 9) setMessage(NO_PERMISSION);
+        else if (![5, 6, 7, 8].includes(e.code ?? 0)) setMessage(UNAVAILABLE);
+      }),
+    ];
     return () => {
-      mountedRef.current = false;
+      subs.forEach((s) => s.remove());
       activeRef.current = false;
-      Voice.destroy()
-        .catch(() => undefined)
-        .finally(() => Voice.removeAllListeners());
+      Speech?.cancel();
     };
   }, []);
 
-  const stop = useCallback(async () => {
+  const stop = useCallback(() => {
     activeRef.current = false;
     setListening(false);
-    try {
-      await Voice.stop();
-    } catch {
-      /* ignore */
-    }
+    Speech?.stop();
   }, []);
 
   const start = useCallback(async () => {
     setMessage(null);
     try {
+      if (!Speech || !(await Speech.isAvailable())) {
+        setMessage(UNAVAILABLE);
+        return;
+      }
       if (Platform.OS === 'android') {
         const res = await PermissionsAndroid.request(PermissionsAndroid.PERMISSIONS.RECORD_AUDIO);
         if (res !== PermissionsAndroid.RESULTS.GRANTED) {
@@ -83,14 +75,9 @@ export function useVoiceInput({ onTranscript }: Options) {
           return;
         }
       }
-      const available = await Voice.isAvailable();
-      if (!available) {
-        setMessage(UNAVAILABLE);
-        return;
-      }
       activeRef.current = true;
       setListening(true);
-      await Voice.start(LOCALE);
+      Speech.start(LOCALE);
     } catch {
       activeRef.current = false;
       setListening(false);

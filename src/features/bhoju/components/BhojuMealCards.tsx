@@ -101,7 +101,7 @@ const createStyles = (theme: ReturnType<typeof useTheme>) =>
     placeholder: {
       alignItems: 'center',
       justifyContent: 'center',
-      backgroundColor: theme.colors.brand.primarySubtle,
+      backgroundColor: theme.colors.primary[100],
     },
     dotWrap: {
       position: 'absolute',

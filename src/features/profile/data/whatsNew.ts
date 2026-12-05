@@ -1,4 +1,9 @@
 /**
+ * KEEP IN SYNC: this file exists twice with identical content, the customer app
+ * (`freshbhoj app/src/features/profile/data/whatsNew.ts`) and the website
+ * (`Freshbhoj-website/lib/whatsNew.ts`). When you add or edit an update, change BOTH files.
+ */
+/**
  * "What's New" — the changelog customers see under Profile → What's New.
  *
  * HOW TO ADD AN UPDATE: put a new entry at the TOP of `WHATS_NEW` (newest first) — or add items to the

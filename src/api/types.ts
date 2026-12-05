@@ -829,6 +829,7 @@ export interface HomeFeed {
   categories: MealCategory[];
   trendingReels: Reel[];
   activeOrders: OrderDetail[];
+  banners?: HomeBanner[];
 }
 
 export interface SearchSuggestions {
@@ -914,6 +915,66 @@ export interface CustomerNotification {
 /** `Paginated<CustomerNotification>` plus the unread count across every category. */
 export interface NotificationInbox extends Paginated<CustomerNotification> {
   unreadCount: number;
+}
+
+export type UnreadByCategory = Record<CustomerNotificationCategory, number>;
+
+export interface NotificationReadResult {
+  notificationId: string;
+  category: CustomerNotificationCategory;
+  readAt: string;
+  unreadCount: number;
+  categoryUnreadCount: number;
+  unreadByCategory: UnreadByCategory;
+}
+
+export interface NotificationReadAllResult {
+  readAt: string;
+  category: CustomerNotificationCategory | null;
+  unreadCount: number;
+  categoryUnreadCount: number;
+  unreadByCategory: UnreadByCategory;
+}
+
+// ── Referral history ────────────────────────────────────────────────────────
+
+export interface ReferralHistoryItem {
+  id: string;
+  name: string;
+  joinedAt: string;
+  status: 'JOINED' | 'REWARDED';
+  coinsEarned: number;
+  rewardedAt: string | null;
+}
+
+export interface ReferralHistory extends Paginated<ReferralHistoryItem> {
+  totals: { friendsJoined: number; totalCoinsEarned: number };
+}
+
+// ── Home banners ────────────────────────────────────────────────────────────
+
+export type HomeBannerPlacement = 'HOME_TOP' | 'HOME_MID';
+export type HomeBannerCtaType =
+  | 'ROUTE'
+  | 'MEAL'
+  | 'KITCHEN'
+  | 'CATEGORY'
+  | 'URL'
+  | 'BHOJ_FIT'
+  | 'SUBSCRIPTIONS';
+
+export interface HomeBanner {
+  id: string;
+  title: string;
+  subtitle: string | null;
+  imageUrl: string | null;
+  gradientFrom: string | null;
+  gradientTo: string | null;
+  ctaLabel: string | null;
+  ctaType: HomeBannerCtaType | null;
+  ctaTarget: string | null;
+  placement: HomeBannerPlacement;
+  sortOrder: number;
 }
 
 // ── Order chat (customer <-> kitchen) ───────────────────────────────────────

@@ -1,12 +1,16 @@
 import React, { useMemo } from 'react';
-import { ScrollView, Share, StyleSheet, View, Text as RNText } from 'react-native';
+import { Pressable, ScrollView, Share, StyleSheet, View, Text as RNText } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
-import { Coins, Share2, Users } from 'lucide-react-native';
+import { Coins, Share2, UserPlus, Users } from 'lucide-react-native';
 import { AppBar, Card, EmptyState, Screen, Skeleton, Text } from '@components/ui';
 import GradientButton from '@components/GradientButton';
 import type { PrivateNavigation } from '@app/navigation/navigation.types';
 import ReferralPrinter from '../components/ReferralPrinter';
-import { useReferralSummary } from '../hooks/useReferral';
+import Loader from '@components/ui/Loader';
+import { Badge } from '@components/ui';
+import { formatDate } from '@utils/format';
+import type { ReferralHistoryItem } from '@api/types';
+import { useReferralHistory, useReferralSummary } from '../hooks/useReferral';
 import { useTheme } from "@app/theme/useTheme";
 
 const REFERRAL_LINK_BASE = 'https://freshbhoj.com/refer';
@@ -16,6 +20,12 @@ const ReferralScreen = () => {
     const styles = useMemo(() => createStyles(theme), [theme]);
   const navigation = useNavigation<PrivateNavigation>();
   const { data, isLoading, isError, refetch } = useReferralSummary();
+  const history = useReferralHistory();
+  const friends = useMemo(
+    () => history.data?.pages.flatMap((page) => page.items) ?? [],
+    [history.data],
+  );
+  const totals = history.data?.pages[0]?.totals;
 
   const handleInvite = () => {
     if (!data) return;
@@ -74,6 +84,54 @@ const ReferralScreen = () => {
           <ReferralPrinter code={data.code} />
         )}
 
+        <View style={styles.friendsSection}>
+          <Text style={[{ color: theme.colors.text.primary }, theme.text.h3]}>Your friends</Text>
+          {history.isLoading ? (
+            <Skeleton height={64} radius={theme.radius.card} style={styles.friendsSkeleton} />
+          ) : history.isError ? (
+            <Pressable onPress={() => history.refetch()} accessibilityRole="button">
+              <Text style={[theme.text.bodySmall, styles.friendsHint]}>
+                Could not load your friends. Tap to retry.
+              </Text>
+            </Pressable>
+          ) : friends.length === 0 ? (
+            <Card padding="md" elevation="xs" style={styles.friendsEmpty}>
+              <UserPlus size={28} color={theme.colors.text.tertiary} strokeWidth={1.8} />
+              <Text style={[theme.text.bodySmall, styles.friendsHint]}>
+                Invite a friend to start earning coins
+              </Text>
+            </Card>
+          ) : (
+            <>
+              {totals ? (
+                <Text style={[theme.text.bodySmall, styles.friendsHint]}>
+                  {totals.friendsJoined} {totals.friendsJoined === 1 ? 'friend' : 'friends'} joined ·{' '}
+                  {totals.totalCoinsEarned} coins earned
+                </Text>
+              ) : null}
+              <Card padding="none" elevation="xs" style={styles.friendsCard}>
+                {friends.map((friend, index) => (
+                  <FriendRow key={friend.id} friend={friend} isLast={index === friends.length - 1} />
+                ))}
+              </Card>
+              {history.hasNextPage ? (
+                <Pressable
+                  onPress={() => history.fetchNextPage()}
+                  disabled={history.isFetchingNextPage}
+                  accessibilityRole="button"
+                  style={styles.loadMore}
+                >
+                  {history.isFetchingNextPage ? (
+                    <Loader size="sm" color={theme.colors.text.brand} />
+                  ) : (
+                    <Text style={[theme.text.label, { color: theme.colors.text.brand }]}>Load more</Text>
+                  )}
+                </Pressable>
+              ) : null}
+            </>
+          )}
+        </View>
+
         <Card padding="md" elevation="xs" style={styles.howCard}>
           <Text style={[theme.text.label, styles.howTitle]}>How it works</Text>
           <HowStep index={1} text="Share your code with a friend who hasn't tried FreshBhoj yet" />
@@ -94,6 +152,28 @@ const ReferralScreen = () => {
         </View>
       ) : null}
     </Screen>
+  );
+};
+
+const FriendRow: React.FC<{ friend: ReferralHistoryItem; isLast: boolean }> = ({ friend, isLast }) => {
+  const theme = useTheme();
+  const styles = useMemo(() => createStyles(theme), [theme]);
+  const rewarded = friend.status === 'REWARDED';
+  return (
+    <View style={[styles.friendRow, isLast ? null : styles.friendRowDivider]}>
+      <View style={styles.friendInfo}>
+        <Text style={[theme.text.label, { color: theme.colors.text.primary }]} numberOfLines={1}>
+          {friend.name}
+        </Text>
+        <Text style={[theme.text.caption, styles.statLabel]}>Joined {formatDate(friend.joinedAt)}</Text>
+      </View>
+      <View style={styles.friendEnd}>
+        <Badge label={rewarded ? 'Rewarded' : 'Joined'} tone={rewarded ? 'brand' : 'neutral'} size="sm" />
+        {friend.coinsEarned > 0 ? (
+          <Text style={[theme.text.label, { color: theme.colors.text.brand }]}>+{friend.coinsEarned}</Text>
+        ) : null}
+      </View>
+    </View>
   );
 };
 
@@ -152,6 +232,27 @@ const createStyles = (theme: ReturnType<typeof useTheme>) => StyleSheet.create({
   printerSkeleton: {
     marginBottom: theme.spacing.lg,
   },
+  friendsSection: {
+    marginTop: theme.spacing.xl,
+    gap: theme.spacing.sm,
+  },
+  friendsSkeleton: { marginTop: theme.spacing.xs },
+  friendsHint: { color: theme.colors.text.secondary },
+  friendsEmpty: { alignItems: 'center', gap: theme.spacing.sm },
+  friendsCard: { overflow: 'hidden' },
+  friendRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: theme.spacing.md,
+    padding: theme.spacing.md,
+  },
+  friendRowDivider: {
+    borderBottomWidth: 1,
+    borderBottomColor: theme.colors.borders.subtle,
+  },
+  friendInfo: { flex: 1 },
+  friendEnd: { alignItems: 'flex-end', gap: 4 },
+  loadMore: { alignItems: 'center', paddingVertical: theme.spacing.md },
   howCard: {
     marginTop: theme.spacing.xl,
     gap: theme.spacing.sm,

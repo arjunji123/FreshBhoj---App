@@ -1,5 +1,10 @@
 import { apiClient } from '../client';
-import type { CustomerNotificationCategory, NotificationInbox } from '../types';
+import type {
+  CustomerNotificationCategory,
+  NotificationInbox,
+  NotificationReadAllResult,
+  NotificationReadResult,
+} from '../types';
 
 /** The customer notification inbox — derived server-side from orders, kitchen chat, wallet and subscriptions. */
 export const notificationsApi = {
@@ -10,6 +15,14 @@ export const notificationsApi = {
 
   unreadCount: () => apiClient.get<{ unreadCount: number }>('/customer/notifications/unread-count'),
 
-  /** Marks everything currently in the inbox as read. */
-  markAllRead: () => apiClient.post<{ readAt: string }>('/customer/notifications/read-all'),
+  /** Marks one notification as read; ids are exactly as the inbox list returns them. */
+  markRead: (id: string) =>
+    apiClient.post<NotificationReadResult>(`/customer/notifications/${encodeURIComponent(id)}/read`),
+
+  /** Marks everything in the inbox (or just one category) as read. */
+  markAllRead: (category?: CustomerNotificationCategory) =>
+    apiClient.post<NotificationReadAllResult>(
+      '/customer/notifications/read-all',
+      category ? { category } : undefined,
+    ),
 };

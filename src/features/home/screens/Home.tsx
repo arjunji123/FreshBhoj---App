@@ -1,5 +1,6 @@
 import React, { useCallback, useMemo, useState } from 'react';
 import { NativeScrollEvent, NativeSyntheticEvent, RefreshControl, StyleSheet, View } from 'react-native';
+import { useQueryClient } from '@tanstack/react-query';
 import { useIsFocused, useNavigation } from '@react-navigation/native';
 import Animated, { runOnJS, useAnimatedScrollHandler, useSharedValue } from 'react-native-reanimated';
 import { enterRise } from '@animations/motion';
@@ -33,7 +34,7 @@ import KitchenStoriesRail from '../components/KitchenStoriesRail';
 import TrendingNearYou from '../components/TrendingNearYou';
 import FeaturedKitchens from '../components/FeaturedKitchens';
 import ReelsRail from '../components/ReelsRail';
-import FitAdBanner from '../components/FitAdBanner';
+import HomeBanners from '../components/HomeBanners';
 import HealthyPicks from '../components/HealthyPicks';
 import ActiveOrderOverlay, { ACTIVE_ORDER_CLEARANCE } from '../components/ActiveOrderOverlay';
 import { HOME_COPY } from '../home.constants';
@@ -56,6 +57,7 @@ const Home = () => {
   const navigation = useNavigation<PrivateNavigation>();
   const tabBarFootprint = useTabBarFootprint();
   const requireAuth = useRequireAuth();
+  const queryClient = useQueryClient();
   const scrollY = useSharedValue(0);
   // Header floats above the feed; the feed starts below its expanded height.
   const [headerHeight, setHeaderHeight] = useState(230);
@@ -166,8 +168,9 @@ const Home = () => {
     healthyPicks.refetch();
     storiesQuery.refetch();
     recentKitchensQuery.refetch();
+    queryClient.invalidateQueries({ queryKey: ['home', 'banners'] });
     if (hasLocation) nearbyQuery.refetch();
-  }, [homeQuery, feedQuery, healthyPicks, storiesQuery, recentKitchensQuery, nearbyQuery, hasLocation]);
+  }, [homeQuery, feedQuery, healthyPicks, storiesQuery, recentKitchensQuery, nearbyQuery, hasLocation, queryClient]);
 
   const home = homeQuery.data;
   const activeOrder = home?.activeOrders?.[0];
@@ -216,6 +219,7 @@ const Home = () => {
         />
         </Animated.View>
 
+        <HomeBanners placement="HOME_TOP" />
 
         <Animated.View entering={enterRise(1)} style={styles.categorySection}>
           <HomeSectionHeader title={HOME_COPY.categories} />
@@ -226,9 +230,7 @@ const Home = () => {
           />
         </Animated.View>
 
-        <Animated.View entering={enterRise(2)}>
-          <FitAdBanner onPress={() => navigation.navigate('MainTabs', { screen: 'Fit' })} />
-        </Animated.View>
+        <HomeBanners placement="HOME_MID" />
 
         <Animated.View entering={enterRise(3)}>
         <ReelsRail

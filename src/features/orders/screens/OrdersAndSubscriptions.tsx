@@ -1,9 +1,9 @@
 import React, { useState, useMemo } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { CalendarDays, ReceiptText } from 'lucide-react-native';
-import { useNavigation } from '@react-navigation/native';
+import { useNavigation, useRoute, type RouteProp } from '@react-navigation/native';
 import { AppBar, Screen, Text } from '@components/ui';
-import type { PrivateNavigation } from '@app/navigation/navigation.types';
+import type { PrivateNavigation, PrivateStackParamList } from '@app/navigation/navigation.types';
 import Subscriptions from '@features/subscriptions/screens/Subscriptions';
 import OrderHistory from './OrderHistory';
 import { useTheme } from "@app/theme/useTheme";
@@ -26,7 +26,8 @@ const OrdersAndSubscriptions = () => {
     const theme = useTheme();
     const styles = useMemo(() => createStyles(theme), [theme]);
   const navigation = useNavigation<PrivateNavigation>();
-  const [tab, setTab] = useState<Tab>('orders');
+  const route = useRoute<RouteProp<PrivateStackParamList, 'Orders'>>();
+  const [tab, setTab] = useState<Tab>(route.params?.tab ?? 'orders');
 
   // `AppBar` owns the top safe-area inset, so this shell (and the nested
   // `OrderHistory`) take no top edge of their own.

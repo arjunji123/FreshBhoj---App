@@ -10,6 +10,7 @@ export const qk = {
   home: {
     feed: ['home', 'feed'] as const,
     suggestions: ['home', 'suggestions'] as const,
+    banners: (placement: string, city?: string) => ['home', 'banners', placement, city ?? ''] as const,
   },
   catalog: {
     categories: ['catalog', 'categories'] as const,
@@ -85,6 +86,7 @@ export const qk = {
   },
   referral: {
     me: ['referral', 'me'] as const,
+    history: ['referral', 'history'] as const,
   },
   subscriptions: {
     all: ['subscriptions'] as const,

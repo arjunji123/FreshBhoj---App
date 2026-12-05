@@ -15,7 +15,11 @@ import type { CustomerNotification, CustomerNotificationCategory } from '@api/ty
 import type { PrivateNavigation } from '@app/navigation/navigation.types';
 import { useTheme } from '@app/theme/useTheme';
 import { formatRelativeTime } from '@utils/format';
-import { useMarkAllNotificationsRead, useNotificationInbox } from '../hooks/useNotifications';
+import {
+  useMarkAllNotificationsRead,
+  useMarkNotificationRead,
+  useNotificationInbox,
+} from '../hooks/useNotifications';
 import BrandFill from '@components/BrandFill';
 import GreenView from '@components/GreenView';
 
@@ -50,6 +54,7 @@ const NotificationInbox = () => {
 
   const query = useNotificationInbox(filter === 'ALL' ? undefined : filter);
   const markAllRead = useMarkAllNotificationsRead();
+  const { mutate: markOneRead } = useMarkNotificationRead();
 
   const items = useMemo(() => query.data?.pages.flatMap((page) => page.items) ?? [], [query.data]);
   const unreadCount = query.data?.pages[0]?.unreadCount ?? 0;
@@ -58,11 +63,15 @@ const NotificationInbox = () => {
   // customer leaves it, so the unread dots stay visible while they are looking.
   const unreadRef = useRef(unreadCount);
   unreadRef.current = unreadCount;
+  const filterRef = useRef(filter);
+  filterRef.current = filter;
   const { mutate: markRead } = markAllRead;
   useFocusEffect(
     useCallback(
       () => () => {
-        if (unreadRef.current > 0) markRead();
+        if (unreadRef.current > 0) {
+          markRead(filterRef.current === 'ALL' ? undefined : filterRef.current);
+        }
       },
       [markRead],
     ),
@@ -70,6 +79,7 @@ const NotificationInbox = () => {
 
   const handleOpen = useCallback(
     (item: CustomerNotification) => {
+      if (!item.isRead) markOneRead(item.id);
       const { orderId, subscriptionId } = item.data ?? {};
       if (orderId) {
         navigation.navigate('OrderTracking', { orderId });
@@ -79,7 +89,7 @@ const NotificationInbox = () => {
         navigation.navigate('Wallet');
       }
     },
-    [navigation],
+    [navigation, markOneRead],
   );
 
   const renderIcon = (category: CustomerNotificationCategory) => {

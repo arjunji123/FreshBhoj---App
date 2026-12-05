@@ -28,6 +28,21 @@ export const WHATS_NEW: MonthUpdates[] = [
     headline: 'A prettier, friendlier FreshBhoj',
     items: [
       {
+        tag: 'new',
+        title: 'Fresh offers on the home screen',
+        text: 'Look out for new offers and deals right on the home screen. Tap one to jump straight to it.',
+      },
+      {
+        tag: 'new',
+        title: 'See which friends joined',
+        text: 'Refer & Earn now lists the friends who joined with your code and the coins you earned from each.',
+      },
+      {
+        tag: 'better',
+        title: 'Read notifications one at a time',
+        text: 'Tap a notification to mark just that one as read.',
+      },
+      {
         tag: 'better',
         title: 'Sponsored reels are labelled',
         text: 'When a kitchen promotes a reel, you will now see a small "Sponsored" tag on it, so it is always clear.',

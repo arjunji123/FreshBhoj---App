@@ -38,7 +38,7 @@ export type PrivateStackParamList = {
       }
     | undefined;
   /** One-time orders + subscriptions. */
-  Orders: undefined;
+  Orders: { tab?: 'orders' | 'subscriptions' } | undefined;
 
   // Discovery
   MealDetail: { mealId: string; mealName?: string };

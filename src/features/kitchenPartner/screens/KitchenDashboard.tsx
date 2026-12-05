@@ -1,5 +1,6 @@
+import { AppAlert } from '@components/AppAlert';
 import React, { useCallback } from 'react';
-import { Alert, Image, Pressable, RefreshControl, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
+import { Image, Pressable, RefreshControl, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
 import {
   BadgeCheck,
   Bell,
@@ -151,7 +152,7 @@ const KitchenDashboard = () => {
                 onValueChange={(value) =>
                   setAccepting.mutate(value, {
                     onError: (error) =>
-                      Alert.alert('Could not update status', error instanceof KitchenApiError ? error.message : 'Please try again.'),
+                      AppAlert.alert('Could not update status', error instanceof KitchenApiError ? error.message : 'Please try again.'),
                   })
                 }
                 disabled={setAccepting.isPending}

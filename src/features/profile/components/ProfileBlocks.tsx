@@ -120,14 +120,16 @@ export const QuickAction: React.FC<{
   const theme = useTheme();
   const s = useMemo(() => createStyles(theme), [theme]);
   return (
-    <PressableScale onPress={onPress} haptic={false} scaleTo={0.97} accessibilityRole="button" style={[s.action, theme.elevation.xs]}>
-      <IconBadge icon={icon} />
-      <View style={s.actionText}>
-        <Text style={[theme.text.h4, s.title]} numberOfLines={1}>{label}</Text>
-        {count !== undefined ? (
-          <Text style={[theme.text.caption, s.subtitle]} numberOfLines={1}>{count} total</Text>
+    <PressableScale onPress={onPress} haptic={false} scaleTo={0.96} accessibilityRole="button" style={[s.action, theme.elevation.xs]}>
+      <View>
+        <IconBadge icon={icon} size={38} />
+        {count !== undefined && count > 0 ? (
+          <View style={s.countBubble}>
+            <Text style={s.countText}>{count > 99 ? '99+' : count}</Text>
+          </View>
         ) : null}
       </View>
+      <Text style={[theme.text.caption, s.actionLabel]} numberOfLines={1}>{label}</Text>
     </PressableScale>
   );
 };
@@ -171,16 +173,40 @@ const createStyles = (theme: Theme) =>
       backgroundColor: theme.colors.surface.raised,
     },
     tileText: { flex: 1 },
+    // Four compact tiles side by side: icon, a small count bubble, and the label underneath.
     action: {
-      width: '48.5%',
-      flexDirection: 'row',
+      flex: 1,
       alignItems: 'center',
-      gap: theme.spacing.md,
-      padding: theme.spacing.md,
+      gap: 6,
+      paddingVertical: theme.spacing.md,
+      paddingHorizontal: 4,
       borderRadius: theme.radius.card,
       backgroundColor: theme.colors.surface.raised,
     },
-    actionText: { flex: 1 },
+    actionLabel: { color: theme.colors.text.primary, fontWeight: '600' },
+    // A true circle for 1-2 digits (wider pill only for "99+"); the text is centred on its own line box.
+    countBubble: {
+      position: 'absolute',
+      top: -7,
+      right: -9,
+      minWidth: 20,
+      height: 20,
+      paddingHorizontal: 3,
+      borderRadius: 10,
+      alignItems: 'center',
+      justifyContent: 'center',
+      backgroundColor: theme.colors.primary[600],
+      borderWidth: 2,
+      borderColor: theme.colors.surface.raised,
+    },
+    countText: {
+      color: '#FFFFFF',
+      fontSize: 10,
+      lineHeight: 12,
+      fontWeight: '700',
+      textAlign: 'center',
+      includeFontPadding: false,
+    },
     glass: {
       flex: 1,
       alignItems: 'center',

@@ -1,5 +1,6 @@
+import { AppAlert } from '@components/AppAlert';
 import React, { useMemo, useState } from 'react';
-import { Alert, FlatList, Image, Pressable, RefreshControl, StyleSheet, Switch, Text, View } from 'react-native';
+import { FlatList, Image, Pressable, RefreshControl, StyleSheet, Switch, Text, View } from 'react-native';
 import { Flame, Plus, Sparkles, Trash2 } from 'lucide-react-native';
 import { useNavigation } from '@react-navigation/native';
 import { theme } from '@app/theme/index';
@@ -27,7 +28,7 @@ const KitchenMenu = () => {
   }, [query.data]);
 
   const confirmDelete = (meal: MealDetail) => {
-    Alert.alert('Remove this dish?', `"${meal.name}" will be removed permanently.`, [
+    AppAlert.alert('Remove this dish?', `"${meal.name}" will be removed permanently.`, [
       { text: 'Cancel', style: 'cancel' },
       {
         text: 'Remove',
@@ -35,7 +36,7 @@ const KitchenMenu = () => {
         onPress: () =>
           deleteMeal.mutate(meal.id, {
             onError: (error) =>
-              Alert.alert('Could not remove dish', error instanceof KitchenApiError ? error.message : 'Please try again.'),
+              AppAlert.alert('Could not remove dish', error instanceof KitchenApiError ? error.message : 'Please try again.'),
           }),
       },
     ]);
@@ -108,7 +109,7 @@ const KitchenMenu = () => {
                   { id: item.id, isAvailable: value },
                   {
                     onError: (error) =>
-                      Alert.alert('Could not update dish', error instanceof KitchenApiError ? error.message : 'Please try again.'),
+                      AppAlert.alert('Could not update dish', error instanceof KitchenApiError ? error.message : 'Please try again.'),
                   },
                 )
               }

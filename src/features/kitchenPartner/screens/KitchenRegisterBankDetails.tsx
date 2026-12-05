@@ -1,5 +1,6 @@
+import { AppAlert } from '@components/AppAlert';
 import React, { useState } from 'react';
-import { Alert, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { theme } from '@app/theme/index';
 import { Badge, Button, Input, Screen } from '@components/ui';
@@ -28,7 +29,7 @@ const KitchenRegisterBankDetails = () => {
   const showVerificationPending = justSaved || existing?.isVerified === false;
 
   const handleLogout = () => {
-    Alert.alert('Log out?', 'You will need your phone number to sign back in.', [
+    AppAlert.alert('Log out?', 'You will need your phone number to sign back in.', [
       { text: 'Cancel', style: 'cancel' },
       { text: 'Log out', style: 'destructive', onPress: () => logout.mutate() },
     ]);
@@ -36,16 +37,16 @@ const KitchenRegisterBankDetails = () => {
 
   const handleContinue = () => {
     if (!accountHolderName.trim()) {
-      Alert.alert('Add the account holder name', 'This should match the bank account exactly.');
+      AppAlert.alert('Add the account holder name', 'This should match the bank account exactly.');
       return;
     }
     const digitsOnly = accountNumber.replace(/\D/g, '');
     if (digitsOnly.length < 9 || digitsOnly.length > 18) {
-      Alert.alert('Check your account number', 'Account number must be 9-18 digits.');
+      AppAlert.alert('Check your account number', 'Account number must be 9-18 digits.');
       return;
     }
     if (!IFSC_PATTERN.test(ifsc.trim().toUpperCase())) {
-      Alert.alert('Check your IFSC code', 'e.g. HDFC0001234 — 4 letters, a 0, then 6 letters/digits.');
+      AppAlert.alert('Check your IFSC code', 'e.g. HDFC0001234 — 4 letters, a 0, then 6 letters/digits.');
       return;
     }
     saveBankDetails.mutate(
@@ -59,7 +60,7 @@ const KitchenRegisterBankDetails = () => {
       {
         onSuccess: () => setJustSaved(true),
         onError: (error) =>
-          Alert.alert('Could not save', error instanceof KitchenApiError ? error.message : 'Please try again.'),
+          AppAlert.alert('Could not save', error instanceof KitchenApiError ? error.message : 'Please try again.'),
       },
     );
   };

@@ -1,8 +1,8 @@
-import React, { useCallback, useMemo, useRef, useState } from 'react';
-import { FlatList, Pressable, RefreshControl, Share, StyleSheet, Text, View } from 'react-native';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { FlatList, Pressable, RefreshControl, Share, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { AlertCircle, ChevronLeft, Clapperboard, Search } from 'lucide-react-native';
+import { AlertCircle, ChevronLeft, Clapperboard, Search, X } from 'lucide-react-native';
 import AppGradient from '@components/AppGradient';
 import { Chip, ChipRow, EmptyState, Screen, Skeleton } from '@components/ui';
 import type { Reel } from '@api/types';
@@ -44,7 +44,14 @@ const FoodFeed = () => {
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
 
   const cuisinesQuery = useCuisines();
-  const feedQuery = useReelFeed('for_you', undefined, cuisineId);
+  // What the user is typing vs. what we actually search for (waits for a short pause in typing).
+  const [searchText, setSearchText] = useState('');
+  const [searchTerm, setSearchTerm] = useState('');
+  useEffect(() => {
+    const timer = setTimeout(() => setSearchTerm(searchText.trim()), 350);
+    return () => clearTimeout(timer);
+  }, [searchText]);
+  const feedQuery = useReelFeed('for_you', undefined, cuisineId, searchTerm || undefined);
   const savedQuery = useSavedReels();
   const toggleLike = useToggleReelLike();
   const { addToCart, conflictDialog } = useAddToCartFlow();
@@ -92,12 +99,21 @@ const FoodFeed = () => {
 
   return (
     <Screen background="page" edges={[]} barStyle="light-content">
-      <AppGradient
-        colors={theme.colors.gradients.brand}
-        locations={theme.colors.gradients.brandLocations}
-        direction="vertical"
-        style={[styles.header, { paddingTop: insets.top + theme.spacing.sm }]}
-      >
+      {/* Same green wash as Home and the category pages, easing into the page. */}
+      <View style={[styles.header, { paddingTop: insets.top + theme.spacing.sm }]}>
+        <AppGradient
+          colors={[
+            theme.colors.primary[900],
+            theme.colors.primary[600],
+            theme.colors.primary[400],
+            `${theme.colors.surface.pageSolid}00`,
+          ]}
+          locations={[0, 0.4, 0.75, 1]}
+          glow
+          direction="vertical"
+          style={StyleSheet.absoluteFill}
+          pointerEvents="none"
+        />
         <View style={styles.headerRow}>
           <Pressable
             onPress={() => navigation.navigate('MainTabs', { screen: 'Home' })}
@@ -106,25 +122,49 @@ const FoodFeed = () => {
             hitSlop={theme.layout.hitSlop}
             style={styles.headerIconButton}
           >
-            <ChevronLeft size={24} color={theme.colors.text.inverse} strokeWidth={2.4} />
+            <ChevronLeft size={22} color={theme.colors.text.inverse} strokeWidth={2.4} />
           </Pressable>
 
           <View style={styles.headerTitleWrap}>
-            <Text style={[theme.text.h3, styles.headerTitle]}>Food Feed</Text>
+            <Text style={[theme.text.h2, styles.headerTitle]}>Food Feed</Text>
             <Text style={[theme.text.caption, styles.headerSubtitle]}>Watch what you like</Text>
           </View>
 
-          <Pressable
-            onPress={() => navigation.navigate('Search')}
-            accessibilityRole="button"
-            accessibilityLabel="Search"
-            hitSlop={theme.layout.hitSlop}
-            style={styles.headerIconButton}
-          >
-            <Search size={19} color={theme.colors.text.inverse} strokeWidth={2.2} />
-          </Pressable>
         </View>
-      </AppGradient>
+
+        <View style={styles.searchBar}>
+          <Search size={17} color={theme.colors.text.tertiary} strokeWidth={2.3} />
+          <TextInput
+            value={searchText}
+            onChangeText={(text) => {
+              setSearchText(text);
+              if (text) setShowSaved(false);
+            }}
+            placeholder="Search dishes, kitchens, #hashtags"
+            placeholderTextColor={theme.colors.text.tertiary}
+            style={styles.searchInput}
+            returnKeyType="search"
+            autoCorrect={false}
+            autoCapitalize="none"
+            selectionColor={theme.colors.primary[600]}
+            accessibilityLabel="Search reels"
+          />
+          {searchText ? (
+            <Pressable
+              onPress={() => {
+                setSearchText('');
+                setSearchTerm('');
+              }}
+              hitSlop={theme.layout.hitSlop}
+              accessibilityRole="button"
+              accessibilityLabel="Clear search"
+              style={styles.searchClear}
+            >
+              <X size={13} color={theme.colors.text.inverse} strokeWidth={3} />
+            </Pressable>
+          ) : null}
+        </View>
+      </View>
 
       <ChipRow style={styles.chipRow}>
         <Chip label="All" selected={!cuisineId && !showSaved} onPress={() => { setShowSaved(false); setCuisineId(undefined); }} />
@@ -164,6 +204,8 @@ const FoodFeed = () => {
             />
           }
           keyExtractor={(reel) => reel.id}
+          keyboardShouldPersistTaps="handled"
+          keyboardDismissMode="on-drag"
           showsVerticalScrollIndicator={false}
           onScroll={onTabBarScroll}
           scrollEventThrottle={16}
@@ -181,16 +223,18 @@ const FoodFeed = () => {
           ListEmptyComponent={
             <EmptyState
               icon={<Clapperboard size={36} color={theme.colors.text.brand} strokeWidth={1.8} />}
-              title={showSaved ? 'No saved reels' : 'No reels yet'}
+              title={showSaved ? 'No saved reels' : searchTerm ? 'No matching reels' : 'No reels yet'}
               description={
                 showSaved
                   ? 'Tap the bookmark on a reel to keep it here.'
+                  : searchTerm
+                  ? `Nothing found for “${searchTerm}”. Try a dish, a kitchen or a hashtag.`
                   : cuisineId
                   ? 'Nothing in this cuisine right now — try another filter.'
                   : 'Our kitchens are filming. Check back shortly.'
               }
-              actionLabel={cuisineId ? 'Clear filter' : undefined}
-              onAction={cuisineId ? () => setCuisineId(undefined) : undefined}
+              actionLabel={searchTerm ? 'Clear search' : cuisineId ? 'Clear filter' : undefined}
+              onAction={searchTerm ? () => { setSearchText(''); setSearchTerm(''); } : cuisineId ? () => setCuisineId(undefined) : undefined}
             />
           }
           renderItem={({ item }) => (
@@ -201,6 +245,9 @@ const FoodFeed = () => {
               onPress={() => openReel(item.id)}
               onLike={() => toggleLike.mutate(item.id)}
               onShare={() => handleShare(item)}
+              onOpenKitchen={() =>
+                navigation.navigate('KitchenProfile', { kitchenId: item.kitchen.id, kitchenName: item.kitchen.name })
+              }
               onAddToCart={() =>
                 item.meal &&
                 addToCart({
@@ -234,35 +281,58 @@ export default FoodFeed;
 const createStyles = (theme: ReturnType<typeof useTheme>) => StyleSheet.create({
   header: {
     paddingHorizontal: theme.layout.screenPadding,
-    paddingBottom: theme.spacing.md,
-    borderBottomLeftRadius: theme.radius.sheet,
-    borderBottomRightRadius: theme.radius.sheet,
+    paddingBottom: theme.spacing.xxl,
   },
   headerRow: {
     flexDirection: 'row',
     alignItems: 'center',
+    gap: theme.spacing.md,
   },
   headerIconButton: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    backgroundColor: 'rgba(255,255,255,0.2)',
+    width: 38,
+    height: 38,
+    borderRadius: 19,
+    backgroundColor: 'rgba(255,255,255,0.18)',
     alignItems: 'center',
     justifyContent: 'center',
   },
   headerTitleWrap: {
     flex: 1,
-    alignItems: 'center',
   },
   headerTitle: {
     color: theme.colors.text.inverse,
   },
   headerSubtitle: {
-    color: 'rgba(255,255,255,0.8)',
+    color: 'rgba(255,255,255,0.82)',
     marginTop: 1,
   },
+  searchBar: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: theme.spacing.sm,
+    height: 46,
+    marginTop: theme.spacing.md,
+    paddingHorizontal: theme.spacing.md,
+    borderRadius: theme.radius.pill,
+    backgroundColor: theme.colors.surface.base,
+    ...theme.elevation.sm,
+  },
+  searchInput: {
+    flex: 1,
+    padding: 0,
+    color: theme.colors.text.primary,
+    fontSize: 14,
+  },
+  searchClear: {
+    width: 20,
+    height: 20,
+    borderRadius: 10,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: theme.colors.text.tertiary,
+  },
   chipRow: {
-    paddingVertical: theme.spacing.md,
+    paddingBottom: theme.spacing.md,
   },
   listContent: {
     paddingBottom: MINI_CART_BAR_CLEARANCE,

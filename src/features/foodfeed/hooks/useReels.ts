@@ -5,12 +5,12 @@ import type { Paginated, Reel } from '@api/types';
 import { useAuthStore } from '@features/authentication/store/authStore';
 import { useAuthGatedMutate } from '@features/authentication/hooks/useRequireAuth';
 
-export function useReelFeed(feed: ReelFeedType = 'for_you', kitchenId?: string, cuisineId?: string) {
+export function useReelFeed(feed: ReelFeedType = 'for_you', kitchenId?: string, cuisineId?: string, q?: string) {
   return useInfiniteQuery({
-    queryKey: qk.reels.feed(feed, kitchenId, cuisineId),
+    queryKey: qk.reels.feed(feed, kitchenId, cuisineId, q),
     initialPageParam: 1,
     queryFn: ({ pageParam }) =>
-      reelsApi.feed({ feed, kitchenId, cuisineId, page: pageParam as number, limit: 6 }),
+      reelsApi.feed({ feed, kitchenId, cuisineId, q: q || undefined, page: pageParam as number, limit: 6 }),
     getNextPageParam: (lastPage: Paginated<Reel>) =>
       lastPage.meta.hasNextPage ? lastPage.meta.page + 1 : undefined,
     staleTime: 60_000,

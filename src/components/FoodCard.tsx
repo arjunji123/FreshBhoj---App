@@ -7,7 +7,8 @@ import {
   TouchableOpacity,
   Dimensions,
 } from 'react-native';
-import {Heart, Plus} from 'lucide-react-native';
+import {Plus} from 'lucide-react-native';
+import LikeHeart from '@components/ui/LikeHeart';
 import {Shadows} from '@app/theme/colors';
 import GradientText from '@components/GradientText';
 import AppGradient from '@components/AppGradient';
@@ -47,15 +48,7 @@ const FoodCard = ({item, onFavoritePress, onAddPress}: FoodCardProps) => {
           style={styles.favoriteButton}
           activeOpacity={0.7}
           onPress={() => onFavoritePress?.(item)}>
-          <Heart
-            size={16}
-            color={
-              item.isFavorite
-                ? theme.colors.gradient1
-                : theme.colors.palette.gray3
-            }
-            fill={item.isFavorite ? theme.colors.gradient1 : 'transparent'}
-          />
+          <LikeHeart size={16} liked={!!item.isFavorite} color={theme.colors.palette.gray3} likedColor={theme.colors.gradient1} />
         </TouchableOpacity>
       </View>
 

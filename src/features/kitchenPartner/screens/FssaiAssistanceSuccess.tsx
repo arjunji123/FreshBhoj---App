@@ -1,5 +1,6 @@
+import { AppAlert } from '@components/AppAlert';
 import React from 'react';
-import { Alert, Linking, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Linking, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Award, ExternalLink } from 'lucide-react-native';
 import { useNavigation } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -34,7 +35,7 @@ const FssaiAssistanceSuccess: React.FC<Props> = ({ request }) => {
 
   const handleViewCertificate = () => {
     if (!request.certificateUrl) return;
-    Linking.openURL(request.certificateUrl).catch(() => Alert.alert('Could not open certificate', 'Please try again.'));
+    Linking.openURL(request.certificateUrl).catch(() => AppAlert.alert('Could not open certificate', 'Please try again.'));
   };
 
   return (

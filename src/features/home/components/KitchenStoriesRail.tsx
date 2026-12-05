@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
 import { Image, ScrollView, StyleSheet, Text, View } from 'react-native';
 import AppGradient from '@components/AppGradient';
 import PressableScale from '@animations/PressableScale';
@@ -50,11 +50,7 @@ const KitchenStoriesRail: React.FC<KitchenStoriesRailProps> = ({ groups, onPress
       {groups.map((group) => {
         // Just the picture, Instagram-style: the kitchen's own photo, else its latest story frame.
         const uri = group.kitchen.logoUrl || group.coverImage;
-        const avatar = uri ? (
-          <Image source={{ uri }} style={styles.avatar} />
-        ) : (
-          <View style={styles.avatar} />
-        );
+        const avatar = <StoryAvatar uri={uri} name={group.kitchen.name} styles={styles} />;
 
         return (
           <PressableScale
@@ -86,6 +82,27 @@ const KitchenStoriesRail: React.FC<KitchenStoriesRailProps> = ({ groups, onPress
         );
       })}
       </ScrollView>
+    </View>
+  );
+};
+
+/**
+ * The circle's picture. If there is no usable image (no logo, or the cover is a video file that an
+ * Image can't draw) it shows the kitchen's initial on the brand green instead of a pale empty disc —
+ * so every circle in the row reads the same.
+ */
+const StoryAvatar: React.FC<{ uri: string | null | undefined; name: string; styles: ReturnType<typeof createStyles> }> = ({
+  uri,
+  name,
+  styles,
+}) => {
+  const [failed, setFailed] = useState(false);
+  if (uri && !failed) {
+    return <Image source={{ uri }} style={styles.avatar} onError={() => setFailed(true)} />;
+  }
+  return (
+    <View style={[styles.avatar, styles.avatarFallback]}>
+      <Text style={styles.avatarInitial}>{name.trim().charAt(0).toUpperCase() || 'K'}</Text>
     </View>
   );
 };
@@ -122,7 +139,7 @@ const createStyles = (theme: ReturnType<typeof useTheme>) => StyleSheet.create({
     margin: RING_PADDING - 1,
     borderRadius: 999,
     borderWidth: 1,
-    borderColor: theme.colors.borders.default,
+    borderColor: theme.colors.borders.strong,
   },
   username: {
     width: AVATAR + 2 * (RING_PADDING + RING_GAP),
@@ -134,6 +151,16 @@ const createStyles = (theme: ReturnType<typeof useTheme>) => StyleSheet.create({
     width: AVATAR,
     height: AVATAR,
     borderRadius: AVATAR / 2,
-    backgroundColor: theme.colors.neutral[200],
+    backgroundColor: theme.colors.primary[100],
+  },
+  avatarFallback: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: theme.colors.primary[600],
+  },
+  avatarInitial: {
+    color: '#FFFFFF',
+    fontSize: 24,
+    fontWeight: '700',
   },
 });

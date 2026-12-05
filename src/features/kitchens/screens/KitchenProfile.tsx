@@ -1,4 +1,5 @@
 import React, { useMemo, useRef, useState } from 'react';
+import LikeHeart from '@components/ui/LikeHeart';
 import { Image, Modal, Pressable, ScrollView, Share, StyleSheet, Text, View } from 'react-native';
 import Animated, {
   Easing,
@@ -14,7 +15,6 @@ import {
   Check,
   Clapperboard,
   Clock,
-  Heart,
   MapPin,
   Share2,
   Star,
@@ -514,14 +514,7 @@ const KitchenProfile = () => {
                 accessibilityLabel={kitchen.isFollowing ? 'Unfollow' : 'Follow'}
                 onPress={() => toggleFollow.mutate()}
               >
-                <Heart
-                  size={18}
-                  color={
-                    kitchen.isFollowing ? theme.colors.primary[600] : theme.colors.text.primary
-                  }
-                  fill={kitchen.isFollowing ? theme.colors.primary[600] : 'transparent'}
-                  strokeWidth={2.2}
-                />
+                <LikeHeart size={18} liked={kitchen.isFollowing} color={theme.colors.text.primary} likedColor={theme.colors.primary[600]} />
               </AppBarAction>
               <AppBarAction floating accessibilityLabel="Share kitchen" onPress={handleShare}>
                 <Share2 size={18} color={theme.colors.text.primary} strokeWidth={2.2} />

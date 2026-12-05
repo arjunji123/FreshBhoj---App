@@ -1,5 +1,6 @@
+import { AppAlert } from '@components/AppAlert';
 import React, { useState, useMemo } from 'react';
-import { ActivityIndicator, Alert, Pressable, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -49,7 +50,7 @@ const EditProfile = () => {
       },
       {
         onError: (apiError) =>
-          Alert.alert(
+          AppAlert.alert(
             'Could not update photo',
             apiError instanceof ApiError ? apiError.message : 'Please try again.',
           ),
@@ -73,7 +74,7 @@ const EditProfile = () => {
       {
         onSuccess: () => navigation.goBack(),
         onError: (apiError) =>
-          Alert.alert(
+          AppAlert.alert(
             'Could not save',
             apiError instanceof ApiError ? apiError.message : 'Please try again.',
           ),

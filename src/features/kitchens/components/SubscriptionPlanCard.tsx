@@ -1,5 +1,6 @@
+import { AppAlert } from '@components/AppAlert';
 import React, { useRef, useState, useMemo } from 'react';
-import { Alert, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import dayjs from 'dayjs';
 import { formatCurrency } from '@utils/format';
@@ -70,7 +71,7 @@ const SubscriptionPlanCard: React.FC<SubscriptionPlanCardProps> = ({ plan, kitch
   const handleConfirm = () => {
     if (!slot || !dietKey) return;
     if (!defaultAddress) {
-      Alert.alert('Add a delivery address', 'We need an address to deliver your meals.', [
+      AppAlert.alert('Add a delivery address', 'We need an address to deliver your meals.', [
         { text: 'Not now', style: 'cancel' },
         { text: 'Add address', onPress: () => { sheetRef.current?.close(); navigation.navigate('AddressForm'); } },
       ]);
@@ -91,10 +92,10 @@ const SubscriptionPlanCard: React.FC<SubscriptionPlanCardProps> = ({ plan, kitch
     subscribe.mutate(input, {
       onSuccess: () => {
         sheetRef.current?.close();
-        Alert.alert('Request sent', 'The kitchen will confirm your subscription shortly.');
+        AppAlert.alert('Request sent', 'The kitchen will confirm your subscription shortly.');
       },
       onError: (error) => {
-        Alert.alert('Could not subscribe', error instanceof ApiError ? error.message : 'Please try again.');
+        AppAlert.alert('Could not subscribe', error instanceof ApiError ? error.message : 'Please try again.');
       },
     });
   };

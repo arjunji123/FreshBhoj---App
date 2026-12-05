@@ -1,5 +1,6 @@
+import { AppAlert } from '@components/AppAlert';
 import React, { useState, useMemo } from 'react';
-import { Alert, ScrollView, StyleSheet, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { AlertTriangle } from 'lucide-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -57,7 +58,7 @@ const DeleteAccount = () => {
     setIsConfirming(true);
     try {
       await authApi.confirmAccountDeletion(phone, otp.trim());
-      Alert.alert('Account deleted', 'Your FreshBhoj account and personal data have been deleted.', [
+      AppAlert.alert('Account deleted', 'Your FreshBhoj account and personal data have been deleted.', [
         { text: 'OK', onPress: () => signOut() },
       ]);
     } catch (err) {

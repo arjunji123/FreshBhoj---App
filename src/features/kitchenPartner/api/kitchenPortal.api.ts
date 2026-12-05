@@ -235,10 +235,13 @@ export const kitchenStoriesApi = {
     thumbnailUrl?: string;
     caption?: string;
     mealId?: string;
+    hideLikeCount?: boolean;
     durationSec?: number;
   }) => kitchenClient.post<KitchenStory>('/partner/stories', input),
   deactivate: (id: string) => kitchenClient.delete<{ id: string }>(`/partner/stories/${id}`),
   updateCaption: (id: string, caption: string) => kitchenClient.patch<KitchenStory>(`/partner/stories/${id}`, { caption }),
+  update: (id: string, input: { caption?: string; hideLikeCount?: boolean }) =>
+    kitchenClient.patch<KitchenStory>(`/partner/stories/${id}`, input),
 };
 
 // ── Reels ─────────────────────────────────────────────────────────────────
@@ -251,9 +254,10 @@ export const kitchenReelsApi = {
     caption?: string;
     hashtags?: string[];
     mealId?: string;
+    hideLikeCount?: boolean;
     durationSec?: number;
   }) => kitchenClient.post<KitchenReel>('/partner/reels', input),
-  update: (id: string, input: { caption?: string; hashtags?: string[] }) =>
+  update: (id: string, input: { caption?: string; hashtags?: string[]; hideLikeCount?: boolean }) =>
     kitchenClient.patch<KitchenReel>(`/partner/reels/${id}`, input),
   archive: (id: string) => kitchenClient.delete<{ id: string }>(`/partner/reels/${id}`),
   pause: (id: string) => kitchenClient.post<KitchenReel>(`/partner/reels/${id}/pause`),

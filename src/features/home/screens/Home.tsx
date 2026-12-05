@@ -1,6 +1,6 @@
 import React, { useCallback, useMemo, useState } from 'react';
 import { NativeScrollEvent, NativeSyntheticEvent, RefreshControl, StyleSheet, View } from 'react-native';
-import { useNavigation } from '@react-navigation/native';
+import { useIsFocused, useNavigation } from '@react-navigation/native';
 import Animated, { runOnJS, useAnimatedScrollHandler, useSharedValue } from 'react-native-reanimated';
 import { enterRise } from '@animations/motion';
 import MealCard from '@components/MealCard';
@@ -70,7 +70,13 @@ const Home = () => {
   const recentKitchensQuery = useKitchens({ sortBy: 'newest', limit: 6 });
   const recentKitchens = flattenPages(recentKitchensQuery.data?.pages).slice(0, 6);
   const cuisinesQuery = useCuisines();
+  const isFocused = useIsFocused();
   const storiesQuery = useKitchenStories(location.city);
+  // Kitchens with something new come first; the ones already watched drift to the end (order otherwise kept).
+  const storyGroups = useMemo(() => {
+    const all = storiesQuery.data ?? [];
+    return [...all.filter((g) => g.hasUnseen), ...all.filter((g) => !g.hasUnseen)];
+  }, [storiesQuery.data]);
   const { data: unreadNotifications } = useUnreadNotificationCount();
   const toggleFavorite = useToggleFavorite();
   const { addToCart, conflictDialog } = useAddToCartFlow();
@@ -147,9 +153,11 @@ const Home = () => {
         kitchenLogoUrl: group.kitchen.logoUrl,
         items: group.items,
         initialIndex: firstUnseenIndex >= 0 ? firstUnseenIndex : 0,
+        groups: storyGroups,
+        groupIndex: Math.max(0, storyGroups.findIndex((g) => g.kitchen.id === group.kitchen.id)),
       });
     },
-    [navigation],
+    [navigation, storyGroups],
   );
 
   const handleRefresh = useCallback(() => {
@@ -202,7 +210,7 @@ const Home = () => {
       >
         <Animated.View entering={enterRise(0)}>
         <KitchenStoriesRail
-          groups={storiesQuery.data ?? []}
+          groups={storyGroups}
           onPressGroup={handlePressStoryGroup}
           isLoading={storiesQuery.isLoading}
         />
@@ -336,7 +344,8 @@ const Home = () => {
           )}
         </View>
       </Animated.ScrollView>
-      {activeOrder ? (
+      {/* Only while Home itself is on screen — never floating over Profile or any page pushed from it. */}
+      {activeOrder && isFocused ? (
         <ActiveOrderOverlay
           order={activeOrder}
           onPress={() => navigation.navigate('OrderTracking', { orderId: activeOrder.id })}

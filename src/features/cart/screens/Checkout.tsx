@@ -1,5 +1,6 @@
+import { AppAlert } from '@components/AppAlert';
 import React, { useEffect, useMemo, useState } from 'react';
-import { Alert, Pressable, StyleSheet, TextInput, View } from 'react-native';
+import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 import { Lock, MapPin, NotebookPen, Plus } from 'lucide-react-native';
@@ -48,7 +49,7 @@ const Checkout = () => {
 
   const submitOrder = () => {
     if (!selectedAddress) {
-      Alert.alert('Add a delivery address', 'We need somewhere to send your food.');
+      AppAlert.alert('Add a delivery address', 'We need somewhere to send your food.');
       return;
     }
 
@@ -71,7 +72,7 @@ const Checkout = () => {
           }
         },
         onError: (error) =>
-          Alert.alert(
+          AppAlert.alert(
             'Could not place your order',
             error instanceof ApiError ? error.message : 'Please try again.',
           ),

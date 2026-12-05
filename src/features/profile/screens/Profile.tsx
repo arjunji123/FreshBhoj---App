@@ -1,6 +1,7 @@
-import React, { useMemo, useRef } from 'react';
-import { Alert, ScrollView, StyleSheet, Switch, View } from 'react-native';
-import { Moon } from 'lucide-react-native';
+import { AppAlert } from '@components/AppAlert';
+import React, { useMemo } from 'react';
+import { ScrollView, StyleSheet, View } from 'react-native';
+import { Sparkles } from 'lucide-react-native';
 import { useNavigation } from '@react-navigation/native';
 import Animated from 'react-native-reanimated';
 import { formatCurrency, formatPhone } from '@utils/format';
@@ -10,11 +11,12 @@ import AppGradient from '@components/AppGradient';
 import PressableScale from '@animations/PressableScale';
 import { enterRise } from '@animations/motion';
 import {
-  AddressIcon, BellIcon, CardIcon, ChevronRightIcon, CoinIcon, GiftIcon, HeartIcon, HelpIcon, KitchenIcon,
+  AddressIcon, BellIcon, CardIcon, CoinIcon, GiftIcon, HeartIcon, HelpIcon, KitchenIcon,
   LogoutIcon, OrdersIcon, PencilIcon, SettingsIcon, TrashIcon, WalletIcon,
 } from '@components/icons';
-import { Avatar, Card, Divider, Screen, Skeleton, Text } from '@components/ui';
-import { BalanceTile, GlassStat, IconBadge, QuickAction, SettingsRow } from '../components/ProfileBlocks';
+import { Avatar, Card, Divider, Screen, Text } from '@components/ui';
+import { WHATS_NEW } from '../data/whatsNew';
+import { BalanceTile, QuickAction, SettingsRow } from '../components/ProfileBlocks';
 import type { PrivateNavigation } from '@app/navigation/navigation.types';
 import { useAuthStore } from '@features/authentication/store/authStore';
 import { useRequireAuth } from '@features/authentication/hooks/useRequireAuth';
@@ -23,30 +25,24 @@ import { useWalletSummary } from '@features/wallet/hooks/useWallet';
 import { useLogout, useProfile, useProfileStats } from '../hooks/useProfile';
 import { useTabBarFootprint, useTabBarScrollHandler } from '@app/navigation/private/tabBarVisibility';
 import { useTheme } from '@app/theme/useTheme';
-import { useThemeStore } from '@app/theme/themeStore';
-import { switchThemeAnimated } from '@app/theme/themeTransition';
 
 /** Account home: hero, balances, quick actions, grouped settings, partner promo, destructive group. */
-/** Lucide's Moon in the icon shape the profile rows expect. */
-const MoonIcon: React.FC<{ size?: number; color?: string }> = ({ size = 20, color }) => (
-  <Moon size={size} color={color} strokeWidth={2.2} />
+/** Lucide's Sparkles in the icon shape the profile rows expect. */
+const SparklesIcon: React.FC<{ size?: number; color?: string }> = ({ size = 20, color }) => (
+  <Sparkles size={size} color={color} strokeWidth={2.2} />
 );
 
 const Profile = () => {
   const theme = useTheme();
-  const isDark = useThemeStore((s) => s.resolvedScheme) === 'dark';
-  // Remember where the finger last touched, so the dark-mode wave starts from there.
-  const touch = useRef({ x: 0, y: 0 });
   const styles = useMemo(() => createStyles(theme), [theme]);
   const navigation = useNavigation<PrivateNavigation>();
   const requireAuth = useRequireAuth();
   const onTabBarScroll = useTabBarScrollHandler();
   const tabBarFootprint = useTabBarFootprint();
   const storedUser = useAuthStore((s) => s.user);
-  const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
 
   const { data: user } = useProfile();
-  const { data: stats, isLoading: isStatsLoading } = useProfileStats();
+  const { data: stats } = useProfileStats();
   const { data: referral } = useReferralSummary();
   const { data: wallet } = useWalletSummary();
   const logout = useLogout();
@@ -55,7 +51,7 @@ const Profile = () => {
   const profile = user ?? storedUser;
 
   const handleLogout = () => {
-    Alert.alert('Log out?', 'You will need your phone number to sign back in.', [
+    AppAlert.alert('Log out?', 'You will need your phone number to sign back in.', [
       { text: 'Cancel', style: 'cancel' },
       { text: 'Log out', style: 'destructive', onPress: () => logout.mutate() },
     ]);
@@ -101,15 +97,6 @@ const Profile = () => {
               </PressableScale>
             </View>
 
-            {stats ? (
-              <View style={styles.statsRow}>
-                <GlassStat value={stats.orderCount} label="Orders" />
-                <GlassStat value={stats.favoriteCount} label="Favourites" />
-                <GlassStat value={stats.followingCount} label="Following" />
-              </View>
-            ) : isAuthenticated && isStatsLoading ? (
-              <Skeleton height={56} radius={theme.radius.xl} style={styles.statsSkeleton} />
-            ) : null}
           </AppGradient>
         </Animated.View>
 
@@ -175,29 +162,8 @@ const Profile = () => {
           </Card>
         </Animated.View>
 
-        <Animated.View
-          entering={enterRise(4)}
-          onTouchStart={(e) => {
-            touch.current = { x: e.nativeEvent.pageX, y: e.nativeEvent.pageY };
-          }}
-        >
+        <Animated.View entering={enterRise(4)}>
           <Card padding="none" elevation="xs" style={styles.section}>
-            <SettingsRow
-              icon={MoonIcon}
-              title="Dark mode"
-              subtitle={isDark ? 'On' : 'Off'}
-              showChevron={false}
-              onPress={() => switchThemeAnimated(isDark ? 'light' : 'dark', touch.current)}
-              right={
-                <Switch
-                  value={isDark}
-                  onValueChange={(on) => switchThemeAnimated(on ? 'dark' : 'light', touch.current)}
-                  trackColor={{ false: theme.colors.borders.default, true: theme.colors.primary[600] }}
-                  thumbColor={theme.colors.palette.white}
-                />
-              }
-            />
-            <Divider spacing={0} />
             <SettingsRow
               icon={BellIcon}
               title="Notifications"
@@ -212,31 +178,19 @@ const Profile = () => {
             />
             <Divider spacing={0} />
             <SettingsRow
+              icon={SparklesIcon}
+              title="What’s New"
+              subtitle={WHATS_NEW[0]?.headline}
+              onPress={() => navigation.navigate('WhatsNew')}
+            />
+            <Divider spacing={0} />
+            <SettingsRow
               icon={HelpIcon}
               title="Help & Support"
               subtitle="WhatsApp us, or read the FAQs"
               onPress={() => navigation.navigate('Support')}
             />
           </Card>
-        </Animated.View>
-
-        <Animated.View entering={enterRise(5)}>
-          <PressableScale
-            onPress={() => navigation.navigate('Login', { intent: 'KITCHEN' })}
-            haptic={false}
-            scaleTo={0.98}
-            accessibilityRole="button"
-            style={styles.promo}
-          >
-            <IconBadge icon={KitchenIcon} tone="marigold" size={48} />
-            <View style={styles.promoText}>
-              <Text style={[theme.text.h3, styles.promoTitle]} numberOfLines={1}>Register your Kitchen</Text>
-              <Text style={[theme.text.bodySmall, styles.promoSub]} numberOfLines={2}>
-                Become a FreshBhoj partner
-              </Text>
-            </View>
-            <ChevronRightIcon size={20} color={theme.colors.amber[500]} />
-          </PressableScale>
         </Animated.View>
 
         <Animated.View entering={enterRise(6)}>
@@ -303,12 +257,6 @@ const createStyles = (theme: ReturnType<typeof useTheme>) => StyleSheet.create({
     borderWidth: 1,
     borderColor: 'rgba(255,255,255,0.3)',
   },
-  statsRow: {
-    flexDirection: 'row',
-    gap: theme.spacing.sm,
-    marginTop: theme.spacing.lg,
-  },
-  statsSkeleton: { marginTop: theme.spacing.lg },
   balanceRow: {
     flexDirection: 'row',
     gap: theme.spacing.md,
@@ -316,28 +264,12 @@ const createStyles = (theme: ReturnType<typeof useTheme>) => StyleSheet.create({
   },
   grid: {
     flexDirection: 'row',
-    flexWrap: 'wrap',
-    justifyContent: 'space-between',
-    rowGap: theme.spacing.md,
+    gap: theme.spacing.sm,
     marginBottom: theme.spacing.lg,
   },
   section: {
     marginBottom: theme.spacing.lg,
   },
-  promo: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: theme.spacing.md,
-    padding: theme.spacing.lg,
-    marginBottom: theme.spacing.lg,
-    borderRadius: theme.radius.card,
-    backgroundColor: `${theme.colors.amber[500]}1F`,
-    borderWidth: 1,
-    borderColor: `${theme.colors.amber[500]}66`,
-  },
-  promoText: { flex: 1 },
-  promoTitle: { color: theme.colors.text.primary },
-  promoSub: { color: theme.colors.text.secondary, marginTop: 1 },
   brandFooter: {
     alignItems: 'center',
     gap: 4,

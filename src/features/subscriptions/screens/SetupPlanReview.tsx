@@ -1,5 +1,6 @@
+import { AppAlert } from '@components/AppAlert';
 import React, { useEffect, useMemo } from 'react';
-import { Alert, ScrollView, StyleSheet, Switch, View } from 'react-native';
+import { ScrollView, StyleSheet, Switch, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { Coins, Wallet as WalletIcon } from 'lucide-react-native';
 import { formatCurrency } from '@utils/format';
@@ -109,7 +110,7 @@ const SetupPlanReview = () => {
 
   const handleConfirm = () => {
     if (!kitchenId || !foodType || !deliveryTime || !billingCycle || !addressId) {
-      Alert.alert('Almost there', 'Add a delivery address before confirming.');
+      AppAlert.alert('Almost there', 'Add a delivery address before confirming.');
       return;
     }
 
@@ -130,12 +131,12 @@ const SetupPlanReview = () => {
 
     createSubscription.mutate(input, {
       onSuccess: () => {
-        Alert.alert('Request sent', 'The kitchen will confirm your subscription shortly.', [
+        AppAlert.alert('Request sent', 'The kitchen will confirm your subscription shortly.', [
           { text: 'OK', onPress: () => navigation.popToTop() },
         ]);
       },
       onError: (error) => {
-        Alert.alert(
+        AppAlert.alert(
           'Could not create your subscription',
           error instanceof ApiError ? error.message : 'Please try again.',
         );

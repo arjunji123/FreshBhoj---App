@@ -1,5 +1,6 @@
+import { AppAlert } from '@components/AppAlert';
 import React, { useMemo } from 'react';
-import { Alert, Image, Linking, ScrollView, Share, StyleSheet, View } from 'react-native';
+import { Image, Linking, ScrollView, Share, StyleSheet, View } from 'react-native';
 import PressableScale from '@animations/PressableScale';
 import { useNavigation, useRoute, type RouteProp } from '@react-navigation/native';
 import {
@@ -54,20 +55,20 @@ const OrderTracking = () => {
       `https://wa.me/${number}?text=${encodeURIComponent(
         `Hi FreshBhoj, I need help with order ${tracking?.orderNumber ?? ''}`,
       )}`,
-    ).catch(() => Alert.alert('Could not open WhatsApp'));
+    ).catch(() => AppAlert.alert('Could not open WhatsApp'));
   };
 
   const callKitchen = () => {
     const phone = tracking?.kitchen?.contactPhone ?? tracking?.deliveryPartner?.phone;
     if (!phone) {
-      Alert.alert('No number available', 'Reach us on WhatsApp and we will connect you.');
+      AppAlert.alert('No number available', 'Reach us on WhatsApp and we will connect you.');
       return;
     }
-    Linking.openURL(`tel:${phone}`).catch(() => Alert.alert('Could not start the call'));
+    Linking.openURL(`tel:${phone}`).catch(() => AppAlert.alert('Could not start the call'));
   };
 
   const handleCancel = () => {
-    Alert.alert('Cancel this order?', 'The kitchen has not started cooking yet.', [
+    AppAlert.alert('Cancel this order?', 'The kitchen has not started cooking yet.', [
       { text: 'Keep order', style: 'cancel' },
       {
         text: 'Cancel order',
@@ -77,7 +78,7 @@ const OrderTracking = () => {
             { orderId: params.orderId, reason: 'Cancelled by customer' },
             {
               onError: (error) =>
-                Alert.alert(
+                AppAlert.alert(
                   'Could not cancel',
                   error instanceof ApiError ? error.message : 'Please contact support.',
                 ),

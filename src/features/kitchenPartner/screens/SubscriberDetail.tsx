@@ -1,5 +1,6 @@
+import { AppAlert } from '@components/AppAlert';
 import React, { useRef, useState } from 'react';
-import { Alert, RefreshControl, ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
+import { RefreshControl, ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
 import { CalendarDays, CheckCircle2, Pause, Phone, Play, XCircle } from 'lucide-react-native';
 import { BarChart } from 'react-native-gifted-charts';
 import { useNavigation, useRoute, type RouteProp } from '@react-navigation/native';
@@ -68,13 +69,13 @@ const SubscriberDetail = () => {
   const today = subscription?.deliverySchedule?.[0];
 
   const handleApprove = () => {
-    Alert.alert('Approve this subscriber?', 'This starts their subscription — deliveries begin on schedule.', [
+    AppAlert.alert('Approve this subscriber?', 'This starts their subscription — deliveries begin on schedule.', [
       { text: 'Cancel', style: 'cancel' },
       {
         text: 'Approve',
         onPress: () =>
           approveSubscription.mutate(subscriptionId, {
-            onError: (error) => Alert.alert('Could not approve', error instanceof KitchenApiError ? error.message : 'Please try again.'),
+            onError: (error) => AppAlert.alert('Could not approve', error instanceof KitchenApiError ? error.message : 'Please try again.'),
           }),
       },
     ]);
@@ -82,40 +83,40 @@ const SubscriberDetail = () => {
 
   const submitReject = () => {
     if (!rejectReason.trim()) {
-      Alert.alert('Reason required', 'Let the customer know why this plan was rejected.');
+      AppAlert.alert('Reason required', 'Let the customer know why this plan was rejected.');
       return;
     }
     rejectSubscription.mutate(
       { id: subscriptionId, reason: rejectReason.trim() },
       {
         onSuccess: () => rejectSheetRef.current?.close(),
-        onError: (error) => Alert.alert('Could not reject', error instanceof KitchenApiError ? error.message : 'Please try again.'),
+        onError: (error) => AppAlert.alert('Could not reject', error instanceof KitchenApiError ? error.message : 'Please try again.'),
       },
     );
   };
 
   const handlePause = () => {
-    Alert.alert('Pause this subscription?', 'No deliveries will be scheduled until you resume it.', [
+    AppAlert.alert('Pause this subscription?', 'No deliveries will be scheduled until you resume it.', [
       { text: 'Keep active', style: 'cancel' },
       {
         text: 'Pause',
         style: 'destructive',
         onPress: () =>
           pauseSubscription.mutate(subscriptionId, {
-            onError: (error) => Alert.alert('Could not pause', error instanceof KitchenApiError ? error.message : 'Please try again.'),
+            onError: (error) => AppAlert.alert('Could not pause', error instanceof KitchenApiError ? error.message : 'Please try again.'),
           }),
       },
     ]);
   };
 
   const handleResume = () => {
-    Alert.alert('Resume this subscription?', 'Deliveries will be scheduled again from here on.', [
+    AppAlert.alert('Resume this subscription?', 'Deliveries will be scheduled again from here on.', [
       { text: 'Cancel', style: 'cancel' },
       {
         text: 'Resume',
         onPress: () =>
           resumeSubscription.mutate(subscriptionId, {
-            onError: (error) => Alert.alert('Could not resume', error instanceof KitchenApiError ? error.message : 'Please try again.'),
+            onError: (error) => AppAlert.alert('Could not resume', error instanceof KitchenApiError ? error.message : 'Please try again.'),
           }),
       },
     ]);
@@ -123,7 +124,7 @@ const SubscriberDetail = () => {
 
   const handleDispatch = () => {
     if (!today) return;
-    Alert.alert("Mark today's delivery as dispatched?", 'The customer is told their meal is on its way.', [
+    AppAlert.alert("Mark today's delivery as dispatched?", 'The customer is told their meal is on its way.', [
       { text: 'Cancel', style: 'cancel' },
       {
         text: 'Mark dispatched',
@@ -131,7 +132,7 @@ const SubscriberDetail = () => {
           dispatchDelivery.mutate(
             { id: subscriptionId, date: today.date },
             {
-              onError: (error) => Alert.alert('Could not dispatch', error instanceof KitchenApiError ? error.message : 'Please try again.'),
+              onError: (error) => AppAlert.alert('Could not dispatch', error instanceof KitchenApiError ? error.message : 'Please try again.'),
             },
           ),
       },
@@ -147,7 +148,7 @@ const SubscriberDetail = () => {
           skipSheetRef.current?.close();
           setSkipReason('');
         },
-        onError: (error) => Alert.alert('Could not skip', error instanceof KitchenApiError ? error.message : 'Please try again.'),
+        onError: (error) => AppAlert.alert('Could not skip', error instanceof KitchenApiError ? error.message : 'Please try again.'),
       },
     );
   };

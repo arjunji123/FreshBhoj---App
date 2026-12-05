@@ -1,5 +1,6 @@
+import { AppAlert } from '@components/AppAlert';
 import React, { useRef, useState, useMemo } from 'react';
-import { Alert, FlatList, Image, RefreshControl, StyleSheet, View } from 'react-native';
+import { FlatList, Image, RefreshControl, StyleSheet, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { CalendarClock, CalendarOff } from 'lucide-react-native';
 import { ApiError } from '@api';
@@ -64,13 +65,13 @@ const Subscriptions = () => {
           day: 'numeric',
           month: 'short',
         });
-        Alert.alert(
+        AppAlert.alert(
           'Paused for vacation',
           `${result.pausedCount} subscription${result.pausedCount === 1 ? '' : 's'} paused until ${until}.`,
         );
       },
       onError: (error) =>
-        Alert.alert('Could not pause', error instanceof ApiError ? error.message : 'Please try again.'),
+        AppAlert.alert('Could not pause', error instanceof ApiError ? error.message : 'Please try again.'),
     });
   };
 

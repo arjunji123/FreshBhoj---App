@@ -1,5 +1,6 @@
+import { AppAlert } from '@components/AppAlert';
 import React, { useState } from 'react';
-import { Alert, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { launchImageLibrary } from 'react-native-image-picker';
 import DocumentPicker, { types as DocumentPickerTypes } from 'react-native-document-picker';
 import { Camera, CreditCard, FileText, Home, UserSquare2 } from 'lucide-react-native';
@@ -42,7 +43,7 @@ const FssaiAssistanceDocuments: React.FC<Props> = ({ documents }) => {
     registerDocument.mutate(
       { type, fileUrl },
       {
-        onError: (error) => Alert.alert('Could not save document', error instanceof KitchenApiError ? error.message : 'Please try again.'),
+        onError: (error) => AppAlert.alert('Could not save document', error instanceof KitchenApiError ? error.message : 'Please try again.'),
         onSettled: () => setPendingSlot(null),
       },
     );
@@ -61,13 +62,13 @@ const FssaiAssistanceDocuments: React.FC<Props> = ({ documents }) => {
           onSuccess: (uploaded) => registerAfterUpload(type, uploaded.url),
           onError: (error) => {
             setPendingSlot(null);
-            Alert.alert('Could not upload file', error instanceof KitchenApiError ? error.message : 'Please try again.');
+            AppAlert.alert('Could not upload file', error instanceof KitchenApiError ? error.message : 'Please try again.');
           },
         },
       );
     } catch (error) {
       if (DocumentPicker.isCancel(error)) return;
-      Alert.alert('Could not select file', 'Please try again.');
+      AppAlert.alert('Could not select file', 'Please try again.');
     }
   };
 
@@ -86,7 +87,7 @@ const FssaiAssistanceDocuments: React.FC<Props> = ({ documents }) => {
         onSuccess: (uploaded) => registerAfterUpload(type, uploaded.url),
         onError: (error) => {
           setPendingSlot(null);
-          Alert.alert('Could not upload photo', error instanceof KitchenApiError ? error.message : 'Please try again.');
+          AppAlert.alert('Could not upload photo', error instanceof KitchenApiError ? error.message : 'Please try again.');
         },
       },
     );
@@ -94,7 +95,7 @@ const FssaiAssistanceDocuments: React.FC<Props> = ({ documents }) => {
 
   const handleContinue = () => {
     if (!hasAllRequired) {
-      Alert.alert('Almost there', 'Upload all 4 documents to continue.');
+      AppAlert.alert('Almost there', 'Upload all 4 documents to continue.');
       return;
     }
     status.refetch();

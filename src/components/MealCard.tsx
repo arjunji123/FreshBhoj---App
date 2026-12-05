@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { Image, LayoutAnimation, Pressable, StyleProp, StyleSheet, Text, View, ViewStyle, Dimensions } from 'react-native';
-import { ChevronDown, Heart, Leaf } from 'lucide-react-native';
+import { ChevronDown, Leaf } from 'lucide-react-native';
+import LikeHeart from '@components/ui/LikeHeart';
 import { formatCurrency } from '@utils/format';
 import type { MealCard as MealCardType } from '@api/types';
 import AddToCartControl from './AddToCartControl';
@@ -108,12 +109,7 @@ const MealCard: React.FC<MealCardProps> = ({
                   accessibilityLabel={meal.isFavorite ? 'Remove from favourites' : 'Add to favourites'}
                   scaleTo={0.8}
                 >
-                  <Heart
-                    size={18}
-                    color={meal.isFavorite ? theme.colors.text.brand : theme.colors.text.tertiary}
-                    fill={meal.isFavorite ? theme.colors.primary[600] : 'transparent'}
-                    strokeWidth={2.2}
-                  />
+                  <LikeHeart size={18} liked={meal.isFavorite} color={theme.colors.text.tertiary} likedColor={theme.colors.primary[600]} />
                 </PressableScale>
               ) : null}
             </View>
@@ -216,12 +212,7 @@ const MealCard: React.FC<MealCardProps> = ({
             scaleTo={0.8}
             style={styles.favoriteButton}
           >
-            <Heart
-              size={18}
-              color={meal.isFavorite ? theme.colors.text.brand : theme.colors.text.tertiary}
-              fill={meal.isFavorite ? theme.colors.primary[600] : 'transparent'}
-              strokeWidth={2.2}
-            />
+            <LikeHeart size={18} liked={meal.isFavorite} color={theme.colors.text.tertiary} likedColor={theme.colors.primary[600]} />
           </PressableScale>
         ) : null}
 

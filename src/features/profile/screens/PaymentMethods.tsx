@@ -1,5 +1,6 @@
+import { AppAlert } from '@components/AppAlert';
 import React, { useRef, useState } from 'react';
-import { Alert, ScrollView, StyleSheet, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import {
   CreditCard,
@@ -59,7 +60,7 @@ const PaymentMethods = () => {
   const addUpiSheetRef = useRef<SheetHandle>(null);
 
   const handleRemoveCard = (card: SavedCard) => {
-    Alert.alert('Remove this card?', `${CARD_BRAND_LABEL[card.brand]} ${card.maskedNumber}`, [
+    AppAlert.alert('Remove this card?', `${CARD_BRAND_LABEL[card.brand]} ${card.maskedNumber}`, [
       { text: 'Cancel', style: 'cancel' },
       {
         text: 'Remove',
@@ -67,7 +68,7 @@ const PaymentMethods = () => {
         onPress: () =>
           removeCard.mutate(card.id, {
             onError: (error) =>
-              Alert.alert(
+              AppAlert.alert(
                 'Could not remove card',
                 error instanceof ApiError ? error.message : 'Please try again.',
               ),
@@ -77,7 +78,7 @@ const PaymentMethods = () => {
   };
 
   const handleRemoveUpi = (method: UpiPaymentMethod) => {
-    Alert.alert('Remove this UPI ID?', method.vpa, [
+    AppAlert.alert('Remove this UPI ID?', method.vpa, [
       { text: 'Cancel', style: 'cancel' },
       {
         text: 'Remove',
@@ -85,7 +86,7 @@ const PaymentMethods = () => {
         onPress: () =>
           removeUpi.mutate(method.id, {
             onError: (error) =>
-              Alert.alert(
+              AppAlert.alert(
                 'Could not remove UPI ID',
                 error instanceof ApiError ? error.message : 'Please try again.',
               ),

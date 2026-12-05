@@ -456,6 +456,8 @@ export interface StoryItem {
   durationSec: number;
   viewCount: number;
   likeCount: number;
+  /** The kitchen keeps the like count private — show the heart, never the number. */
+  hideLikeCount: boolean;
   shareCount: number;
   publishedAt: string;
   expiresAt: string;
@@ -789,6 +791,8 @@ export interface Reel {
     comments: number;
     viewsLabel: string;
     likesLabel: string;
+    /** The kitchen keeps the like count private — show the heart, never the number. */
+    hideLikeCount: boolean;
   };
   isLiked: boolean;
   isSaved: boolean;

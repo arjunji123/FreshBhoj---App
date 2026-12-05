@@ -1,5 +1,6 @@
+import { AppAlert } from '@components/AppAlert';
 import React from 'react';
-import { Alert, Image, RefreshControl, ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
+import { Image, RefreshControl, ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
 import { CalendarCheck, CalendarX, Clapperboard, Eye, IndianRupee, MousePointerClick, Pause, Play, ShoppingBag, Square, TrendingUp, Users } from 'lucide-react-native';
 import { useNavigation, useRoute, type RouteProp } from '@react-navigation/native';
 import { theme } from '@app/theme/index';
@@ -44,27 +45,27 @@ const AdsCampaignDetail = () => {
   const handlePause = () => {
     if (!campaign) return;
     pauseCampaign.mutate(campaign.id, {
-      onError: (error) => Alert.alert('Could not pause campaign', error instanceof KitchenApiError ? error.message : 'Please try again.'),
+      onError: (error) => AppAlert.alert('Could not pause campaign', error instanceof KitchenApiError ? error.message : 'Please try again.'),
     });
   };
 
   const handleResume = () => {
     if (!campaign) return;
     resumeCampaign.mutate(campaign.id, {
-      onError: (error) => Alert.alert('Could not resume campaign', error instanceof KitchenApiError ? error.message : 'Please try again.'),
+      onError: (error) => AppAlert.alert('Could not resume campaign', error instanceof KitchenApiError ? error.message : 'Please try again.'),
     });
   };
 
   const handleStop = () => {
     if (!campaign) return;
-    Alert.alert('Stop this campaign?', 'This ends promotion for good — you can start a new campaign on this reel later.', [
+    AppAlert.alert('Stop this campaign?', 'This ends promotion for good — you can start a new campaign on this reel later.', [
       { text: 'Cancel', style: 'cancel' },
       {
         text: 'Stop campaign',
         style: 'destructive',
         onPress: () =>
           stopCampaign.mutate(campaign.id, {
-            onError: (error) => Alert.alert('Could not stop campaign', error instanceof KitchenApiError ? error.message : 'Please try again.'),
+            onError: (error) => AppAlert.alert('Could not stop campaign', error instanceof KitchenApiError ? error.message : 'Please try again.'),
           }),
       },
     ]);

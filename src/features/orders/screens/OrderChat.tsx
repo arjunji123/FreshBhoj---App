@@ -1,13 +1,6 @@
+import { AppAlert } from '@components/AppAlert';
 import React, { useCallback, useMemo, useRef, useState } from 'react';
-import {
-  Alert,
-  FlatList,
-  KeyboardAvoidingView,
-  Platform,
-  Pressable,
-  StyleSheet,
-  View,
-} from 'react-native';
+import { FlatList, KeyboardAvoidingView, Platform, Pressable, StyleSheet, View } from 'react-native';
 import { useNavigation, useRoute, type RouteProp } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { MessageSquare, Send, ShieldAlert } from 'lucide-react-native';
@@ -63,7 +56,7 @@ const OrderChat = () => {
         scrollToEnd();
       },
       onError: (error) =>
-        Alert.alert(
+        AppAlert.alert(
           'Message not sent',
           error instanceof ApiError ? error.message : 'Please try again.',
         ),

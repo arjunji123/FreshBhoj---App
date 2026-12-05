@@ -1,5 +1,6 @@
+import { AppAlert } from '@components/AppAlert';
 import React, { useMemo, useRef, useState } from 'react';
-import { Alert, FlatList, RefreshControl, ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
+import { FlatList, RefreshControl, ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
 import {
   Check,
   Gauge,
@@ -76,7 +77,7 @@ const AdsInsights = () => {
   const handleApply = (suggestion: CampaignSuggestion) => {
     applySuggestion.mutate(suggestion.id, {
       onError: (error) =>
-        Alert.alert('Could not apply suggestion', error instanceof KitchenApiError ? error.message : 'Please try again.'),
+        AppAlert.alert('Could not apply suggestion', error instanceof KitchenApiError ? error.message : 'Please try again.'),
     });
   };
 
@@ -89,7 +90,7 @@ const AdsInsights = () => {
       setSelectedIds(new Set());
       compareSheetRef.current?.close();
     } catch (error) {
-      Alert.alert('Could not apply the selected suggestions', error instanceof KitchenApiError ? error.message : 'Please try again.');
+      AppAlert.alert('Could not apply the selected suggestions', error instanceof KitchenApiError ? error.message : 'Please try again.');
     } finally {
       setApplySelectedPending(false);
     }
@@ -98,7 +99,7 @@ const AdsInsights = () => {
   const handleDismiss = (suggestion: CampaignSuggestion) => {
     dismissSuggestion.mutate(suggestion.id, {
       onError: (error) =>
-        Alert.alert('Could not dismiss suggestion', error instanceof KitchenApiError ? error.message : 'Please try again.'),
+        AppAlert.alert('Could not dismiss suggestion', error instanceof KitchenApiError ? error.message : 'Please try again.'),
     });
   };
 

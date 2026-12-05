@@ -1,6 +1,7 @@
 import React, { useMemo } from 'react';
+import LikeHeart from '@components/ui/LikeHeart';
 import { Dimensions, Image, Pressable, StyleSheet, Text, View } from 'react-native';
-import { Heart, MapPin } from 'lucide-react-native';
+import { MapPin } from 'lucide-react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import PressableScale from '@animations/PressableScale';
 import { theme as staticTheme } from '@app/theme/index';
@@ -84,11 +85,7 @@ const NearbyMealTile: React.FC<NearbyMealTileProps> = ({
           accessibilityLabel={meal.isFavorite ? 'Remove from favourites' : 'Add to favourites'}
           onPress={onToggleFavorite}
         >
-          <Heart
-            size={15}
-            color={meal.isFavorite ? theme.colors.text.brand : theme.colors.text.tertiary}
-            fill={meal.isFavorite ? theme.colors.primary[600] : 'transparent'}
-          />
+          <LikeHeart size={15} liked={meal.isFavorite} color={theme.colors.text.tertiary} likedColor={theme.colors.primary[600]} />
         </Pressable>
         {unavailable ? (
           <View style={styles.unavailableOverlay}>

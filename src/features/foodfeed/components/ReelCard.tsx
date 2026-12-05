@@ -1,4 +1,6 @@
 import React, { useEffect, useRef, useState, useMemo } from 'react';
+import LikeHeart from '@components/ui/LikeHeart';
+import SaveBookmark from '@components/ui/SaveBookmark';
 import {
   Image,
   LayoutChangeEvent,
@@ -9,7 +11,7 @@ import {
   View,
 } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
-import { Bookmark, Heart, Share2, ShoppingBag } from 'lucide-react-native';
+import { Share2, ShoppingBag } from 'lucide-react-native';
 import { formatCurrency } from '@utils/format';
 import AddToCartControl from '@components/AddToCartControl';
 import AppGradient from '@components/AppGradient';
@@ -141,45 +143,29 @@ const ReelCard: React.FC<ReelCardProps> = ({
       {/* ── Right action rail ─────────────────────────────────────── */}
       <View style={styles.rail}>
         <Action
-          gradient
           icon={
-            <Heart
-              size={22}
-              color={theme.colors.text.inverse}
-              fill={reel.isLiked ? theme.colors.text.inverse : 'transparent'}
-              strokeWidth={2.2}
-            />
+            <LikeHeart size={28} itemKey={reel.id} liked={reel.isLiked} color={theme.colors.text.inverse} likedColor={theme.colors.text.inverse} />
           }
-          label={reel.stats.likesLabel}
+          label={reel.stats.hideLikeCount ? undefined : reel.stats.likesLabel}
           onPress={onLike}
           accessibilityLabel={reel.isLiked ? 'Unlike' : 'Like'}
         />
         {reel.meal ? (
           <Action
-            gradient
-            icon={<ShoppingBag size={20} color={theme.colors.text.inverse} strokeWidth={2.2} />}
-            label="Add"
+            icon={<ShoppingBag size={26} color={theme.colors.text.inverse} strokeWidth={2.2} />}
             onPress={onAddToCart}
             accessibilityLabel="Add to cart"
           />
         ) : null}
         <Action
-          gradient
-          icon={<Share2 size={20} color={theme.colors.text.inverse} strokeWidth={2.2} />}
-          label="Share"
+          icon={<Share2 size={26} color={theme.colors.text.inverse} strokeWidth={2.2} />}
           onPress={onShare}
           accessibilityLabel="Share reel"
         />
         <Action
           icon={
-            <Bookmark
-              size={24}
-              color={theme.colors.text.inverse}
-              fill={reel.isSaved ? theme.colors.text.inverse : 'transparent'}
-              strokeWidth={2.2}
-            />
+            <SaveBookmark size={28} itemKey={reel.id} saved={reel.isSaved} color={theme.colors.text.inverse} />
           }
-          label="Save"
           onPress={onSave}
           accessibilityLabel={reel.isSaved ? 'Unsave' : 'Save'}
         />
@@ -277,39 +263,26 @@ const ReelCard: React.FC<ReelCardProps> = ({
   );
 };
 
+// Bare icons straight on the video — no circles, no captions. Only the like count shows a number.
 const Action: React.FC<{
   icon: React.ReactNode;
-  label: string;
+  label?: string;
   onPress: () => void;
   accessibilityLabel: string;
-  gradient?: boolean;
-}> = ({ icon, label, onPress, accessibilityLabel, gradient = false }) => {
-    const theme = useTheme();
-    const styles = useMemo(() => createStyles(theme), [theme]);
+}> = ({ icon, label, onPress, accessibilityLabel }) => {
+  const theme = useTheme();
+  const styles = useMemo(() => createStyles(theme), [theme]);
   return (
-(
-  <Pressable
-    onPress={onPress}
-    hitSlop={theme.layout.hitSlop}
-    accessibilityRole="button"
-    accessibilityLabel={accessibilityLabel}
-    style={({ pressed }) => [styles.action, pressed ? styles.pressed : null]}
-  >
-    {gradient ? (
-      <AppGradient
-        colors={theme.colors.gradients.brand}
-        locations={theme.colors.gradients.brandLocations}
-        direction="diagonal"
-        style={styles.actionCircle}
-      >
-        {icon}
-      </AppGradient>
-    ) : (
-      icon
-    )}
-    <Text style={styles.actionLabel}>{label}</Text>
-  </Pressable>
-)
+    <Pressable
+      onPress={onPress}
+      hitSlop={theme.layout.hitSlop}
+      accessibilityRole="button"
+      accessibilityLabel={accessibilityLabel}
+      style={({ pressed }) => [styles.action, pressed ? styles.pressed : null]}
+    >
+      <View style={styles.iconShadow}>{icon}</View>
+      {label ? <Text style={styles.actionLabel}>{label}</Text> : null}
+    </Pressable>
   );
 };
 
@@ -334,17 +307,16 @@ const createStyles = (theme: ReturnType<typeof useTheme>) => StyleSheet.create({
     alignItems: 'center',
     gap: 4,
   },
-  actionCircle: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
-    alignItems: 'center',
-    justifyContent: 'center',
-    ...theme.elevation.sm,
+  iconShadow: {
+    shadowColor: '#000',
+    shadowOpacity: 0.45,
+    shadowRadius: 4,
+    shadowOffset: { width: 0, height: 1 },
   },
   actionLabel: {
     ...theme.text.caption,
-    fontSize: 10,
+    fontSize: 12,
+    fontWeight: '600' as const,
     color: theme.colors.text.inverse,
   },
   pressed: {

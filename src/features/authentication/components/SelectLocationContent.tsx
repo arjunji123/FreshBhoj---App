@@ -1,5 +1,6 @@
+import { AppAlert } from '@components/AppAlert';
 import React, { useState, useMemo } from 'react';
-import { ActivityIndicator, Alert, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { ArrowRight, LocateFixed } from 'lucide-react-native';
 import LocationMapPicker, { type PickedLocation } from '@components/LocationMapPicker';
 import { Button } from '@components/ui';
@@ -38,7 +39,7 @@ const SelectLocationContent: React.FC<SelectLocationContentProps> = ({ onSaveAnd
     try {
       const granted = await requestLocationPermission();
       if (!granted) {
-        Alert.alert(
+        AppAlert.alert(
           'Location permission needed',
           'Allow location access so we can find where you are.',
         );
@@ -60,7 +61,7 @@ const SelectLocationContent: React.FC<SelectLocationContentProps> = ({ onSaveAnd
       setRecenterTo(position);
       setMapKey((key) => key + 1);
     } catch (error) {
-      Alert.alert('Could not get your location', error instanceof Error ? error.message : 'Please try again.');
+      AppAlert.alert('Could not get your location', error instanceof Error ? error.message : 'Please try again.');
     } finally {
       setIsLocating(false);
     }

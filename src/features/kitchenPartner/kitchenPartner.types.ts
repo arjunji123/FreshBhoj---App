@@ -221,6 +221,8 @@ export interface KitchenStory {
   durationSec: number;
   viewCount: number;
   likeCount: number;
+  /** The kitchen keeps this one's like count private from customers (it still sees the real number). */
+  hideLikeCount: boolean;
   shareCount: number;
   orderCount: number;
   mealName: string | null;
@@ -241,6 +243,7 @@ export interface KitchenReel {
   status: ReelStatus;
   viewCount: number;
   likeCount: number;
+  hideLikeCount: boolean;
   shareCount: number;
   commentCount: number;
   mealName: string | null;

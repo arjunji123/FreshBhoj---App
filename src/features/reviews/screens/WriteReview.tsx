@@ -1,5 +1,6 @@
+import { AppAlert } from '@components/AppAlert';
 import React, { useState, useMemo } from 'react';
-import { Alert, Image, Pressable, StyleSheet, TextInput, View } from 'react-native';
+import { Image, Pressable, StyleSheet, TextInput, View } from 'react-native';
 import { useNavigation, useRoute, type RouteProp } from '@react-navigation/native';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 import { Leaf, PackageCheck, Sparkles } from 'lucide-react-native';
@@ -46,7 +47,7 @@ const WriteReview = () => {
 
   const handleSubmit = () => {
     if (rating === 0) {
-      Alert.alert('Add a rating', 'Tap a star to rate your meal.');
+      AppAlert.alert('Add a rating', 'Tap a star to rate your meal.');
       return;
     }
 
@@ -63,11 +64,11 @@ const WriteReview = () => {
       },
       {
         onSuccess: () => {
-          Alert.alert('Thanks for your feedback!', 'It helps other people order with confidence.');
+          AppAlert.alert('Thanks for your feedback!', 'It helps other people order with confidence.');
           navigation.goBack();
         },
         onError: (error) =>
-          Alert.alert(
+          AppAlert.alert(
             'Could not submit',
             error instanceof ApiError ? error.message : 'Please try again.',
           ),

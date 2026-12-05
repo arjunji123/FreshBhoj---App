@@ -1,5 +1,6 @@
+import { AppAlert } from '@components/AppAlert';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Alert, FlatList, Image, RefreshControl, ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
+import { FlatList, Image, RefreshControl, ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
 import Slider from '@react-native-community/slider';
 import {
   BarChart3,
@@ -110,25 +111,25 @@ const AdsCampaigns = () => {
 
   const handlePause = (campaign: Campaign) => {
     pauseCampaign.mutate(campaign.id, {
-      onError: (error) => Alert.alert('Could not pause campaign', error instanceof KitchenApiError ? error.message : 'Please try again.'),
+      onError: (error) => AppAlert.alert('Could not pause campaign', error instanceof KitchenApiError ? error.message : 'Please try again.'),
     });
   };
 
   const handleResume = (campaign: Campaign) => {
     resumeCampaign.mutate(campaign.id, {
-      onError: (error) => Alert.alert('Could not resume campaign', error instanceof KitchenApiError ? error.message : 'Please try again.'),
+      onError: (error) => AppAlert.alert('Could not resume campaign', error instanceof KitchenApiError ? error.message : 'Please try again.'),
     });
   };
 
   const handleStop = (campaign: Campaign) => {
-    Alert.alert('Stop this campaign?', 'This ends promotion for good — you can start a new campaign on this reel later.', [
+    AppAlert.alert('Stop this campaign?', 'This ends promotion for good — you can start a new campaign on this reel later.', [
       { text: 'Cancel', style: 'cancel' },
       {
         text: 'Stop campaign',
         style: 'destructive',
         onPress: () =>
           stopCampaign.mutate(campaign.id, {
-            onError: (error) => Alert.alert('Could not stop campaign', error instanceof KitchenApiError ? error.message : 'Please try again.'),
+            onError: (error) => AppAlert.alert('Could not stop campaign', error instanceof KitchenApiError ? error.message : 'Please try again.'),
           }),
       },
     ]);
@@ -489,7 +490,7 @@ function CreateCampaignSheet({ sheetRef }: { sheetRef: React.RefObject<SheetHand
           sheetRef.current?.close();
         },
         onError: (error) =>
-          Alert.alert('Could not start boost', error instanceof KitchenApiError ? error.message : 'Please try again.'),
+          AppAlert.alert('Could not start boost', error instanceof KitchenApiError ? error.message : 'Please try again.'),
       },
     );
   };

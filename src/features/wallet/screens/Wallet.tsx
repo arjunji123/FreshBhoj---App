@@ -1,5 +1,6 @@
+import { AppAlert } from '@components/AppAlert';
 import React, { useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, Alert, Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { ArrowDownLeft, ArrowDownToLine, ArrowUpRight, CircleAlert, CircleCheckBig, Clock, Plus } from 'lucide-react-native';
 import Animated from 'react-native-reanimated';
@@ -265,7 +266,7 @@ function AddMoneySheet({ sheetRef }: { sheetRef: React.RefObject<SheetHandle | n
   const handleSubmit = () => {
     const amountRs = Number(amountInput);
     if (!Number.isFinite(amountRs) || amountRs <= 0) {
-      Alert.alert('Enter an amount', 'Enter an amount greater than ₹0.');
+      AppAlert.alert('Enter an amount', 'Enter an amount greater than ₹0.');
       return;
     }
     topUp.mutate(amountRs);
@@ -341,15 +342,15 @@ function WithdrawSheet({
   const handleSubmit = () => {
     const amountRs = Number(amountInput);
     if (!Number.isFinite(amountRs) || amountRs <= 0) {
-      Alert.alert('Enter an amount', 'Enter an amount greater than ₹0.');
+      AppAlert.alert('Enter an amount', 'Enter an amount greater than ₹0.');
       return;
     }
     if (amountRs > balanceRs) {
-      Alert.alert('Not enough balance', `You can withdraw up to ${formatCurrency(balanceRs)}.`);
+      AppAlert.alert('Not enough balance', `You can withdraw up to ${formatCurrency(balanceRs)}.`);
       return;
     }
     if (!upiId.trim()) {
-      Alert.alert('Enter a UPI ID', 'We need somewhere to send the money.');
+      AppAlert.alert('Enter a UPI ID', 'We need somewhere to send the money.');
       return;
     }
     withdraw.mutate({ amountRs, destination: { upiId: upiId.trim() } });

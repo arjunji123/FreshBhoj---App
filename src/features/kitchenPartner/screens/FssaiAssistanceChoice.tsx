@@ -1,5 +1,6 @@
+import { AppAlert } from '@components/AppAlert';
 import React, { useState } from 'react';
-import { Alert, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import DocumentPicker, { types as DocumentPickerTypes } from 'react-native-document-picker';
 import { useNavigation } from '@react-navigation/native';
 import { FileCheck2, ShieldCheck } from 'lucide-react-native';
@@ -34,18 +35,18 @@ const FssaiAssistanceChoice: React.FC<Props> = ({ previousRequest, onGetAssistan
           number: licenceNumber.trim() || undefined,
           onSuccess: () => {
             setIsPicking(false);
-            Alert.alert('Uploaded', 'Your FSSAI licence was submitted for verification.', [{ text: 'OK', onPress: () => navigation.goBack() }]);
+            AppAlert.alert('Uploaded', 'Your FSSAI licence was submitted for verification.', [{ text: 'OK', onPress: () => navigation.goBack() }]);
           },
           onError: (error) => {
             setIsPicking(false);
-            Alert.alert('Could not upload file', error instanceof KitchenApiError ? error.message : 'Please try again.');
+            AppAlert.alert('Could not upload file', error instanceof KitchenApiError ? error.message : 'Please try again.');
           },
         },
       );
     } catch (error) {
       setIsPicking(false);
       if (DocumentPicker.isCancel(error)) return;
-      Alert.alert('Could not select file', 'Please try again.');
+      AppAlert.alert('Could not select file', 'Please try again.');
     }
   };
 

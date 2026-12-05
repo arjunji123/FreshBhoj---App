@@ -1,5 +1,6 @@
+import { AppAlert } from '@components/AppAlert';
 import React from 'react';
-import { Alert, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { CheckCircle2, Clock3, Rocket, ShieldAlert } from 'lucide-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { theme } from '@app/theme/index';
@@ -90,7 +91,7 @@ const KitchenOnboardingPending = () => {
   const stages = buildStages(status);
 
   const handleLogout = () => {
-    Alert.alert('Log out?', 'You will need your phone number to sign back in.', [
+    AppAlert.alert('Log out?', 'You will need your phone number to sign back in.', [
       { text: 'Cancel', style: 'cancel' },
       { text: 'Log out', style: 'destructive', onPress: () => logout.mutate() },
     ]);
@@ -98,7 +99,7 @@ const KitchenOnboardingPending = () => {
 
   const handleSimulateApprove = () => {
     simulateApprove.mutate(undefined, {
-      onError: () => Alert.alert('Could not simulate approval', 'Please try again.'),
+      onError: () => AppAlert.alert('Could not simulate approval', 'Please try again.'),
     });
   };
 

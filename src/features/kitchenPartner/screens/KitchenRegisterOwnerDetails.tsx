@@ -1,5 +1,6 @@
+import { AppAlert } from '@components/AppAlert';
 import React, { useState } from 'react';
-import { Alert, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { theme } from '@app/theme/index';
 import { Button, Input, Screen } from '@components/ui';
@@ -19,7 +20,7 @@ const KitchenRegisterOwnerDetails = () => {
   const [email, setEmail] = useState('');
 
   const handleLogout = () => {
-    Alert.alert('Log out?', 'You will need your phone number to sign back in.', [
+    AppAlert.alert('Log out?', 'You will need your phone number to sign back in.', [
       { text: 'Cancel', style: 'cancel' },
       { text: 'Log out', style: 'destructive', onPress: () => logout.mutate() },
     ]);
@@ -27,14 +28,14 @@ const KitchenRegisterOwnerDetails = () => {
 
   const handleContinue = () => {
     if (!ownerName.trim() || ownerName.trim().length < 2) {
-      Alert.alert('Add your name', 'Your full name needs to be at least 2 characters.');
+      AppAlert.alert('Add your name', 'Your full name needs to be at least 2 characters.');
       return;
     }
     saveOwnerDetails.mutate(
       { ownerName: ownerName.trim(), email: email.trim() || undefined },
       {
         onError: (error) =>
-          Alert.alert('Could not save', error instanceof KitchenApiError ? error.message : 'Please try again.'),
+          AppAlert.alert('Could not save', error instanceof KitchenApiError ? error.message : 'Please try again.'),
       },
     );
   };

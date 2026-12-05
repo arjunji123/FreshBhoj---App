@@ -27,7 +27,7 @@ const SORTS: Array<{ key: MealSortBy; label: string }> = [
 ];
 
 
-/** One meal category (Breakfast, Lunch, …): a slim green header, sort chips, then its dishes. */
+/** One meal category (Breakfast, Lunch, …): a green-wash header, sort chips, then its dishes. */
 const CategoryMeals = () => {
   const theme = useTheme();
   const styles = useMemo(() => createStyles(theme), [theme]);
@@ -46,26 +46,33 @@ const CategoryMeals = () => {
 
   return (
     <View style={styles.screen}>
-      {/* One-row header in the same brand green as the Home header. */}
-      <AppGradient
-        colors={theme.colors.gradients.brand}
-        locations={theme.colors.gradients.brandLocations}
-        style={[styles.hero, { paddingTop: insets.top + theme.spacing.sm }]}
-      >
-        <View pointerEvents="none" style={styles.orbLarge} />
-        <View pointerEvents="none" style={styles.orbSmall} />
+      {/* Same green wash as the Home header: deep green at the top, easing into the page below. */}
+      <View style={[styles.hero, { paddingTop: insets.top + theme.spacing.sm }]}>
+        <AppGradient
+          colors={[
+            theme.colors.primary[900],
+            theme.colors.primary[600],
+            theme.colors.primary[400],
+            `${theme.colors.surface.pageSolid}00`,
+          ]}
+          locations={[0, 0.4, 0.75, 1]}
+          glow
+          direction="vertical"
+          style={StyleSheet.absoluteFill}
+          pointerEvents="none"
+        />
         <PressableScale
           onPress={navigation.goBack}
           accessibilityRole="button"
           accessibilityLabel="Go back"
           style={styles.back}
         >
-          <ChevronLeft size={26} color={theme.colors.text.primary} strokeWidth={2.4} />
+          <ChevronLeft size={26} color={theme.colors.palette.white} strokeWidth={2.4} />
         </PressableScale>
         <Text style={styles.heroTitle} numberOfLines={1}>
           {params.name}
         </Text>
-      </AppGradient>
+      </View>
 
       <View>
         <ChipRow style={styles.sortRow}>
@@ -146,28 +153,7 @@ const createStyles = (theme: ReturnType<typeof useTheme>) =>
       alignItems: 'center',
       gap: theme.spacing.md,
       paddingHorizontal: theme.layout.screenPadding,
-      paddingBottom: theme.spacing.md,
-      overflow: 'hidden',
-      borderBottomLeftRadius: theme.radius.xl,
-      borderBottomRightRadius: theme.radius.xl,
-    },
-    orbLarge: {
-      position: 'absolute',
-      width: 160,
-      height: 160,
-      borderRadius: 80,
-      right: -40,
-      top: -60,
-      backgroundColor: 'rgba(255,255,255,0.1)',
-    },
-    orbSmall: {
-      position: 'absolute',
-      width: 80,
-      height: 80,
-      borderRadius: 40,
-      right: 90,
-      bottom: -48,
-      backgroundColor: 'rgba(255,255,255,0.08)',
+      paddingBottom: theme.spacing.xxl,
     },
     heroTitle: { ...theme.text.h2, flex: 1, color: theme.colors.palette.white },
     back: {

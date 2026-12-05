@@ -1,5 +1,6 @@
+import { AppAlert } from '@components/AppAlert';
 import React, { useCallback, useMemo, useState } from 'react';
-import { Alert, Modal, StyleSheet, View } from 'react-native';
+import { Modal, StyleSheet, View } from 'react-native';
 import { ShoppingBag } from 'lucide-react-native';
 import { useTheme } from '@app/theme/useTheme';
 import { Button, Text } from '@components/ui';
@@ -37,7 +38,7 @@ export function useAddToCartFlow() {
       callbacks: { onSuccess?: () => void } = {},
     ) => {
       if (!meal.isOrderable) {
-        Alert.alert('Not available', 'This meal cannot be ordered right now.');
+        AppAlert.alert('Not available', 'This meal cannot be ordered right now.');
         return;
       }
 
@@ -56,7 +57,7 @@ export function useAddToCartFlow() {
               });
               return;
             }
-            Alert.alert(
+            AppAlert.alert(
               'Could not add to cart',
               error instanceof Error ? error.message : 'Please try again.',
             );

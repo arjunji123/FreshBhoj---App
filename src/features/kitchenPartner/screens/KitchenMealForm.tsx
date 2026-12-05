@@ -1,5 +1,6 @@
+import { AppAlert } from '@components/AppAlert';
 import React, { useEffect, useState } from 'react';
-import { Alert, Image, ScrollView, StyleSheet, Switch, Text, TouchableOpacity, View } from 'react-native';
+import { Image, ScrollView, StyleSheet, Switch, Text, TouchableOpacity, View } from 'react-native';
 import { launchImageLibrary } from 'react-native-image-picker';
 import { Plus, Sparkles, Trash2, X } from 'lucide-react-native';
 import { useNavigation, useRoute } from '@react-navigation/native';
@@ -132,7 +133,7 @@ const KitchenMealForm = () => {
 
   const handlePickPhoto = async () => {
     if (images.length >= MAX_PHOTOS) {
-      Alert.alert('Photo limit reached', `You can add up to ${MAX_PHOTOS} photos per dish.`);
+      AppAlert.alert('Photo limit reached', `You can add up to ${MAX_PHOTOS} photos per dish.`);
       return;
     }
     const result = await launchImageLibrary({ mediaType: 'photo', quality: 0.8, selectionLimit: 1 });
@@ -143,14 +144,14 @@ const KitchenMealForm = () => {
       {
         onSuccess: (res) => setImages((prev) => [...prev, res.url]),
         onError: (error) =>
-          Alert.alert('Could not upload photo', error instanceof KitchenApiError ? error.message : 'Please try again.'),
+          AppAlert.alert('Could not upload photo', error instanceof KitchenApiError ? error.message : 'Please try again.'),
       },
     );
   };
 
   const handleAnalyze = () => {
     if (name.trim().length < 3) {
-      Alert.alert('Add a dish name first', 'AI needs at least the name (3+ characters) to estimate nutrition.');
+      AppAlert.alert('Add a dish name first', 'AI needs at least the name (3+ characters) to estimate nutrition.');
       return;
     }
     analyze.mutate(
@@ -165,14 +166,14 @@ const KitchenMealForm = () => {
           setFiberG(String(result.fiberG));
         },
         onError: (error) =>
-          Alert.alert('AI analysis unavailable', error instanceof KitchenApiError ? error.message : 'Please try again later.'),
+          AppAlert.alert('AI analysis unavailable', error instanceof KitchenApiError ? error.message : 'Please try again later.'),
       },
     );
   };
 
   const handleDelete = () => {
     if (!mealId) return;
-    Alert.alert('Delete this dish?', 'It will be removed from your menu and from customers\' feeds. Past orders are not affected.', [
+    AppAlert.alert('Delete this dish?', 'It will be removed from your menu and from customers\' feeds. Past orders are not affected.', [
       { text: 'Cancel', style: 'cancel' },
       {
         text: 'Delete',
@@ -181,7 +182,7 @@ const KitchenMealForm = () => {
           deleteMeal.mutate(mealId, {
             onSuccess: () => navigation.goBack(),
             onError: (error) =>
-              Alert.alert('Could not delete dish', error instanceof KitchenApiError ? error.message : 'Please try again.'),
+              AppAlert.alert('Could not delete dish', error instanceof KitchenApiError ? error.message : 'Please try again.'),
           }),
       },
     ]);
@@ -189,25 +190,25 @@ const KitchenMealForm = () => {
 
   const handleSave = () => {
     if (name.trim().length < 3) {
-      Alert.alert('Add a dish name', 'The dish name needs to be at least 3 characters.');
+      AppAlert.alert('Add a dish name', 'The dish name needs to be at least 3 characters.');
       return;
     }
     if (images.length === 0) {
-      Alert.alert('Add a photo', 'Add at least one photo of the dish.');
+      AppAlert.alert('Add a photo', 'Add at least one photo of the dish.');
       return;
     }
     const priceValue = Number(price);
     if (!price.trim() || !Number.isInteger(priceValue) || priceValue < 1) {
-      Alert.alert('Check the price', 'Enter the price as a whole number of rupees, e.g. 199.');
+      AppAlert.alert('Check the price', 'Enter the price as a whole number of rupees, e.g. 199.');
       return;
     }
     if (mrp.trim() && (!Number.isInteger(Number(mrp)) || Number(mrp) < 1)) {
-      Alert.alert('Check the MRP', 'Enter the MRP as a whole number of rupees, or leave it blank.');
+      AppAlert.alert('Check the MRP', 'Enter the MRP as a whole number of rupees, or leave it blank.');
       return;
     }
     const prepValue = prepTimeMins.trim() ? Number(prepTimeMins) : undefined;
     if (prepValue !== undefined && (!Number.isInteger(prepValue) || prepValue < 1 || prepValue > 180)) {
-      Alert.alert('Check the prep time', 'Prep time must be a whole number of minutes between 1 and 180.');
+      AppAlert.alert('Check the prep time', 'Prep time must be a whole number of minutes between 1 and 180.');
       return;
     }
     const cleanGroups = customizationGroups
@@ -221,7 +222,7 @@ const KitchenMealForm = () => {
       (group) => group.options.length === 0 || group.maxSelect < 1 || group.minSelect > group.maxSelect,
     );
     if (badGroup) {
-      Alert.alert(
+      AppAlert.alert(
         'Check "' + badGroup.name + '"',
         'Each customization group needs at least one option, a max of 1 or more, and a min that is not above the max.',
       );
@@ -255,7 +256,7 @@ const KitchenMealForm = () => {
     };
     const onSuccess = () => navigation.goBack();
     const onError = (error: unknown) =>
-      Alert.alert('Could not save dish', error instanceof KitchenApiError ? error.message : 'Please try again.');
+      AppAlert.alert('Could not save dish', error instanceof KitchenApiError ? error.message : 'Please try again.');
 
     if (mealId) {
       update.mutate({ id: mealId, input }, { onSuccess, onError });

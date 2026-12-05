@@ -1,5 +1,6 @@
+import { AppAlert } from '@components/AppAlert';
 import React, { useEffect, useState } from 'react';
-import { Alert, Image, RefreshControl, ScrollView, Share, StyleSheet, Switch, Text, TouchableOpacity, View } from 'react-native';
+import { Image, RefreshControl, ScrollView, Share, StyleSheet, Switch, Text, TouchableOpacity, View } from 'react-native';
 import { launchImageLibrary } from 'react-native-image-picker';
 import { useNavigation } from '@react-navigation/native';
 import { Camera, Clock, Crown, LogOut, Mail, MapPin, Phone, Plus, Share2, ShieldCheck, Star, Trash2, X } from 'lucide-react-native';
@@ -40,7 +41,7 @@ const KitchenProfile = () => {
   const hasVerifiedFssai = fssaiDoc?.status === 'VERIFIED';
 
   const handleLogout = () => {
-    Alert.alert('Log out?', 'You will need your phone number to sign back in.', [
+    AppAlert.alert('Log out?', 'You will need your phone number to sign back in.', [
       { text: 'Cancel', style: 'cancel' },
       { text: 'Log out', style: 'destructive', onPress: () => logout.mutate() },
     ]);
@@ -121,7 +122,7 @@ const KitchenProfile = () => {
                 onValueChange={(value) =>
                   setAccepting.mutate(value, {
                     onError: (error) =>
-                      Alert.alert('Could not update status', error instanceof KitchenApiError ? error.message : 'Please try again.'),
+                      AppAlert.alert('Could not update status', error instanceof KitchenApiError ? error.message : 'Please try again.'),
                   })
                 }
                 disabled={setAccepting.isPending}
@@ -248,22 +249,22 @@ function KitchenDetailsCard({
   const setField = (key: keyof typeof form) => (value: string) => setForm((prev) => ({ ...prev, [key]: value }));
 
   const showError = (title: string, error: unknown) =>
-    Alert.alert(title, error instanceof KitchenApiError ? error.message : 'Please try again.');
+    AppAlert.alert(title, error instanceof KitchenApiError ? error.message : 'Please try again.');
 
   const handleSave = () => {
-    if (form.name.trim().length < 3) return Alert.alert('Kitchen name', 'The name needs to be at least 3 characters.');
+    if (form.name.trim().length < 3) return AppAlert.alert('Kitchen name', 'The name needs to be at least 3 characters.');
     if (form.contactPhone && !/^[6-9]\d{9}$/.test(form.contactPhone)) {
-      return Alert.alert('Contact number', 'Enter a valid 10-digit Indian mobile number.');
+      return AppAlert.alert('Contact number', 'Enter a valid 10-digit Indian mobile number.');
     }
     if (username.changed && !username.canSubmit) {
-      return Alert.alert('Username', username.message ?? 'Wait for the availability check to finish.');
+      return AppAlert.alert('Username', username.message ?? 'Wait for the availability check to finish.');
     }
     const prep = Number(form.prepTimeMins);
     if (!Number.isInteger(prep) || prep < 5 || prep > 180) {
-      return Alert.alert('Prep time', 'Prep time must be a whole number of minutes between 5 and 180.');
+      return AppAlert.alert('Prep time', 'Prep time must be a whole number of minutes between 5 and 180.');
     }
     if (!TIME_RE.test(form.opensAt) || !TIME_RE.test(form.closesAt)) {
-      return Alert.alert('Opening hours', 'Use 24-hour HH:mm format, e.g. 09:00.');
+      return AppAlert.alert('Opening hours', 'Use 24-hour HH:mm format, e.g. 09:00.');
     }
 
     const patch: Partial<KitchenProfileType> = {};
@@ -430,7 +431,7 @@ function SpecialitiesCard({ profile, draftSpecialities }: { profile: KitchenProf
       return;
     }
     if (specialities.length >= MAX_SPECIALITIES) {
-      Alert.alert('Tag limit reached', `You can add up to ${MAX_SPECIALITIES} specialities.`);
+      AppAlert.alert('Tag limit reached', `You can add up to ${MAX_SPECIALITIES} specialities.`);
       return;
     }
     setSpecialities((prev) => [...prev, tag]);
@@ -442,7 +443,7 @@ function SpecialitiesCard({ profile, draftSpecialities }: { profile: KitchenProf
   const handleSave = () => {
     const capacityValue = capacity.trim() ? Number(capacity) : null;
     if (capacityValue !== null && (!Number.isInteger(capacityValue) || capacityValue < 1)) {
-      Alert.alert('Check the capacity', 'Capacity must be a whole number of orders, 1 or more.');
+      AppAlert.alert('Check the capacity', 'Capacity must be a whole number of orders, 1 or more.');
       return;
     }
     updateProfile.mutate(
@@ -450,7 +451,7 @@ function SpecialitiesCard({ profile, draftSpecialities }: { profile: KitchenProf
       { specialities, capacity: capacityValue },
       {
         onError: (error) =>
-          Alert.alert('Could not save', error instanceof KitchenApiError ? error.message : 'Please try again.'),
+          AppAlert.alert('Could not save', error instanceof KitchenApiError ? error.message : 'Please try again.'),
       },
     );
   };

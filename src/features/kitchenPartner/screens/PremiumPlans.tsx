@@ -1,5 +1,6 @@
+import { AppAlert } from '@components/AppAlert';
 import React from 'react';
-import { Alert, ScrollView, StyleSheet, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 import { Check, Crown, X } from 'lucide-react-native';
 import { useNavigation } from '@react-navigation/native';
 import { theme } from '@app/theme/index';
@@ -67,7 +68,7 @@ const PremiumPlans = () => {
     const isSwitch = currentTier !== null;
     const isDowngrade = currentTier !== null && TIER_ORDER.indexOf(tier) < TIER_ORDER.indexOf(currentTier);
     const verb = isDowngrade ? 'Switch' : isSwitch ? 'Upgrade' : 'Confirm';
-    Alert.alert(
+    AppAlert.alert(
       isDowngrade ? `Switch to ${TIER_LABEL[tier]}?` : isSwitch ? `Upgrade to ${TIER_LABEL[tier]}?` : `Choose the ${TIER_LABEL[tier]} plan?`,
       `This charges${price} from your kitchen wallet immediately and starts a new 28-day period.`,
       [
@@ -80,12 +81,12 @@ const PremiumPlans = () => {
               onError: (error) => {
                 const message = error instanceof KitchenApiError ? error.message : 'Please try again.';
                 if (/insufficient/i.test(message)) {
-                  Alert.alert('Not enough wallet balance', message, [
+                  AppAlert.alert('Not enough wallet balance', message, [
                     { text: 'Not now', style: 'cancel' },
                     { text: 'Add money', onPress: () => navigation.navigate('Wallet') },
                   ]);
                 } else {
-                  Alert.alert('Could not complete purchase', message);
+                  AppAlert.alert('Could not complete purchase', message);
                 }
               },
             }),

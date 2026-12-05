@@ -1,5 +1,6 @@
+import { AppAlert } from '@components/AppAlert';
 import React from 'react';
-import { Alert, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { CreditCard, Info } from 'lucide-react-native';
 import { useNavigation } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -27,7 +28,7 @@ const FssaiAssistancePay: React.FC<Props> = ({ request }) => {
 
   const handlePay = () => {
     confirmPayment.mutate(undefined, {
-      onError: (error) => Alert.alert('Could not confirm payment', error instanceof KitchenApiError ? error.message : 'Please try again.'),
+      onError: (error) => AppAlert.alert('Could not confirm payment', error instanceof KitchenApiError ? error.message : 'Please try again.'),
     });
   };
 

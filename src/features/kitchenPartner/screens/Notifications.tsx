@@ -1,5 +1,6 @@
+import { AppAlert } from '@components/AppAlert';
 import React, { useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, Alert, Pressable, RefreshControl, SectionList, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Pressable, RefreshControl, SectionList, StyleSheet, View } from 'react-native';
 import { Bell, CheckCheck, Clapperboard, Package, RotateCw } from 'lucide-react-native';
 import { useNavigation } from '@react-navigation/native';
 import { theme } from '@app/theme/index';
@@ -131,7 +132,7 @@ const Notifications = () => {
           if (!item.isRead) markRead.mutate(item.id);
         },
         onError: (error) =>
-          Alert.alert('Could not accept order', error instanceof KitchenApiError ? error.message : 'Please try again.'),
+          AppAlert.alert('Could not accept order', error instanceof KitchenApiError ? error.message : 'Please try again.'),
       },
     );
   };
@@ -139,7 +140,7 @@ const Notifications = () => {
   const handleMarkAllRead = () => {
     markAllRead.mutate(undefined, {
       onError: (error) =>
-        Alert.alert('Could not mark all as read', error instanceof KitchenApiError ? error.message : 'Please try again.'),
+        AppAlert.alert('Could not mark all as read', error instanceof KitchenApiError ? error.message : 'Please try again.'),
     });
   };
 

@@ -1,5 +1,6 @@
+import { AppAlert } from '@components/AppAlert';
 import React from 'react';
-import { Alert, ScrollView, StyleSheet, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 import { Check, Gauge, IndianRupee, Radio, Ruler, ShoppingBag, Sparkles, TrendingUp, X } from 'lucide-react-native';
 import { useNavigation, useRoute, type RouteProp } from '@react-navigation/native';
 import { theme } from '@app/theme/index';
@@ -54,7 +55,7 @@ const SuggestionDetail = () => {
     if (!suggestion) return;
     applySuggestion.mutate(suggestion.id, {
       onError: (error) =>
-        Alert.alert('Could not apply suggestion', error instanceof KitchenApiError ? error.message : 'Please try again.'),
+        AppAlert.alert('Could not apply suggestion', error instanceof KitchenApiError ? error.message : 'Please try again.'),
     });
   };
 
@@ -62,7 +63,7 @@ const SuggestionDetail = () => {
     if (!suggestion) return;
     dismissSuggestion.mutate(suggestion.id, {
       onError: (error) =>
-        Alert.alert('Could not dismiss suggestion', error instanceof KitchenApiError ? error.message : 'Please try again.'),
+        AppAlert.alert('Could not dismiss suggestion', error instanceof KitchenApiError ? error.message : 'Please try again.'),
     });
   };
 

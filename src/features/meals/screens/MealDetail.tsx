@@ -1,12 +1,14 @@
+import { AppAlert } from '@components/AppAlert';
 import React, { useRef, useMemo, useState } from 'react';
+import LikeHeart from '@components/ui/LikeHeart';
 import { Pressable, ScrollView, Share, StyleSheet, Text, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { useNavigation, useRoute, type RouteProp } from '@react-navigation/native';
 import {
   AlertTriangle,
+  Info,
   ChevronRight,
   Clock,
-  Heart,
   Share2,
   ShoppingBag,
   UtensilsCrossed,
@@ -127,6 +129,8 @@ const MealDetailScreen = () => {
     <View style={styles.screen}>
       <ScrollView
         showsVerticalScrollIndicator={false}
+        bounces={false}
+        overScrollMode="never"
         contentContainerStyle={styles.scroll}
         scrollEventThrottle={16}
         onScroll={(e) => {
@@ -224,18 +228,25 @@ const MealDetailScreen = () => {
 
           {meal.allergens.length ? (
             <View style={styles.section}>
-              <View style={styles.allergenCard}>
-                <View style={styles.allergenBadge}>
-                  <AlertTriangle size={18} color={theme.colors.amber[600]} strokeWidth={2.2} />
-                </View>
-                <View style={styles.allergenText}>
-                  <Text style={[theme.text.h4, styles.allergenTitle]}>Allergen information</Text>
-                  <Text style={[theme.text.bodySmall, styles.allergenBody]}>
-                    Contains {meal.allergens.join(', ')}. Prepared in a kitchen that also handles
-                    other allergens.
-                  </Text>
-                </View>
-              </View>
+              {/* One slim line; tap for where this comes from. */}
+              <Pressable
+                style={styles.allergenCard}
+                onPress={() =>
+                  AppAlert.alert(
+                    'About allergen info',
+                    'The kitchen lists these allergens when they add the dish. FreshBhoj does not test the food, and the kitchen may also handle other allergens. If you have a serious allergy, please ask the kitchen before ordering.',
+                  )
+                }
+                accessibilityRole="button"
+                accessibilityLabel={`Contains ${meal.allergens.join(', ')}. Tap to learn more`}
+              >
+                <AlertTriangle size={15} color={theme.colors.amber[600]} strokeWidth={2.4} />
+                <Text style={[theme.text.bodySmall, styles.allergenBody]} numberOfLines={2}>
+                  <Text style={styles.allergenTitle}>Contains </Text>
+                  {meal.allergens.join(', ')}
+                </Text>
+                <Info size={15} color={theme.colors.text.tertiary} strokeWidth={2.2} />
+              </Pressable>
             </View>
           ) : null}
 
@@ -318,12 +329,7 @@ const MealDetailScreen = () => {
                 accessibilityLabel={meal.isFavorite ? 'Remove favourite' : 'Add favourite'}
                 onPress={() => toggleFavorite.mutate(meal.id)}
               >
-                <Heart
-                  size={18}
-                  color={meal.isFavorite ? theme.colors.text.brand : theme.colors.text.primary}
-                  fill={meal.isFavorite ? theme.colors.primary[600] : 'transparent'}
-                  strokeWidth={2.2}
-                />
+                <LikeHeart size={18} liked={meal.isFavorite} color={theme.colors.text.primary} likedColor={theme.colors.primary[600]} />
               </AppBarAction>
               <AppBarAction floating accessibilityLabel="Share" onPress={handleShare}>
                 <Share2 size={18} color={theme.colors.text.primary} strokeWidth={2.2} />
@@ -392,8 +398,10 @@ const createStyles = (theme: ReturnType<typeof useTheme>) => StyleSheet.create({
     flex: 1,
     backgroundColor: theme.colors.surface.page,
   },
+  // The sheet itself carries the bottom padding and stretches to the end, so there is never a
+  // different background showing below the last section.
   scroll: {
-    paddingBottom: theme.spacing.xxl,
+    flexGrow: 1,
   },
   loadingBody: {
     padding: theme.layout.screenPadding,
@@ -426,6 +434,8 @@ const createStyles = (theme: ReturnType<typeof useTheme>) => StyleSheet.create({
     borderTopRightRadius: theme.radius.sheet,
     backgroundColor: theme.colors.surface.pageSolid,
     paddingTop: theme.spacing.xl,
+    paddingBottom: theme.spacing.xxl,
+    flexGrow: 1,
   },
   titleBlock: {
     paddingHorizontal: theme.layout.screenPadding,
@@ -518,9 +528,11 @@ const createStyles = (theme: ReturnType<typeof useTheme>) => StyleSheet.create({
   },
   allergenCard: {
     flexDirection: 'row',
-    gap: theme.spacing.md,
-    padding: theme.spacing.lg,
-    borderRadius: theme.radius.card,
+    alignItems: 'center',
+    gap: theme.spacing.sm,
+    paddingVertical: 10,
+    paddingHorizontal: theme.spacing.md,
+    borderRadius: theme.radius.pill,
     backgroundColor: theme.colors.state.warningBg,
     borderWidth: 1,
     borderColor: 'rgba(255, 194, 26, 0.35)',
@@ -546,10 +558,11 @@ const createStyles = (theme: ReturnType<typeof useTheme>) => StyleSheet.create({
   },
   allergenTitle: {
     color: theme.colors.text.primary,
+    fontWeight: '700',
   },
   allergenBody: {
+    flex: 1,
     color: theme.colors.text.secondary,
-    marginTop: 3,
   },
   portionCard: {
     flexDirection: 'row',

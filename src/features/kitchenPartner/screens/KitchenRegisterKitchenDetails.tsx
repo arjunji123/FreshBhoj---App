@@ -1,5 +1,6 @@
+import { AppAlert } from '@components/AppAlert';
 import React, { useEffect, useState } from 'react';
-import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Cloud, Home, Package, UtensilsCrossed } from 'lucide-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { theme } from '@app/theme/index';
@@ -92,7 +93,7 @@ const KitchenRegisterKitchenDetails = () => {
   // Fills editable fields only. Nothing is saved until the normal Continue.
   const handleGenerate = () => {
     if (name.trim().length < 3) {
-      Alert.alert('Add a kitchen name first', 'The AI draft uses your kitchen name, so enter it (3+ characters) and try again.');
+      AppAlert.alert('Add a kitchen name first', 'The AI draft uses your kitchen name, so enter it (3+ characters) and try again.');
       return;
     }
     setDraftError(null);
@@ -118,7 +119,7 @@ const KitchenRegisterKitchenDetails = () => {
   };
 
   const handleLogout = () => {
-    Alert.alert('Log out?', 'You will need your phone number to sign back in.', [
+    AppAlert.alert('Log out?', 'You will need your phone number to sign back in.', [
       { text: 'Cancel', style: 'cancel' },
       { text: 'Log out', style: 'destructive', onPress: () => logout.mutate() },
     ]);
@@ -126,29 +127,29 @@ const KitchenRegisterKitchenDetails = () => {
 
   const handleContinue = () => {
     if (!name.trim() || name.trim().length < 3) {
-      Alert.alert('Add a kitchen name', 'Your kitchen name needs to be at least 3 characters.');
+      AppAlert.alert('Add a kitchen name', 'Your kitchen name needs to be at least 3 characters.');
       return;
     }
     if (!usernameValue) {
-      Alert.alert('Add a username', 'Choose a unique username for your kitchen.');
+      AppAlert.alert('Add a username', 'Choose a unique username for your kitchen.');
       return;
     }
     if (!username.canSubmit) {
-      Alert.alert('Check your username', username.message ?? 'Wait for the availability check to finish.');
+      AppAlert.alert('Check your username', username.message ?? 'Wait for the availability check to finish.');
       return;
     }
     if (!kitchenType) {
-      Alert.alert('Pick a kitchen type', 'Choose the option that best describes your kitchen.');
+      AppAlert.alert('Pick a kitchen type', 'Choose the option that best describes your kitchen.');
       return;
     }
     const hhmm = /^([01]\d|2[0-3]):[0-5]\d$/;
     if ((opensAt.trim() && !hhmm.test(opensAt.trim())) || (closesAt.trim() && !hhmm.test(closesAt.trim()))) {
-      Alert.alert('Check your timings', 'Use 24-hour time like 09:00 and 21:00.');
+      AppAlert.alert('Check your timings', 'Use 24-hour time like 09:00 and 21:00.');
       return;
     }
     const prep = prepTimeMins.trim() ? Number(prepTimeMins) : undefined;
     if (prep !== undefined && (!Number.isInteger(prep) || prep < 5 || prep > 180)) {
-      Alert.alert('Check the prep time', 'Prep time must be a whole number of minutes between 5 and 180.');
+      AppAlert.alert('Check the prep time', 'Prep time must be a whole number of minutes between 5 and 180.');
       return;
     }
     saveKitchenDetails.mutate(
@@ -164,7 +165,7 @@ const KitchenRegisterKitchenDetails = () => {
       },
       {
         onError: (error) =>
-          Alert.alert('Could not save', error instanceof KitchenApiError ? error.message : 'Please try again.'),
+          AppAlert.alert('Could not save', error instanceof KitchenApiError ? error.message : 'Please try again.'),
       },
     );
   };

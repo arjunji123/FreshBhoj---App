@@ -1,5 +1,6 @@
+import { AppAlert } from '@components/AppAlert';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Alert, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { useNavigation, useRoute, type RouteProp } from '@react-navigation/native';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 import { Briefcase, Home, MapPin } from 'lucide-react-native';
@@ -106,7 +107,7 @@ const AddressForm = () => {
     };
 
     const onError = (error: unknown) =>
-      Alert.alert(
+      AppAlert.alert(
         'Could not save address',
         error instanceof ApiError ? error.message : 'Please try again.',
       );

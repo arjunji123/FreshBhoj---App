@@ -1,8 +1,9 @@
 import React, { useCallback, useEffect, useRef, useState, useMemo } from 'react';
-import { Animated, Image, Pressable, Share, StyleSheet, Text, View } from 'react-native';
+import LikeHeart from '@components/ui/LikeHeart';
+import { Animated, Image, PanResponder, Pressable, Share, StyleSheet, Text, View } from 'react-native';
 import { useNavigation, useRoute, type RouteProp } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Heart, Share2, ShoppingBag, X } from 'lucide-react-native';
+import { Share2, ShoppingBag, X } from 'lucide-react-native';
 import { formatCurrency } from '@utils/format';
 import FocusAwareStatusBar from '@components/FocusAwareStatusBar';
 import type { StoryItem } from '@api/types';
@@ -30,8 +31,24 @@ const KitchenStoryViewer = () => {
   const insets = useSafeAreaInsets();
   const { params } = useRoute<Route>();
 
+  const groups = params.groups;
+  const [groupIdx, setGroupIdx] = useState(params.groupIndex ?? 0);
   const [items, setItems] = useState<StoryItem[]>(params.items);
   const [index, setIndex] = useState(Math.min(params.initialIndex ?? 0, params.items.length - 1));
+  // Which kitchen is on screen — changes as the viewer moves on to the next / previous kitchen.
+  const kitchen = groups?.[groupIdx]?.kitchen ?? {
+    id: params.kitchenId,
+    name: params.kitchenName,
+    logoUrl: params.kitchenLogoUrl ?? null,
+  };
+  // Stories watched during this session, so a group we revisit doesn't start from an old "unseen" snapshot.
+  const seenIdsRef = useRef(new Set<string>());
+  const indexRef = useRef(index);
+  const groupRef = useRef(groupIdx);
+  const itemsLenRef = useRef(items.length);
+  indexRef.current = index;
+  groupRef.current = groupIdx;
+  itemsLenRef.current = items.length;
 
   const markSeen = useMarkStorySeen();
   const toggleLike = useToggleStoryLike();
@@ -47,18 +64,33 @@ const KitchenStoryViewer = () => {
   // doesn't change, since no re-render happens for a same-value setState).
   const hasExitedRef = useRef(false);
 
+  const exitViewer = useCallback(() => {
+    if (!hasExitedRef.current) {
+      hasExitedRef.current = true;
+      navigation.goBack();
+    }
+  }, [navigation]);
+
+  /** Jump to another kitchen's stories, starting at its first unseen story (or the first one). */
+  const openGroup = useCallback(
+    (n: number) => {
+      const group = groups?.[n];
+      if (!group) return;
+      const mapped = group.items.map((it) => ({ ...it, isSeen: it.isSeen || seenIdsRef.current.has(it.id) }));
+      const firstUnseen = mapped.findIndex((it) => !it.isSeen);
+      setGroupIdx(n);
+      setItems(mapped);
+      setIndex(firstUnseen >= 0 ? firstUnseen : 0);
+    },
+    [groups],
+  );
+
+  // Next story; at the end of a kitchen carry on to the next kitchen (seen or not); after the very last, leave.
   const goNext = useCallback(() => {
-    setIndex((i) => {
-      if (i + 1 >= items.length) {
-        if (!hasExitedRef.current) {
-          hasExitedRef.current = true;
-          navigation.goBack();
-        }
-        return i;
-      }
-      return i + 1;
-    });
-  }, [items.length, navigation]);
+    if (indexRef.current + 1 < itemsLenRef.current) setIndex((i) => i + 1);
+    else if (groups && groupRef.current + 1 < groups.length) openGroup(groupRef.current + 1);
+    else exitViewer();
+  }, [groups, openGroup, exitViewer]);
 
   useEffect(() => {
     if (!current) {
@@ -66,6 +98,7 @@ const KitchenStoryViewer = () => {
       return;
     }
     if (!current.isSeen) {
+      seenIdsRef.current.add(current.id);
       markSeen.mutate(current.id);
       setItems((prev) => prev.map((it) => (it.id === current.id ? { ...it, isSeen: true } : it)));
     }
@@ -83,9 +116,35 @@ const KitchenStoryViewer = () => {
 
     return () => animation.stop();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [index]);
+  }, [index, groupIdx]);
 
-  const goPrev = useCallback(() => setIndex((i) => Math.max(0, i - 1)), []);
+  const goPrev = useCallback(() => {
+    if (indexRef.current > 0) setIndex((i) => i - 1);
+    else if (groups && groupRef.current > 0) openGroup(groupRef.current - 1);
+  }, [groups, openGroup]);
+
+  // Swipe left for the next story, right for the previous one; swiping past the last story, or
+  // swiping down, closes the viewer. Plain taps still go through to the tap zones below.
+  const swipeRef = useRef({ goNext, goPrev, close: () => navigation.goBack() });
+  swipeRef.current = { goNext, goPrev, close: () => navigation.goBack() };
+  const panResponder = useMemo(
+    () =>
+      PanResponder.create({
+        onMoveShouldSetPanResponder: (_e, g) =>
+          Math.max(Math.abs(g.dx), Math.abs(g.dy)) > 14 && !hasExitedRef.current,
+        onPanResponderRelease: (_e, g) => {
+          const { dx, dy } = g;
+          if (Math.abs(dy) > Math.abs(dx)) {
+            if (dy > 70) swipeRef.current.close();
+          } else if (dx < -50) {
+            swipeRef.current.goNext();
+          } else if (dx > 50) {
+            swipeRef.current.goPrev();
+          }
+        },
+      }),
+    [],
+  );
 
   const handleLike = () => {
     if (!current) return;
@@ -130,9 +189,9 @@ const KitchenStoryViewer = () => {
     try {
       await Share.share({
         message:
-          `${params.kitchenName} on FreshBhoj` +
+          `${kitchen.name} on FreshBhoj` +
           `${current.caption ? ` — ${current.caption}` : ''}\n` +
-          `https://freshbhoj.com/kitchens/${params.kitchenId}`,
+          `https://freshbhoj.com/kitchens/${kitchen.id}`,
       });
     } catch {
       // Ignored — a dismissed share sheet isn't an error.
@@ -149,7 +208,7 @@ const KitchenStoryViewer = () => {
         image: current.meal.image,
         price: current.meal.price,
         foodType: current.meal.foodType,
-        kitchen: { id: params.kitchenId, name: params.kitchenName },
+        kitchen: { id: kitchen.id, name: kitchen.name },
       },
       { sourceStoryId: current.id },
       { onSuccess: () => navigation.navigate('Cart') },
@@ -159,7 +218,7 @@ const KitchenStoryViewer = () => {
   if (!current) return null;
 
   return (
-    <View style={styles.screen}>
+    <View style={styles.screen} {...panResponder.panHandlers}>
       <FocusAwareStatusBar barStyle="light-content" />
 
       <Image
@@ -187,16 +246,26 @@ const KitchenStoryViewer = () => {
       </View>
 
       <View style={[styles.header, { top: insets.top + theme.spacing.lg }]}>
-        {params.kitchenLogoUrl ? (
-          <Image source={{ uri: params.kitchenLogoUrl }} style={styles.avatar} />
-        ) : (
-          <View style={[styles.avatar, styles.avatarFallback]}>
-            <Text style={styles.avatarInitial}>{params.kitchenName.charAt(0).toUpperCase()}</Text>
-          </View>
-        )}
-        <Text style={styles.kitchenName} numberOfLines={1}>
-          {params.kitchenName}
-        </Text>
+        {/* Tap the kitchen to visit it. `replace` so the story timer can't pop the new page. */}
+        <Pressable
+          style={styles.kitchenLink}
+          onPress={() =>
+            navigation.replace('KitchenProfile', { kitchenId: kitchen.id, kitchenName: kitchen.name })
+          }
+          accessibilityRole="button"
+          accessibilityLabel={`Open ${kitchen.name}`}
+        >
+          {kitchen.logoUrl ? (
+            <Image source={{ uri: kitchen.logoUrl }} style={styles.avatar} />
+          ) : (
+            <View style={[styles.avatar, styles.avatarFallback]}>
+              <Text style={styles.avatarInitial}>{kitchen.name.charAt(0).toUpperCase()}</Text>
+            </View>
+          )}
+          <Text style={styles.kitchenName} numberOfLines={1}>
+            {kitchen.name}
+          </Text>
+        </Pressable>
         <Pressable
           onPress={navigation.goBack}
           hitSlop={theme.layout.hitSlop}
@@ -218,13 +287,8 @@ const KitchenStoryViewer = () => {
 
       <View style={[styles.actions, { bottom: (current.meal ? 220 : 160) + insets.bottom }]}>
         <Pressable onPress={handleLike} style={styles.actionButton} accessibilityLabel="Like this story">
-          <Heart
-            size={22}
-            color={current.isLiked ? '#FF6B6B' : theme.colors.text.inverse}
-            fill={current.isLiked ? '#FF6B6B' : 'transparent'}
-            strokeWidth={2.2}
-          />
-          <Text style={styles.actionLabel}>{current.likeCount}</Text>
+          <LikeHeart size={22} itemKey={current.id} liked={current.isLiked} color={theme.colors.text.inverse} likedColor={'#FF6B6B'} />
+          {current.hideLikeCount ? null : <Text style={styles.actionLabel}>{current.likeCount}</Text>}
         </Pressable>
         <Pressable onPress={handleShare} style={styles.actionButton} accessibilityLabel="Share this story">
           <Share2 size={20} color={theme.colors.text.inverse} strokeWidth={2.2} />
@@ -300,6 +364,7 @@ const createStyles = (theme: ReturnType<typeof useTheme>) => StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
   },
+  kitchenLink: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 10 },
   avatar: {
     width: 36,
     height: 36,

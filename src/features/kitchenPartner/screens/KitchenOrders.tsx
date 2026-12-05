@@ -1,5 +1,6 @@
+import { AppAlert } from '@components/AppAlert';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, Alert, FlatList, RefreshControl, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, FlatList, RefreshControl, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { Clock, MessageCircle, Phone, StickyNote } from 'lucide-react-native';
 import { useNavigation } from '@react-navigation/native';
 import { theme } from '@app/theme/index';
@@ -127,7 +128,7 @@ function LiveOrders({ bucket }: { bucket: Exclude<OrderTab, 'completed'> }) {
 
   const confirmAdvance = (order: KitchenOrderCard, status: OrderStatus) => {
     const label = ACTION_LABEL[status] ?? 'Update order';
-    Alert.alert(
+    AppAlert.alert(
       `${label}?`,
       status === 'CANCELLED'
         ? 'This cannot be undone — the customer will be notified their order was cancelled.'
@@ -142,7 +143,7 @@ function LiveOrders({ bucket }: { bucket: Exclude<OrderTab, 'completed'> }) {
               { id: order.id, status },
               {
                 onError: (error) =>
-                  Alert.alert('Could not update order', error instanceof KitchenApiError ? error.message : 'Please try again.'),
+                  AppAlert.alert('Could not update order', error instanceof KitchenApiError ? error.message : 'Please try again.'),
               },
             ),
         },
@@ -163,7 +164,7 @@ function LiveOrders({ bucket }: { bucket: Exclude<OrderTab, 'completed'> }) {
       {
         onSuccess: () => rejectSheetRef.current?.close(),
         onError: (error) =>
-          Alert.alert('Could not reject order', error instanceof KitchenApiError ? error.message : 'Please try again.'),
+          AppAlert.alert('Could not reject order', error instanceof KitchenApiError ? error.message : 'Please try again.'),
       },
     );
   };

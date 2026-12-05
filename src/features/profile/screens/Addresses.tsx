@@ -1,5 +1,6 @@
+import { AppAlert } from '@components/AppAlert';
 import React, { useMemo } from 'react';
-import { Alert, Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
+import { Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { useNavigation, useRoute, type RouteProp } from '@react-navigation/native';
 import { AlertCircle, Briefcase, CircleCheck, Home, MapPin, Plus } from 'lucide-react-native';
 import PressableScale from '@animations/PressableScale';
@@ -33,7 +34,7 @@ const Addresses = () => {
   const remove = useDeleteAddress();
 
   const handleDelete = (address: Address) => {
-    Alert.alert('Delete this address?', 'You can always add it again later.', [
+    AppAlert.alert('Delete this address?', 'You can always add it again later.', [
       { text: 'Cancel', style: 'cancel' },
       {
         text: 'Delete',
@@ -41,7 +42,7 @@ const Addresses = () => {
         onPress: () =>
           remove.mutate(address.id, {
             onError: (error) =>
-              Alert.alert(
+              AppAlert.alert(
                 'Could not delete',
                 error instanceof ApiError ? error.message : 'Please try again.',
               ),

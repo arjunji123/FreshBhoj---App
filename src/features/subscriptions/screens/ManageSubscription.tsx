@@ -1,5 +1,6 @@
+import { AppAlert } from '@components/AppAlert';
 import React, { useRef, useState, useMemo } from 'react';
-import { Alert, Image, ScrollView, StyleSheet, View } from 'react-native';
+import { Image, ScrollView, StyleSheet, View } from 'react-native';
 import { useNavigation, useRoute, type RouteProp } from '@react-navigation/native';
 import { CalendarDays, Heart, Pause, Play, RefreshCw } from 'lucide-react-native';
 import { ApiError } from '@api';
@@ -83,13 +84,13 @@ const ManageSubscription = () => {
       {
         onSuccess: () => pauseSheetRef.current?.close(),
         onError: (error) =>
-          Alert.alert('Could not pause', error instanceof ApiError ? error.message : 'Please try again.'),
+          AppAlert.alert('Could not pause', error instanceof ApiError ? error.message : 'Please try again.'),
       },
     );
   };
 
   const handleCancel = () => {
-    Alert.alert(
+    AppAlert.alert(
       'Cancel this subscription?',
       'Upcoming deliveries will stop. This cannot be undone.',
       [
@@ -100,7 +101,7 @@ const ManageSubscription = () => {
           onPress: () =>
             cancelSubscription.mutate(subscriptionId, {
               onError: (error) =>
-                Alert.alert('Could not cancel', error instanceof ApiError ? error.message : 'Please try again.'),
+                AppAlert.alert('Could not cancel', error instanceof ApiError ? error.message : 'Please try again.'),
             }),
         },
       ],
@@ -110,7 +111,7 @@ const ManageSubscription = () => {
   const handleResume = () => {
     resumeSubscription.mutate(subscriptionId, {
       onError: (error) =>
-        Alert.alert('Could not resume', error instanceof ApiError ? error.message : 'Please try again.'),
+        AppAlert.alert('Could not resume', error instanceof ApiError ? error.message : 'Please try again.'),
     });
   };
 

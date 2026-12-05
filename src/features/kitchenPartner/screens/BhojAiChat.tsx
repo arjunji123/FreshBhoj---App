@@ -1,14 +1,6 @@
+import { AppAlert } from '@components/AppAlert';
 import React, { useEffect, useRef, useState } from 'react';
-import {
-  ActivityIndicator,
-  Alert,
-  FlatList,
-  KeyboardAvoidingView,
-  Platform,
-  Pressable,
-  StyleSheet,
-  View,
-} from 'react-native';
+import { ActivityIndicator, FlatList, KeyboardAvoidingView, Platform, Pressable, StyleSheet, View } from 'react-native';
 import { CheckCircle2, Circle, Clock3, RotateCcw, Send, ShieldAlert, Sparkles } from 'lucide-react-native';
 import { useNavigation } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -90,13 +82,13 @@ const BhojAiChat = () => {
         // the box so the partner can just tap send again.
         setMessages((prev) => prev.filter((m) => m.id !== userMessage.id));
         setDraft((current) => current || trimmed);
-        Alert.alert('BhojAI is unavailable', error instanceof KitchenApiError ? error.message : 'Please try again in a moment.');
+        AppAlert.alert('BhojAI is unavailable', error instanceof KitchenApiError ? error.message : 'Please try again in a moment.');
       },
     });
   };
 
   const handleReset = () => {
-    Alert.alert('Start a new conversation?', 'This clears your chat history with BhojAI.', [
+    AppAlert.alert('Start a new conversation?', 'This clears your chat history with BhojAI.', [
       { text: 'Cancel', style: 'cancel' },
       {
         text: 'Reset',
@@ -105,7 +97,7 @@ const BhojAiChat = () => {
           resetChat.mutate(undefined, {
             onSuccess: () => setMessages([]),
             onError: (error) =>
-              Alert.alert('Could not reset', error instanceof KitchenApiError ? error.message : 'Please try again.'),
+              AppAlert.alert('Could not reset', error instanceof KitchenApiError ? error.message : 'Please try again.'),
           }),
       },
     ]);

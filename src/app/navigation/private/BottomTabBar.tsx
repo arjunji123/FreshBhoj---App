@@ -17,7 +17,6 @@ import {
   useTabBarBottomGap,
   useTabBarVisibility,
 } from './tabBarVisibility';
-import BrandFill from '@components/BrandFill';
 
 type TabIconComponent = React.FC<{ size?: number; color?: string; active?: boolean }>;
 
@@ -28,20 +27,21 @@ const TABS: Record<string, { label: string; Icon: TabIconComponent }> = {
   BhojuTab: { label: 'Bhoju', Icon: BhojuTabIcon },
 };
 
-/** Width of the active-tab indicator line. */
-const INDICATOR_WIDTH = 28;
+/** Horizontal breathing room between the pill highlight and its slot edges. */
+const PILL_INSET = 6;
+const PILL_HEIGHT = 46;
 /** Extra slide distance so the raised Feed button clears the screen edge too. */
 const HIDE_OVERSHOOT = 40;
 const SLIDE = { duration: 260, easing: Easing.out(Easing.cubic) } as const;
 
 /**
- * Edge-to-edge tab bar: flat white surface with a hairline top border. A short
- * green line slides (no overshoot) along the top edge to mark the active tab
- * while the Bhoj Feed button stays raised in the centre.
+ * Floating, rounded tab bar. A soft green pill slides behind the active tab (icon + label turn
+ * green) while the Bhoj Feed button stays raised in the centre.
  */
 const BottomTabBar: React.FC<BottomTabBarProps> = ({ state, navigation }) => {
   const theme = useTheme();
-  const styles = useMemo(() => createStyles(theme), [theme]);
+  const bottomGapForStyles = useTabBarBottomGap();
+  const styles = useMemo(() => createStyles(theme, bottomGapForStyles), [theme, bottomGapForStyles]);
   const isDark = useThemeStore((s) => s.resolvedScheme) === 'dark';
   const ACTIVE_COLOR = theme.colors.text.brand;
   // neutral[400] is too close to the raised dark surface to read as an icon/label.
@@ -95,19 +95,17 @@ const BottomTabBar: React.FC<BottomTabBarProps> = ({ state, navigation }) => {
       pointerEvents={hidden ? 'none' : 'box-none'}
       style={[styles.container, containerAnimStyle]}
     >
-      <View style={[styles.bar, { paddingBottom: bottomGap }]}>
+      <View style={styles.bar}>
         <View style={styles.tabRow} onLayout={onRowLayout}>
           {slotWidth > 0 ? (
             <Animated.View
               pointerEvents="none"
               style={[
-                styles.indicator,
-                { width: INDICATOR_WIDTH, left: (slotWidth - INDICATOR_WIDTH) / 2 },
+                styles.pill,
+                { width: slotWidth - PILL_INSET * 2, left: PILL_INSET },
                 indicatorStyle,
               ]}
-            >
-              <BrandFill />
-            </Animated.View>
+            />
           ) : null}
 
           {state.routes.map((route, index) => {
@@ -168,7 +166,7 @@ const BottomTabBar: React.FC<BottomTabBarProps> = ({ state, navigation }) => {
                 accessibilityLabel={tab.label}
                 accessibilityState={{ selected: isFocused }}
               >
-                <Icon size={24} color={color} active={isFocused} />
+                <Icon size={26} color={color} active={isFocused} />
               </Pressable>
             );
           })}
@@ -180,19 +178,22 @@ const BottomTabBar: React.FC<BottomTabBarProps> = ({ state, navigation }) => {
 
 export default BottomTabBar;
 
-const createStyles = (theme: ReturnType<typeof useTheme>) => StyleSheet.create({
+const createStyles = (theme: ReturnType<typeof useTheme>, bottomGap: number) => StyleSheet.create({
   container: {
     position: 'absolute',
     left: 0,
     right: 0,
-    bottom: 0,
+    // Floats above the screen edge / gesture area instead of sitting flush on it.
+    bottom: bottomGap,
     alignItems: 'center',
   },
   bar: {
     width: '100%',
+    marginHorizontal: 14,
+    borderRadius: 32,
     backgroundColor: theme.colors.surface.raised,
-    borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: theme.colors.borders.subtle,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: theme.colors.borders.subtle,
     ...theme.elevation.lg,
   },
   tabRow: {
@@ -200,22 +201,20 @@ const createStyles = (theme: ReturnType<typeof useTheme>) => StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
   },
-  indicator: {
+  pill: {
     position: 'absolute',
-    top: 0,
-    height: 3,
-    borderBottomLeftRadius: 3,
-    borderBottomRightRadius: 3,
-    overflow: 'hidden',
-    backgroundColor: theme.colors.primary[600],
+    top: (TAB_BAR_HEIGHT - PILL_HEIGHT) / 2,
+    height: PILL_HEIGHT,
+    borderRadius: PILL_HEIGHT / 2,
+    backgroundColor: theme.colors.surface.brandWash,
   },
   tabItem: {
     flex: 1,
     height: '100%',
-    flexDirection: 'row',
+    flexDirection: 'column',
     alignItems: 'center',
     justifyContent: 'center',
-      },
+  },
   feedOuter: {
     position: 'absolute',
     top: -26,

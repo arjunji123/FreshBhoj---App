@@ -1,10 +1,12 @@
+import { AppAlert } from '@components/AppAlert';
 import React, { useState } from 'react';
-import { Alert, FlatList, Image, RefreshControl, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { FlatList, Image, RefreshControl, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { launchImageLibrary } from 'react-native-image-picker';
 import { Clapperboard, Eye, Heart, Pause, Pencil, Play, ShoppingBag, Share2, Sparkles, Trash2 } from 'lucide-react-native';
 import { theme } from '@app/theme/index';
 import { Badge, Button, Card, Chip, EmptyState, Input, Screen, Skeleton } from '@components/ui';
 import { KitchenApiError } from '../api/kitchenClient';
+import HideLikesRow from '../components/HideLikesRow';
 import {
   useArchiveReel,
   useKitchenMenu,
@@ -34,12 +36,14 @@ const KitchenReels = () => {
   const [caption, setCaption] = useState('');
   const [hashtagsInput, setHashtagsInput] = useState('');
   const [mealId, setMealId] = useState<string | undefined>(undefined);
+  const [hideLikes, setHideLikes] = useState(false);
 
   const resetCompose = () => {
     setVideoUrl(null);
     setCaption('');
     setHashtagsInput('');
     setMealId(undefined);
+    setHideLikes(false);
   };
 
   const handlePickVideo = async () => {
@@ -52,7 +56,7 @@ const KitchenReels = () => {
       {
         onSuccess: (res) => setVideoUrl(res.url),
         onError: (error) =>
-          Alert.alert('Could not upload', error instanceof KitchenApiError ? error.message : 'Please try again.'),
+          AppAlert.alert('Could not upload', error instanceof KitchenApiError ? error.message : 'Please try again.'),
       },
     );
   };
@@ -71,24 +75,25 @@ const KitchenReels = () => {
         caption: caption.trim() || undefined,
         hashtags: hashtags.length ? hashtags : undefined,
         mealId,
+        hideLikeCount: hideLikes || undefined,
       },
       {
         onSuccess: resetCompose,
         onError: (error) =>
-          Alert.alert('Could not post reel', error instanceof KitchenApiError ? error.message : 'Please try again.'),
+          AppAlert.alert('Could not post reel', error instanceof KitchenApiError ? error.message : 'Please try again.'),
       },
     );
   };
 
   const handleDelete = (reel: KitchenReel) => {
-    Alert.alert('Take down this reel?', 'It will stop showing to customers immediately.', [
+    AppAlert.alert('Take down this reel?', 'It will stop showing to customers immediately.', [
       { text: 'Cancel', style: 'cancel' },
       {
         text: 'Delete',
         style: 'destructive',
         onPress: () =>
           archive.mutate(reel.id, {
-            onError: (error) => Alert.alert('Could not delete reel', error instanceof KitchenApiError ? error.message : 'Please try again.'),
+            onError: (error) => AppAlert.alert('Could not delete reel', error instanceof KitchenApiError ? error.message : 'Please try again.'),
           }),
       },
     ]);
@@ -98,7 +103,7 @@ const KitchenReels = () => {
     const mutation = reel.isPaused ? resumeReel : pauseReel;
     mutation.mutate(reel.id, {
       onError: (error) =>
-        Alert.alert(
+        AppAlert.alert(
           reel.isPaused ? 'Could not resume reel' : 'Could not pause reel',
           error instanceof KitchenApiError ? error.message : 'Please try again.',
         ),
@@ -115,7 +120,7 @@ const KitchenReels = () => {
       { id, input: { caption: draftCaption.trim() } },
       {
         onSuccess: () => setEditingId(null),
-        onError: (error) => Alert.alert('Could not save caption', error instanceof KitchenApiError ? error.message : 'Please try again.'),
+        onError: (error) => AppAlert.alert('Could not save caption', error instanceof KitchenApiError ? error.message : 'Please try again.'),
       },
     );
   };
@@ -156,7 +161,7 @@ const KitchenReels = () => {
           />
           {menu.data?.length ? (
             <>
-              <Text style={styles.composeLabel}>Link a dish (optional)</Text>
+              <Text style={styles.composeLabel}>Link a dish — viewers get an Add to cart button on your reel</Text>
               <View style={styles.mealWrap}>
                 {menu.data.map((meal) => (
                   <Chip
@@ -169,6 +174,7 @@ const KitchenReels = () => {
               </View>
             </>
           ) : null}
+          <HideLikesRow value={hideLikes} onChange={setHideLikes} />
           <View style={styles.composeActions}>
             <TouchableOpacity onPress={resetCompose} style={styles.textButton} accessibilityRole="button">
               <Text style={styles.editCancel}>Cancel</Text>
@@ -291,6 +297,16 @@ const KitchenReels = () => {
                       <Trash2 size={13} color={theme.colors.text.danger} />
                     </TouchableOpacity>
                   </View>
+                  <HideLikesRow
+                    compact
+                    value={item.hideLikeCount}
+                    onChange={(next) =>
+                      updateReel.mutate(
+                        { id: item.id, input: { hideLikeCount: next } },
+                        { onError: () => AppAlert.alert('Could not update', 'Please try again.') },
+                      )
+                    }
+                  />
                 </>
               )}
             </Card>

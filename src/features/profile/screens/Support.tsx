@@ -1,15 +1,15 @@
+import { AppAlert } from '@components/AppAlert';
 import React, { useState, useMemo } from 'react';
-import { Alert, Linking, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Linking, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import {
-  CalendarClock,
+  ChefHat,
   ChevronDown,
+  ChevronRight,
   ChevronUp,
-  CreditCard,
   Mail,
   MessageCircle,
   Phone,
-  Receipt,
   Send,
 } from 'lucide-react-native';
 import { AppBar, Card, Divider, Skeleton, Text } from '@components/ui';
@@ -30,20 +30,11 @@ const Support = () => {
   const [openId, setOpenId] = useState<string | null>(null);
 
   const open = (url: string) =>
-    Linking.openURL(url).catch(() => Alert.alert('Could not open that link'));
+    Linking.openURL(url).catch(() => AppAlert.alert('Could not open that link'));
 
   const handleStartChat = () => {
     if (contact?.whatsapp?.url) open(contact.whatsapp.url);
   };
-
-  const handleTrackOrder = () => navigation.navigate('Orders');
-
-  // OrdersAndSubscriptions has no route param to pre-select its internal
-  // Subscriptions segment, so this lands on the same screen as "Track Order"
-  // and the customer flips the in-screen toggle themselves.
-  const handleSubscription = () => navigation.navigate('Orders');
-
-  const handlePayments = () => navigation.navigate('PaymentMethods');
 
   const grouped = (faqs ?? []).reduce<Record<string, typeof faqs>>((acc, faq) => {
     acc[faq.category] = [...(acc[faq.category] ?? []), faq];
@@ -55,25 +46,6 @@ const Support = () => {
       <AppBar title="Help & Support" onBack={navigation.goBack} />
 
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scroll}>
-        <Text style={[theme.text.overline, styles.sectionLabel]}>Quick support</Text>
-        <View style={styles.quickRow}>
-          <QuickTile
-            icon={<Receipt size={20} color={theme.colors.text.brand} strokeWidth={2.2} />}
-            label="Track Order"
-            onPress={handleTrackOrder}
-          />
-          <QuickTile
-            icon={<CreditCard size={20} color={theme.colors.text.brand} strokeWidth={2.2} />}
-            label="Payments"
-            onPress={handlePayments}
-          />
-          <QuickTile
-            icon={<CalendarClock size={20} color={theme.colors.text.brand} strokeWidth={2.2} />}
-            label="Subscription"
-            onPress={handleSubscription}
-          />
-        </View>
-
         <Pressable
           onPress={() => navigation.navigate('BhojuChat')}
           accessibilityRole="button"
@@ -171,6 +143,24 @@ const Support = () => {
           </Card>
         ) : null}
 
+        <Pressable
+          onPress={() => navigation.navigate('Login', { intent: 'KITCHEN' })}
+          accessibilityRole="button"
+          accessibilityLabel="Register your kitchen"
+          style={({ pressed }) => [styles.promo, pressed ? styles.pressed : null]}
+        >
+          <View style={styles.promoIcon}>
+            <ChefHat size={22} color={theme.colors.amber[500]} strokeWidth={2.2} />
+          </View>
+          <View style={styles.promoText}>
+            <Text style={[theme.text.h4, { color: theme.colors.text.primary }]} numberOfLines={1}>Register your Kitchen</Text>
+            <Text style={[theme.text.bodySmall, { color: theme.colors.text.secondary }]} numberOfLines={2}>
+              Become a FreshBhoj partner and sell to your city
+            </Text>
+          </View>
+          <ChevronRight size={20} color={theme.colors.amber[500]} strokeWidth={2.4} />
+        </Pressable>
+
         {isLoading || (faqs?.length ?? 0) > 0 ? (
           <Text style={[theme.text.overline, styles.sectionLabel]}>Frequently asked</Text>
         ) : null}
@@ -216,30 +206,6 @@ const Support = () => {
         )}
       </ScrollView>
     </View>
-  );
-};
-
-const QuickTile: React.FC<{
-  icon: React.ReactNode;
-  label: string;
-  onPress: () => void;
-}> = ({ icon, label, onPress }) => {
-    const theme = useTheme();
-    const styles = useMemo(() => createStyles(theme), [theme]);
-  return (
-(
-  <Pressable
-    onPress={onPress}
-    accessibilityRole="button"
-    accessibilityLabel={label}
-    style={({ pressed }) => [styles.quickTile, pressed ? styles.pressed : null]}
-  >
-    <View style={styles.quickTileIcon}>{icon}</View>
-    <Text style={[theme.text.label, styles.quickTileLabel]} numberOfLines={1}>
-      {label}
-    </Text>
-  </Pressable>
-)
   );
 };
 
@@ -293,32 +259,26 @@ const createStyles = (theme: ReturnType<typeof useTheme>) => StyleSheet.create({
     color: theme.colors.text.tertiary,
     marginBottom: theme.spacing.md,
   },
-  quickRow: {
+  promo: {
     flexDirection: 'row',
-    gap: theme.spacing.md,
-    marginBottom: theme.spacing.lg,
-  },
-  quickTile: {
-    flex: 1,
     alignItems: 'center',
-    gap: theme.spacing.sm,
-    paddingVertical: theme.spacing.lg,
+    gap: theme.spacing.md,
+    padding: theme.spacing.lg,
+    marginBottom: theme.spacing.lg,
     borderRadius: theme.radius.card,
-    backgroundColor: theme.colors.surface.raised,
+    backgroundColor: `${theme.colors.amber[500]}1F`,
     borderWidth: 1,
-    borderColor: theme.colors.borders.subtle,
+    borderColor: `${theme.colors.amber[500]}66`,
   },
-  quickTileIcon: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
+  promoIcon: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: theme.colors.brand.primarySubtle,
+    backgroundColor: `${theme.colors.amber[500]}26`,
   },
-  quickTileLabel: {
-    color: theme.colors.text.secondary,
-  },
+  promoText: { flex: 1 },
   aiCardPressed: {
     opacity: 0.94,
   },

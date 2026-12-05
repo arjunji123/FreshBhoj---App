@@ -1,5 +1,6 @@
+import { AppAlert } from '@components/AppAlert';
 import React, { useRef, useState } from 'react';
-import { Alert, FlatList, RefreshControl, ScrollView, StyleSheet, Switch, View } from 'react-native';
+import { FlatList, RefreshControl, ScrollView, StyleSheet, Switch, View } from 'react-native';
 import { ListChecks, Plus } from 'lucide-react-native';
 import { useNavigation } from '@react-navigation/native';
 import { theme } from '@app/theme/index';
@@ -91,7 +92,7 @@ const ManagePlans = () => {
   const handleToggleActive = (plan: SubscriptionPlan) => {
     updatePlan.mutate(
       { id: plan.id, input: { isActive: !plan.isActive } },
-      { onError: (error) => Alert.alert('Could not update', error instanceof KitchenApiError ? error.message : 'Please try again.') },
+      { onError: (error) => AppAlert.alert('Could not update', error instanceof KitchenApiError ? error.message : 'Please try again.') },
     );
   };
 
@@ -223,20 +224,20 @@ function PlanForm({ plan, onDone }: { plan: SubscriptionPlan | null; onDone: () 
   const [isPopular, setIsPopular] = useState(plan?.isPopular ?? false);
 
   const handleSubmit = () => {
-    if (name.trim().length < 3) return Alert.alert('Missing name', 'Give this plan a name of at least 3 characters.');
-    if (deliveryDays.length === 0) return Alert.alert('Pick delivery days', 'Select at least one delivery day.');
-    if (dietOptions.length === 0) return Alert.alert('Pick diet options', 'Select at least one diet option this plan offers.');
-    if (slotOptions.length === 0) return Alert.alert('Pick delivery slots', 'Select at least one delivery slot this plan offers.');
+    if (name.trim().length < 3) return AppAlert.alert('Missing name', 'Give this plan a name of at least 3 characters.');
+    if (deliveryDays.length === 0) return AppAlert.alert('Pick delivery days', 'Select at least one delivery day.');
+    if (dietOptions.length === 0) return AppAlert.alert('Pick diet options', 'Select at least one diet option this plan offers.');
+    if (slotOptions.length === 0) return AppAlert.alert('Pick delivery slots', 'Select at least one delivery slot this plan offers.');
 
     const price = Number(priceRs);
-    if (!Number.isInteger(price) || price <= 0) return Alert.alert('Enter a price', 'Enter the plan price as a whole number of rupees.');
+    if (!Number.isInteger(price) || price <= 0) return AppAlert.alert('Enter a price', 'Enter the plan price as a whole number of rupees.');
 
     const originalPrice = originalPriceRs.trim() ? Number(originalPriceRs) : undefined;
     if (originalPrice !== undefined && (!Number.isInteger(originalPrice) || originalPrice <= price)) {
-      return Alert.alert('Check the original price', 'The original price must be a whole number higher than the plan price to show a discount.');
+      return AppAlert.alert('Check the original price', 'The original price must be a whole number higher than the plan price to show a discount.');
     }
 
-    if (includesDescription.trim().length < 3) return Alert.alert('Add a description', "Describe what's included in this plan.");
+    if (includesDescription.trim().length < 3) return AppAlert.alert('Add a description', "Describe what's included in this plan.");
 
     const input: CreateSubscriptionPlanInput = {
       name: name.trim(),
@@ -254,7 +255,7 @@ function PlanForm({ plan, onDone }: { plan: SubscriptionPlan | null; onDone: () 
     };
 
     const onError = (error: unknown) =>
-      Alert.alert(plan ? 'Could not update plan' : 'Could not create plan', error instanceof KitchenApiError ? error.message : 'Please try again.');
+      AppAlert.alert(plan ? 'Could not update plan' : 'Could not create plan', error instanceof KitchenApiError ? error.message : 'Please try again.');
 
     if (plan) {
       updatePlan.mutate({ id: plan.id, input }, { onSuccess: onDone, onError });

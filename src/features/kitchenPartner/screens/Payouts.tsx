@@ -1,5 +1,6 @@
+import { AppAlert } from '@components/AppAlert';
 import React, { useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, Alert, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { Banknote, Building2, IndianRupee, Landmark, ShieldCheck, Wallet } from 'lucide-react-native';
 import { LineChart } from 'react-native-gifted-charts';
 import { useNavigation } from '@react-navigation/native';
@@ -56,15 +57,15 @@ const Payouts = () => {
 
   const handleRequestPayout = () => {
     const amount = summary.data?.availableForPayout ?? 0;
-    Alert.alert('Request payout?', `${formatRupees(amount)} will be sent to the bank account on file.`, [
+    AppAlert.alert('Request payout?', `${formatRupees(amount)} will be sent to the bank account on file.`, [
       { text: 'Cancel', style: 'cancel' },
       {
         text: 'Request payout',
         onPress: () =>
           requestPayout.mutate(undefined, {
-            onSuccess: () => Alert.alert('Payout requested', 'Your payout request was submitted successfully.'),
+            onSuccess: () => AppAlert.alert('Payout requested', 'Your payout request was submitted successfully.'),
             onError: (error) =>
-              Alert.alert('Could not request payout', error instanceof KitchenApiError ? error.message : 'Please try again.'),
+              AppAlert.alert('Could not request payout', error instanceof KitchenApiError ? error.message : 'Please try again.'),
           }),
       },
     ]);

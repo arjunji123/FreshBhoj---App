@@ -1,5 +1,6 @@
+import { AppAlert } from '@components/AppAlert';
 import React from 'react';
-import { Alert, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { CircleAlert, Utensils } from 'lucide-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -25,7 +26,7 @@ const KitchenRegisterReview = () => {
   const canSubmit = onboarding.data?.canSubmit ?? false;
 
   const handleLogout = () => {
-    Alert.alert('Log out?', 'You will need your phone number to sign back in.', [
+    AppAlert.alert('Log out?', 'You will need your phone number to sign back in.', [
       { text: 'Cancel', style: 'cancel' },
       { text: 'Log out', style: 'destructive', onPress: () => logout.mutate() },
     ]);
@@ -34,7 +35,7 @@ const KitchenRegisterReview = () => {
   const handleSubmit = () => {
     submit.mutate(undefined, {
       onError: (error) =>
-        Alert.alert('Could not submit', error instanceof KitchenApiError ? error.message : 'Please try again.'),
+        AppAlert.alert('Could not submit', error instanceof KitchenApiError ? error.message : 'Please try again.'),
     });
   };
 

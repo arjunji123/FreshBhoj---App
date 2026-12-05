@@ -1,5 +1,6 @@
+import { AppAlert } from '@components/AppAlert';
 import React, { useRef, useState } from 'react';
-import { ActivityIndicator, Alert, FlatList, KeyboardAvoidingView, Platform, Pressable, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, FlatList, KeyboardAvoidingView, Platform, Pressable, StyleSheet, View } from 'react-native';
 import { Phone, Send, ShieldAlert } from 'lucide-react-native';
 import { useNavigation, useRoute, type RouteProp } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -87,7 +88,7 @@ const OrderChat = () => {
         onError: (error) => {
           setPending((prev) => prev.filter((m) => m.id !== optimistic.id));
           setDraft((current) => current || trimmed);
-          Alert.alert(
+          AppAlert.alert(
             'Message not sent',
             error instanceof KitchenApiError ? error.message : 'Please try again.',
           );

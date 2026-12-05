@@ -1,5 +1,6 @@
+import { AppAlert } from '@components/AppAlert';
 import React, { useState } from 'react';
-import { Alert, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { Check } from 'lucide-react-native';
 import { theme } from '@app/theme/index';
 import { Button, Card, Input } from '@components/ui';
@@ -73,7 +74,7 @@ const AiDishDrafts = ({ onSaved }: { onSaved: () => void }) => {
   const save = async () => {
     const invalid = chosen.find((r) => r.name.trim().length < 3 || !Number.isInteger(Number(r.price)) || Number(r.price) < 1);
     if (invalid) {
-      Alert.alert('Check your dishes', 'Every ticked dish needs a name (3+ characters) and a whole-number price.');
+      AppAlert.alert('Check your dishes', 'Every ticked dish needs a name (3+ characters) and a whole-number price.');
       return;
     }
     setSaving(true);
@@ -97,10 +98,10 @@ const AiDishDrafts = ({ onSaved }: { onSaved: () => void }) => {
     setSaving(false);
     if (failed.length) {
       setRows((prev) => (prev ? prev.filter((r) => failed.includes(r.name)) : prev));
-      Alert.alert('Some dishes were not saved', `Could not save: ${failed.join(', ')}. They are still ticked, so you can try again.`);
+      AppAlert.alert('Some dishes were not saved', `Could not save: ${failed.join(', ')}. They are still ticked, so you can try again.`);
       return;
     }
-    Alert.alert('Saved as drafts', 'Your dishes are saved but hidden. Open each one to add a photo and nutrition, then turn it on.', [
+    AppAlert.alert('Saved as drafts', 'Your dishes are saved but hidden. Open each one to add a photo and nutrition, then turn it on.', [
       { text: 'OK', onPress: onSaved },
     ]);
   };

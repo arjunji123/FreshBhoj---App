@@ -1,11 +1,13 @@
+import { AppAlert } from '@components/AppAlert';
 import React, { useMemo, useRef, useState } from 'react';
-import { Alert, FlatList, Image, RefreshControl, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { FlatList, Image, RefreshControl, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { launchImageLibrary } from 'react-native-image-picker';
 import { Camera, Eye, Heart, Pencil, Share2, ShoppingBag, Trash2, Video, X } from 'lucide-react-native';
 import { theme } from '@app/theme/index';
 import { Badge, Button, Card, Chip, ChipRow, EmptyState, Input, Screen, Sheet, Skeleton } from '@components/ui';
 import type { SheetHandle } from '@components/ui';
 import { KitchenApiError } from '../api/kitchenClient';
+import HideLikesRow from '../components/HideLikesRow';
 import {
   useDeactivateStory,
   useKitchenMenu,
@@ -13,6 +15,7 @@ import {
   useKitchenUpload,
   usePublishStory,
   useUpdateStoryCaption,
+  useUpdateStory,
 } from '../hooks/useKitchenPortal';
 import type { KitchenStory } from '../kitchenPartner.types';
 
@@ -20,6 +23,7 @@ const KitchenStories = () => {
   const query = useKitchenStories();
   const deactivate = useDeactivateStory();
   const updateCaption = useUpdateStoryCaption();
+  const updateStory = useUpdateStory();
   const upload = useKitchenUpload();
   const publish = usePublishStory();
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -30,6 +34,7 @@ const KitchenStories = () => {
   const [pickedAsset, setPickedAsset] = useState<{ uri: string; type?: string; fileName?: string; fileSize?: number } | null>(null);
   const [composeCaption, setComposeCaption] = useState('');
   const [composeMealId, setComposeMealId] = useState('');
+  const [composeHideLikes, setComposeHideLikes] = useState(false);
 
   // A published dish must be orderable — linking a draft would make the story shoppable for something customers can't order.
   const availableMeals = useMemo(() => (menu.data ?? []).filter((meal) => meal.isAvailable), [menu.data]);
@@ -43,6 +48,7 @@ const KitchenStories = () => {
     setPickedAsset(null);
     setComposeCaption('');
     setComposeMealId('');
+    setComposeHideLikes(false);
   };
 
   const openCompose = () => {
@@ -70,6 +76,7 @@ const KitchenStories = () => {
               mediaUrl: res.url,
               caption: composeCaption.trim() || undefined,
               mealId: composeMealId || undefined,
+              hideLikeCount: composeHideLikes || undefined,
               durationSec: mediaType === 'VIDEO' ? 15 : undefined,
             },
             {
@@ -78,24 +85,24 @@ const KitchenStories = () => {
                 resetCompose();
               },
               onError: (error) =>
-                Alert.alert('Could not post story', error instanceof KitchenApiError ? error.message : 'Please try again.'),
+                AppAlert.alert('Could not post story', error instanceof KitchenApiError ? error.message : 'Please try again.'),
             },
           ),
         onError: (error) =>
-          Alert.alert('Could not upload', error instanceof KitchenApiError ? error.message : 'Please try again.'),
+          AppAlert.alert('Could not upload', error instanceof KitchenApiError ? error.message : 'Please try again.'),
       },
     );
   };
 
   const handleDelete = (story: KitchenStory) => {
-    Alert.alert('Delete this story?', 'It will stop showing to customers immediately.', [
+    AppAlert.alert('Delete this story?', 'It will stop showing to customers immediately.', [
       { text: 'Cancel', style: 'cancel' },
       {
         text: 'Delete',
         style: 'destructive',
         onPress: () =>
           deactivate.mutate(story.id, {
-            onError: (error) => Alert.alert('Could not delete story', error instanceof KitchenApiError ? error.message : 'Please try again.'),
+            onError: (error) => AppAlert.alert('Could not delete story', error instanceof KitchenApiError ? error.message : 'Please try again.'),
           }),
       },
     ]);
@@ -111,7 +118,7 @@ const KitchenStories = () => {
       { id, caption: draftCaption.trim() },
       {
         onSuccess: () => setEditingId(null),
-        onError: (error) => Alert.alert('Could not save caption', error instanceof KitchenApiError ? error.message : 'Please try again.'),
+        onError: (error) => AppAlert.alert('Could not save caption', error instanceof KitchenApiError ? error.message : 'Please try again.'),
       },
     );
   };
@@ -225,6 +232,16 @@ const KitchenStories = () => {
                       <Trash2 size={13} color={theme.colors.text.danger} />
                     </TouchableOpacity>
                   </View>
+                  <HideLikesRow
+                    compact
+                    value={item.hideLikeCount}
+                    onChange={(next) =>
+                      updateStory.mutate(
+                        { id: item.id, input: { hideLikeCount: next } },
+                        { onError: () => AppAlert.alert('Could not update', 'Please try again.') },
+                      )
+                    }
+                  />
                 </>
               )}
             </Card>
@@ -283,6 +300,8 @@ const KitchenStories = () => {
               />
             ))}
           </ChipRow>
+
+          <HideLikesRow value={composeHideLikes} onChange={setComposeHideLikes} />
 
           <Button
             title={upload.isPending ? 'Uploading…' : publish.isPending ? 'Publishing…' : 'Publish story'}

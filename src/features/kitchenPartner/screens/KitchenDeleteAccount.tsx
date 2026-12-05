@@ -1,6 +1,7 @@
+import { AppAlert } from '@components/AppAlert';
 import React, { useState } from 'react';
 import { friendlyApiError } from '@utils/apiErrors';
-import { Alert, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { AlertTriangle } from 'lucide-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -55,7 +56,7 @@ const KitchenDeleteAccount = () => {
     setIsConfirming(true);
     try {
       await kitchenAuthApi.confirmAccountDeletion(phone, otp.trim());
-      Alert.alert('Account deleted', 'Your Kitchen Partner account and personal data have been deleted.', [
+      AppAlert.alert('Account deleted', 'Your Kitchen Partner account and personal data have been deleted.', [
         { text: 'OK', onPress: () => signOut() },
       ]);
     } catch (err) {

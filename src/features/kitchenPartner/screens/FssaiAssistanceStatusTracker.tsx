@@ -1,5 +1,6 @@
+import { AppAlert } from '@components/AppAlert';
 import React from 'react';
-import { Alert, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { CheckCircle2, Clock3, Rocket } from 'lucide-react-native';
 import { useNavigation } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -41,7 +42,7 @@ const FssaiAssistanceStatusTracker: React.FC<Props> = ({ request }) => {
 
   const handleSimulate = () => {
     simulateAdvance.mutate(undefined, {
-      onError: () => Alert.alert('Could not simulate advance', 'Please try again.'),
+      onError: () => AppAlert.alert('Could not simulate advance', 'Please try again.'),
     });
   };
 

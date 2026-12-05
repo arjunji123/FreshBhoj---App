@@ -1,5 +1,6 @@
+import { AppAlert } from '@components/AppAlert';
 import React from 'react';
-import { Alert, StyleSheet } from 'react-native';
+import { StyleSheet } from 'react-native';
 import { Button } from '@components/ui';
 import { theme } from '@app/theme/index';
 import { KitchenApiError } from '../api/kitchenClient';
@@ -15,7 +16,7 @@ const CancelFssaiApplicationLink: React.FC = () => {
   const cancel = useCancelFssaiAssistance();
 
   const handlePress = () => {
-    Alert.alert('Cancel this FSSAI application?', 'You can start a new one any time.', [
+    AppAlert.alert('Cancel this FSSAI application?', 'You can start a new one any time.', [
       { text: 'Keep it', style: 'cancel' },
       {
         text: 'Cancel application',
@@ -23,7 +24,7 @@ const CancelFssaiApplicationLink: React.FC = () => {
         onPress: () =>
           cancel.mutate(undefined, {
             onError: (error) =>
-              Alert.alert('Could not cancel', error instanceof KitchenApiError ? error.message : 'Please try again.'),
+              AppAlert.alert('Could not cancel', error instanceof KitchenApiError ? error.message : 'Please try again.'),
           }),
       },
     ]);

@@ -1,5 +1,6 @@
+import { AppAlert } from '@components/AppAlert';
 import React, { useState, useMemo } from 'react';
-import { Alert, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import Animated from 'react-native-reanimated';
 import { AlertCircle, BadgeCheck, Plus } from 'lucide-react-native';
@@ -45,7 +46,7 @@ const Cart = () => {
   const { data: coupons } = useCoupons(cart?.pricing.itemsTotal ?? 0);
 
   const handleClear = () => {
-    Alert.alert('Empty your cart?', 'This removes every item from your cart.', [
+    AppAlert.alert('Empty your cart?', 'This removes every item from your cart.', [
       { text: 'Cancel', style: 'cancel' },
       { text: 'Empty cart', style: 'destructive', onPress: () => clearCart.mutate() },
     ]);

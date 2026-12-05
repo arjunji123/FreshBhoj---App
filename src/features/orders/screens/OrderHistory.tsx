@@ -1,5 +1,6 @@
+import { AppAlert } from '@components/AppAlert';
 import React, { useState, useMemo } from 'react';
-import { Alert, FlatList, RefreshControl, StyleSheet, View } from 'react-native';
+import { FlatList, RefreshControl, StyleSheet, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import Animated from 'react-native-reanimated';
 import { enterRise } from '@animations/motion';
@@ -46,7 +47,7 @@ const OrderHistory = () => {
         const skipped = result.skippedItems.length
           ? `\n\nUnavailable and skipped: ${result.skippedItems.join(', ')}`
           : '';
-        Alert.alert(
+        AppAlert.alert(
           'Added to cart',
           `${result.addedCount} ${result.addedCount === 1 ? 'item' : 'items'} from ${order.kitchen.name} are back in your cart.${skipped}`,
           [
@@ -56,7 +57,7 @@ const OrderHistory = () => {
         );
       },
       onError: (error) =>
-        Alert.alert(
+        AppAlert.alert(
           'Could not reorder',
           error instanceof ApiError ? error.message : 'Please try again.',
         ),

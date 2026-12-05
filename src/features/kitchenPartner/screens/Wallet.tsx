@@ -1,5 +1,6 @@
+import { AppAlert } from '@components/AppAlert';
 import React, { useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, Alert, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { CalendarClock, CircleAlert, CircleCheckBig, IndianRupee, Plus, TrendingDown, Wallet as WalletIcon } from 'lucide-react-native';
 import { useNavigation } from '@react-navigation/native';
 import { theme } from '@app/theme/index';
@@ -204,7 +205,7 @@ function AddMoneySheet({ sheetRef }: { sheetRef: React.RefObject<SheetHandle | n
   const handleSubmit = () => {
     const amountRs = Number(amountInput);
     if (!Number.isFinite(amountRs) || amountRs <= 0) {
-      Alert.alert('Enter an amount', 'Enter an amount greater than ₹0.');
+      AppAlert.alert('Enter an amount', 'Enter an amount greater than ₹0.');
       return;
     }
     topup.mutate(amountRs);

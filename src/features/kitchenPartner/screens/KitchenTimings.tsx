@@ -1,5 +1,6 @@
+import { AppAlert } from '@components/AppAlert';
 import React, { useEffect, useState } from 'react';
-import { Alert, Pressable, RefreshControl, ScrollView, StyleSheet, Switch, View } from 'react-native';
+import { Pressable, RefreshControl, ScrollView, StyleSheet, Switch, View } from 'react-native';
 import { ChevronDown, Trash2 } from 'lucide-react-native';
 import { useNavigation } from '@react-navigation/native';
 import { theme } from '@app/theme/index';
@@ -89,7 +90,7 @@ const KitchenTimings = () => {
               onValueChange={(value) =>
                 setAccepting.mutate(value, {
                   onError: (error) =>
-                    Alert.alert('Could not update status', error instanceof KitchenApiError ? error.message : 'Please try again.'),
+                    AppAlert.alert('Could not update status', error instanceof KitchenApiError ? error.message : 'Please try again.'),
                 })
               }
               disabled={setAccepting.isPending || profile.isLoading}
@@ -179,7 +180,7 @@ function DayCard({ day }: { day: OperatingHoursWeeklyRow }) {
       {
         onSuccess: () => setExpanded(false),
         onError: (apiError) =>
-          Alert.alert('Could not save', apiError instanceof KitchenApiError ? apiError.message : 'Please try again.'),
+          AppAlert.alert('Could not save', apiError instanceof KitchenApiError ? apiError.message : 'Please try again.'),
       },
     );
   };
@@ -279,19 +280,19 @@ function HolidaysSection({ holidays }: { holidays: OperatingHoursHoliday[] }) {
   const handleAdd = () => {
     const dateValue = date.trim();
     if (!isRealCalendarDate(dateValue)) {
-      Alert.alert('Invalid date', 'Use YYYY-MM-DD, e.g. 2026-10-02.');
+      AppAlert.alert('Invalid date', 'Use YYYY-MM-DD, e.g. 2026-10-02.');
       return;
     }
     if (dateValue < localDateString()) {
-      Alert.alert('Pick today or a future date', 'Holidays and overrides can only be added from today onwards.');
+      AppAlert.alert('Pick today or a future date', 'Holidays and overrides can only be added from today onwards.');
       return;
     }
     if ((s1Start && !s1End) || (!s1Start && s1End) || (s2Start && !s2End) || (!s2Start && s2End)) {
-      Alert.alert('Incomplete hours', 'Fill in both the start and end time for a session, or clear both.');
+      AppAlert.alert('Incomplete hours', 'Fill in both the start and end time for a session, or clear both.');
       return;
     }
     if ([s1Start, s1End, s2Start, s2End].some((value) => value && !TIME_RE.test(value))) {
-      Alert.alert('Invalid time', 'Use 24-hour HH:mm format, e.g. 09:00.');
+      AppAlert.alert('Invalid time', 'Use 24-hour HH:mm format, e.g. 09:00.');
       return;
     }
     addHoliday.mutate(
@@ -315,13 +316,13 @@ function HolidaysSection({ holidays }: { holidays: OperatingHoursHoliday[] }) {
           setIsClosed(true);
         },
         onError: (error) =>
-          Alert.alert('Could not add holiday', error instanceof KitchenApiError ? error.message : 'Please try again.'),
+          AppAlert.alert('Could not add holiday', error instanceof KitchenApiError ? error.message : 'Please try again.'),
       },
     );
   };
 
   const handleRemove = (holiday: OperatingHoursHoliday) => {
-    Alert.alert('Remove this holiday?', holiday.date, [
+    AppAlert.alert('Remove this holiday?', holiday.date, [
       { text: 'Cancel', style: 'cancel' },
       {
         text: 'Remove',
@@ -329,7 +330,7 @@ function HolidaysSection({ holidays }: { holidays: OperatingHoursHoliday[] }) {
         onPress: () =>
           removeHoliday.mutate(holiday.date, {
             onError: (error) =>
-              Alert.alert('Could not remove holiday', error instanceof KitchenApiError ? error.message : 'Please try again.'),
+              AppAlert.alert('Could not remove holiday', error instanceof KitchenApiError ? error.message : 'Please try again.'),
           }),
       },
     ]);

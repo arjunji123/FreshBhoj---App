@@ -1,5 +1,6 @@
+import { AppAlert } from '@components/AppAlert';
 import React, { useState } from 'react';
-import { Alert, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { launchImageLibrary } from 'react-native-image-picker';
 import DocumentPicker, { types as DocumentPickerTypes } from 'react-native-document-picker';
 import { Camera, FileText, UtensilsCrossed } from 'lucide-react-native';
@@ -52,7 +53,7 @@ const KitchenRegisterDocuments = () => {
       { type, fileUrl, number },
       {
         onError: (error) =>
-          Alert.alert('Could not save document', error instanceof KitchenApiError ? error.message : 'Please try again.'),
+          AppAlert.alert('Could not save document', error instanceof KitchenApiError ? error.message : 'Please try again.'),
         onSettled: () => setPendingSlot(null),
       },
     );
@@ -69,13 +70,13 @@ const KitchenRegisterDocuments = () => {
           onSuccess: () => setPendingSlot(null),
           onError: (error) => {
             setPendingSlot(null);
-            Alert.alert('Could not upload file', error instanceof KitchenApiError ? error.message : 'Please try again.');
+            AppAlert.alert('Could not upload file', error instanceof KitchenApiError ? error.message : 'Please try again.');
           },
         },
       );
     } catch (error) {
       if (DocumentPicker.isCancel(error)) return;
-      Alert.alert('Could not select file', 'Please try again.');
+      AppAlert.alert('Could not select file', 'Please try again.');
     }
   };
 
@@ -99,7 +100,7 @@ const KitchenRegisterDocuments = () => {
           onSuccess: (uploaded) => registerAfterUpload(type, uploaded.url, optionalNumbers[type]?.trim() || undefined),
           onError: (error) => {
             setPendingSlot(null);
-            Alert.alert(
+            AppAlert.alert(
               `Could not upload ${OPTIONAL_DOC_LABEL[type] ?? 'document'}`,
               error instanceof KitchenApiError ? error.message : 'Please try again.',
             );
@@ -108,7 +109,7 @@ const KitchenRegisterDocuments = () => {
       );
     } catch (error) {
       if (DocumentPicker.isCancel(error)) return;
-      Alert.alert('Could not select file', 'Please try again.');
+      AppAlert.alert('Could not select file', 'Please try again.');
     }
   };
 
@@ -123,14 +124,14 @@ const KitchenRegisterDocuments = () => {
         onSuccess: (uploaded) => registerAfterUpload(type, uploaded.url),
         onError: (error) => {
           setPendingSlot(null);
-          Alert.alert('Could not upload photo', error instanceof KitchenApiError ? error.message : 'Please try again.');
+          AppAlert.alert('Could not upload photo', error instanceof KitchenApiError ? error.message : 'Please try again.');
         },
       },
     );
   };
 
   const handleLogout = () => {
-    Alert.alert('Log out?', 'You will need your phone number to sign back in.', [
+    AppAlert.alert('Log out?', 'You will need your phone number to sign back in.', [
       { text: 'Cancel', style: 'cancel' },
       { text: 'Log out', style: 'destructive', onPress: () => logout.mutate() },
     ]);
@@ -138,7 +139,7 @@ const KitchenRegisterDocuments = () => {
 
   const handleContinue = () => {
     if (!hasAllRequired) {
-      Alert.alert('Almost there', 'Upload your FSSAI licence and both kitchen photos to continue.');
+      AppAlert.alert('Almost there', 'Upload your FSSAI licence and both kitchen photos to continue.');
       return;
     }
     onboarding.refetch();

@@ -1,5 +1,6 @@
+import { AppAlert } from '@components/AppAlert';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, Alert, FlatList, RefreshControl, StyleSheet, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, FlatList, RefreshControl, StyleSheet, TouchableOpacity, View } from 'react-native';
 import { ListChecks, Phone, Search, Users } from 'lucide-react-native';
 import { useNavigation } from '@react-navigation/native';
 import { theme } from '@app/theme/index';
@@ -92,21 +93,21 @@ const Subscribers = () => {
   const submitReject = () => {
     if (!rejectTarget) return;
     if (!rejectReason.trim()) {
-      Alert.alert('Reason required', 'Let the customer know why this plan was rejected.');
+      AppAlert.alert('Reason required', 'Let the customer know why this plan was rejected.');
       return;
     }
     rejectSubscription.mutate(
       { id: rejectTarget.id, reason: rejectReason.trim() },
       {
         onSuccess: () => rejectSheetRef.current?.close(),
-        onError: (error) => Alert.alert('Could not reject', error instanceof KitchenApiError ? error.message : 'Please try again.'),
+        onError: (error) => AppAlert.alert('Could not reject', error instanceof KitchenApiError ? error.message : 'Please try again.'),
       },
     );
   };
 
   const handleApprove = (subscription: Subscription) => {
     approveSubscription.mutate(subscription.id, {
-      onError: (error) => Alert.alert('Could not approve', error instanceof KitchenApiError ? error.message : 'Please try again.'),
+      onError: (error) => AppAlert.alert('Could not approve', error instanceof KitchenApiError ? error.message : 'Please try again.'),
     });
   };
 

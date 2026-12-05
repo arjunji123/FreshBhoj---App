@@ -317,6 +317,15 @@ export function useUpdateStoryCaption() {
   });
 }
 
+export function useUpdateStory() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, input }: { id: string; input: { caption?: string; hideLikeCount?: boolean } }) =>
+      kitchenStoriesApi.update(id, input),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: kitchenKeys.stories }),
+  });
+}
+
 export function useKitchenReels() {
   const enabled = useKitchenAuthed();
   return useQuery({ queryKey: kitchenKeys.reels, queryFn: kitchenReelsApi.list, enabled });
@@ -333,7 +342,7 @@ export function usePublishReel() {
 export function useUpdateReel() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ id, input }: { id: string; input: { caption?: string; hashtags?: string[] } }) =>
+    mutationFn: ({ id, input }: { id: string; input: { caption?: string; hashtags?: string[]; hideLikeCount?: boolean } }) =>
       kitchenReelsApi.update(id, input),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: kitchenKeys.reels }),
   });

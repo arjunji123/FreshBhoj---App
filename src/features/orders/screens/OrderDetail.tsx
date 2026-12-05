@@ -1,5 +1,6 @@
+import { AppAlert } from '@components/AppAlert';
 import React, { useMemo } from 'react';
-import { Alert, Image, Linking, ScrollView, StyleSheet, View } from 'react-native';
+import { Image, Linking, ScrollView, StyleSheet, View } from 'react-native';
 import { useNavigation, useRoute, type RouteProp } from '@react-navigation/native';
 import { MapPin, MessageSquare, RotateCcw } from 'lucide-react-native';
 import { formatCurrency, formatDateTime } from '@utils/format';
@@ -44,7 +45,7 @@ const OrderDetail = () => {
   const handleReorder = () =>
     reorder.mutate(order.id, {
       onSuccess: (result) =>
-        Alert.alert(
+        AppAlert.alert(
           'Added to cart',
           `${result.addedCount} ${result.addedCount === 1 ? 'item' : 'items'} back in your cart.`,
           [
@@ -53,7 +54,7 @@ const OrderDetail = () => {
           ],
         ),
       onError: (error) =>
-        Alert.alert(
+        AppAlert.alert(
           'Could not reorder',
           error instanceof ApiError ? error.message : 'Please try again.',
         ),
@@ -198,7 +199,7 @@ const OrderDetail = () => {
                 `https://wa.me/${order.support.whatsapp.replace(/\D/g, '')}?text=${encodeURIComponent(
                   `Hi FreshBhoj, I need help with order ${order.orderNumber}`,
                 )}`,
-              ).catch(() => Alert.alert('Could not open WhatsApp'))
+              ).catch(() => AppAlert.alert('Could not open WhatsApp'))
             }
             leftIcon={
               <MessageSquare size={16} color={theme.colors.text.primary} strokeWidth={2.2} />

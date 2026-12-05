@@ -45,8 +45,8 @@ const createStyles = (theme: ReturnType<typeof useTheme>) => StyleSheet.create({
     backgroundColor: theme.colors.surface.base,
     paddingHorizontal: theme.layout.screenPadding,
     paddingTop: theme.spacing.md,
-    borderTopWidth: 1,
-    borderTopColor: theme.colors.borders.subtle,
+    // No hard top line: only a soft lift, so the list above flows into the bar instead of ending on an edge.
     ...theme.elevation.bar,
+    elevation: 6,
   },
 });

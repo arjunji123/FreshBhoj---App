@@ -1,5 +1,6 @@
+import { AppAlert } from '@components/AppAlert';
 import React from 'react';
-import { Alert, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Landmark, Sparkles } from 'lucide-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { theme } from '@app/theme/index';
@@ -26,7 +27,7 @@ const FssaiAssistancePricing: React.FC<Props> = ({ onBack }) => {
 
   const handleStart = () => {
     start.mutate(undefined, {
-      onError: (error) => Alert.alert('Could not start', error instanceof KitchenApiError ? error.message : 'Please try again.'),
+      onError: (error) => AppAlert.alert('Could not start', error instanceof KitchenApiError ? error.message : 'Please try again.'),
     });
   };
 

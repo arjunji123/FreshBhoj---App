@@ -1,5 +1,6 @@
+import { AppAlert } from '@components/AppAlert';
 import React, { useRef, useState } from 'react';
-import { Alert, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import Slider from '@react-native-community/slider';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { theme } from '@app/theme/index';
@@ -44,7 +45,7 @@ const KitchenRegisterLocation = () => {
   };
 
   const handleLogout = () => {
-    Alert.alert('Log out?', 'You will need your phone number to sign back in.', [
+    AppAlert.alert('Log out?', 'You will need your phone number to sign back in.', [
       { text: 'Cancel', style: 'cancel' },
       { text: 'Log out', style: 'destructive', onPress: () => logout.mutate() },
     ]);
@@ -52,19 +53,19 @@ const KitchenRegisterLocation = () => {
 
   const handleContinue = () => {
     if (!coords) {
-      Alert.alert('Drop a pin', 'Move the map to set your kitchen location first.');
+      AppAlert.alert('Drop a pin', 'Move the map to set your kitchen location first.');
       return;
     }
     if (!addressLine.trim() || addressLine.trim().length < 5) {
-      Alert.alert('Add your address', 'Your address line needs to be at least 5 characters.');
+      AppAlert.alert('Add your address', 'Your address line needs to be at least 5 characters.');
       return;
     }
     if (!locality.trim()) {
-      Alert.alert('Add your locality', 'This helps customers find your kitchen.');
+      AppAlert.alert('Add your locality', 'This helps customers find your kitchen.');
       return;
     }
     if (!/^\d{6}$/.test(pincode.trim())) {
-      Alert.alert('Check your pincode', 'Pincode must be exactly 6 digits.');
+      AppAlert.alert('Check your pincode', 'Pincode must be exactly 6 digits.');
       return;
     }
     saveLocation.mutate(
@@ -80,7 +81,7 @@ const KitchenRegisterLocation = () => {
       },
       {
         onError: (error) =>
-          Alert.alert('Could not save', error instanceof KitchenApiError ? error.message : 'Please try again.'),
+          AppAlert.alert('Could not save', error instanceof KitchenApiError ? error.message : 'Please try again.'),
       },
     );
   };

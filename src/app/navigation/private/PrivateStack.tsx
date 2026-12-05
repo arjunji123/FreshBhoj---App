@@ -33,6 +33,7 @@ import Addresses from '@features/profile/screens/Addresses';
 import AddressForm from '@features/profile/screens/AddressForm';
 import BhojuChat from '@features/bhoju/screens/BhojuChat';
 import Support from '@features/profile/screens/Support';
+import WhatsNew from '@features/profile/screens/WhatsNew';
 import Notifications from '@features/profile/screens/Notifications';
 import NotificationInbox from '@features/notifications/screens/NotificationInbox';
 import EditProfile from '@features/profile/screens/EditProfile';
@@ -134,6 +135,7 @@ export function PrivateTabs() {
       <Stack.Screen name="Addresses" component={Addresses} />
       <Stack.Screen name="AddressForm" component={AddressForm} />
       <Stack.Screen name="Support" component={Support} />
+      <Stack.Screen name="WhatsNew" component={WhatsNew} />
       <Stack.Screen name="BhojuChat" component={BhojuChat} />
       <Stack.Screen name="Notifications" component={Notifications} />
       <Stack.Screen name="NotificationInbox" component={NotificationInbox} />

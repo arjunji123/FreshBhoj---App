@@ -1,5 +1,6 @@
+import { AppAlert } from '@components/AppAlert';
 import React, { useCallback, useEffect, useRef, useState, useMemo } from 'react';
-import { ActivityIndicator, Alert, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 import MapView, { type Region } from 'react-native-maps';
 import { LocateFixed, MapPin } from 'lucide-react-native';
 import { getCurrentPosition, requestLocationPermission } from '@utils/deviceLocation';
@@ -99,7 +100,7 @@ const LocationMapPicker: React.FC<LocationMapPickerProps> = ({
     try {
       const granted = await requestLocationPermission();
       if (!granted) {
-        Alert.alert(
+        AppAlert.alert(
           'Location permission needed',
           'Allow location access to set your delivery address from where you are.',
         );
@@ -111,7 +112,7 @@ const LocationMapPicker: React.FC<LocationMapPickerProps> = ({
       mapRef.current?.animateToRegion(nextRegion, 400);
       await resolveAddress(position.latitude, position.longitude);
     } catch (error) {
-      Alert.alert('Could not get your location', error instanceof Error ? error.message : 'Please try again.');
+      AppAlert.alert('Could not get your location', error instanceof Error ? error.message : 'Please try again.');
     } finally {
       setIsLocating(false);
     }

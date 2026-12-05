@@ -1,6 +1,6 @@
 import type { NavigatorScreenParams } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import type { GoalTag, PaymentMethod, StoryItem } from '@api/types';
+import type { GoalTag, KitchenStoryGroup, PaymentMethod, StoryItem } from '@api/types';
 import type { ReelFeedType } from '@api/endpoints/reels.api';
 
 /** Screens available before sign-in. */
@@ -47,7 +47,7 @@ export type PrivateStackParamList = {
   KitchenProfile: { kitchenId: string; kitchenName?: string };
   KitchenGallery: { kitchenId: string; initialIndex?: number };
   KitchenReviews: { kitchenId: string; kitchenName?: string };
-  KitchenStoryViewer: { kitchenId: string; kitchenName: string; kitchenLogoUrl?: string | null; items: StoryItem[]; initialIndex?: number };
+  KitchenStoryViewer: { kitchenId: string; kitchenName: string; kitchenLogoUrl?: string | null; items: StoryItem[]; initialIndex?: number; groups?: KitchenStoryGroup[]; groupIndex?: number };
   ReelViewer: { reelId?: string; kitchenId?: string; feed?: ReelFeedType; cuisineId?: string };
   FavoritesHub: undefined;
   Favorites: undefined;
@@ -75,6 +75,7 @@ export type PrivateStackParamList = {
   Addresses: { selectMode?: boolean } | undefined;
   AddressForm: { addressId?: string } | undefined;
   Support: undefined;
+  WhatsNew: undefined;
   /** Bhoju, the customer food buddy chat. Open to guests too. */
   BhojuChat: undefined;
   /** Notification preferences (what to be told about). */

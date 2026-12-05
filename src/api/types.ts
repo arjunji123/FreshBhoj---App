@@ -208,6 +208,10 @@ export interface CreateSubscriptionFromPlanInput {
   deliveryTime: MealSlot;
   jainRequested?: boolean;
   specialInstructions?: string;
+  addressId?: string;
+  paymentMethod?: PaymentMethod;
+  /** `YYYY-MM-DD` */
+  startDate?: string;
 }
 
 export type CustomerSubscriptionStatus = 'PENDING' | 'ACTIVE' | 'PAUSED' | 'CANCELLED' | 'REJECTED';
@@ -577,6 +581,8 @@ export interface PriceBreakdown {
   amountToFreeDelivery: number;
   minOrderValue: number;
   freeDeliveryAbove: number;
+  /** False for a guest cart whose delivery fee / taxes the server has not quoted (yet). */
+  isQuoted?: boolean;
 }
 
 export interface Cart {
@@ -831,10 +837,12 @@ export interface SearchSuggestions {
 // ── Support ─────────────────────────────────────────────────────────────────
 
 export interface SupportContact {
-  whatsapp: { number: string; url: string };
-  email: string;
-  phone: string;
-  hours: string;
+  /** Null when the server has no WhatsApp number configured: hide the button. */
+  whatsapp: { number: string; url: string } | null;
+  email: string | null;
+  /** Null when not configured: hide the call button. */
+  phone: string | null;
+  hours: string | null;
 }
 
 export interface FaqItem {

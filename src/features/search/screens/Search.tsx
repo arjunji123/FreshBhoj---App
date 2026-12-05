@@ -41,6 +41,7 @@ import { MINI_CART_BAR_CLEARANCE } from '@components/MiniCartBar';
 import SearchFiltersSheet, { type PriceRange } from '../components/SearchFiltersSheet';
 import type { MealSortBy } from '@api/endpoints/meals.api';
 import { useTheme } from '@app/theme/useTheme';
+import { useFilterOptions } from '@features/profile/hooks/useAppConfig';
 import { useThemeStore } from '@app/theme/themeStore';
 import { EASE_OUT } from '@animations/motion';
 import SearchKitchenRail from '../components/SearchKitchenRail';
@@ -54,7 +55,7 @@ type SearchParams =
 // Local so this screen type-checks whichever navigator currently hosts it.
 type Route = RouteProp<{ Search: SearchParams }, 'Search'>;
 
-const SORTS: Array<{ key: MealSortBy; label: string }> = [
+const FALLBACK_SORTS: Array<{ key: MealSortBy; label: string }> = [
   { key: 'recommended', label: 'Recommended' },
   { key: 'protein_high', label: 'Most protein' },
   { key: 'calories_low', label: 'Fewest calories' },
@@ -98,6 +99,14 @@ const Search = () => {
   const [debounced, setDebounced] = useState(query.trim());
   const [goalTags, setGoalTags] = useState<GoalTag[]>(params?.goalTag ? [params.goalTag] : []);
   const [sortBy, setSortBy] = useState<MealSortBy>('recommended');
+  const { mealSortOptions } = useFilterOptions();
+  const SORTS = useMemo(
+    () =>
+      mealSortOptions
+        ? mealSortOptions.slice(0, 6).map((o) => ({ key: o.value as MealSortBy, label: o.label }))
+        : FALLBACK_SORTS,
+    [mealSortOptions],
+  );
   const [foodTypes, setFoodTypes] = useState<FoodType[]>([]);
   const [priceRange, setPriceRange] = useState<PriceRange>({});
   const [minProtein, setMinProtein] = useState<number | undefined>();

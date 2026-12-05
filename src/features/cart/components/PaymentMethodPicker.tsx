@@ -1,10 +1,11 @@
-import React, { useMemo } from 'react';
+import React, { useEffect, useMemo } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { Text } from '@components/ui';
 import { Banknote, CheckCircle2, CreditCard, Smartphone, Wallet } from 'lucide-react-native';
 import { formatCurrency } from '@utils/format';
 import type { PaymentMethod } from '@api/types';
 import { useWalletSummary } from '@features/wallet/hooks/useWallet';
+import { useAvailablePaymentMethods } from '@features/profile/hooks/useAppConfig';
 import { useTheme } from "@app/theme/useTheme";
 
 interface PaymentMethodPickerProps {
@@ -35,13 +36,25 @@ const PaymentMethodPicker: React.FC<PaymentMethodPickerProps> = ({ value, onChan
   // WALLET option — this picker previously showed a static "FreshBhoj
   // balance" placeholder here instead of the real number.
   const walletSummary = useWalletSummary();
+  // The server marks each method available or not (online ones only once a
+  // gateway is live). If config has not loaded, only COD is offered.
+  const available = useAvailablePaymentMethods();
+  const methods = useMemo(() => {
+    const keys = new Set(available.map((m) => m.value));
+    keys.add('COD');
+    return METHODS.filter((m) => keys.has(m.key));
+  }, [available]);
+  useEffect(() => {
+    if (!methods.some((m) => m.key === value)) onChange('COD');
+  }, [methods, value, onChange]);
+
   const walletHint = walletSummary.data
     ? `${formatCurrency(walletSummary.data.balanceRs)} available`
     : 'FreshBhoj balance';
 
   return (
     <View style={styles.container}>
-      {METHODS.map(({ key, label, hint, Icon }, index) => {
+      {methods.map(({ key, label, hint, Icon }, index) => {
         const isSelected = value === key;
         const displayHint = key === 'WALLET' ? walletHint : hint;
 

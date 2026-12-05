@@ -9,7 +9,7 @@ import { AppBar, Badge, Button, Card, Chip, EmptyState, Sheet, Skeleton, Text } 
 import type { BadgeTone, SheetHandle } from '@components/ui';
 import type { PrivateNavigation, PrivateStackParamList } from '@app/navigation/navigation.types';
 import { useFavorites } from '@features/meals/hooks/useMeals';
-import { usePauseSubscription, useResumeSubscription, useSubscriptionDetail } from '../hooks/useSubscriptions';
+import { useCancelSubscription, usePauseSubscription, useResumeSubscription, useSubscriptionDetail } from '../hooks/useSubscriptions';
 import SwapMealSheet from '../components/SwapMealSheet';
 import { useTheme } from "@app/theme/useTheme";
 
@@ -50,6 +50,7 @@ const ManageSubscription = () => {
 
   const query = useSubscriptionDetail(subscriptionId);
   const pauseSubscription = usePauseSubscription();
+  const cancelSubscription = useCancelSubscription();
   const resumeSubscription = useResumeSubscription();
   const favorites = useFavorites();
 
@@ -84,6 +85,25 @@ const ManageSubscription = () => {
         onError: (error) =>
           Alert.alert('Could not pause', error instanceof ApiError ? error.message : 'Please try again.'),
       },
+    );
+  };
+
+  const handleCancel = () => {
+    Alert.alert(
+      'Cancel this subscription?',
+      'Upcoming deliveries will stop. This cannot be undone.',
+      [
+        { text: 'Keep it', style: 'cancel' },
+        {
+          text: 'Cancel subscription',
+          style: 'destructive',
+          onPress: () =>
+            cancelSubscription.mutate(subscriptionId, {
+              onError: (error) =>
+                Alert.alert('Could not cancel', error instanceof ApiError ? error.message : 'Please try again.'),
+            }),
+        },
+      ],
     );
   };
 
@@ -137,7 +157,7 @@ const ManageSubscription = () => {
               <Text style={[theme.text.bodySmall, styles.rejectionText]}>{subscription.rejectionReason}</Text>
             ) : null}
 
-            {subscription.status === 'ACTIVE' || subscription.status === 'PAUSED' ? (
+            {subscription.status === 'ACTIVE' || subscription.status === 'PAUSED' || subscription.status === 'PENDING' ? (
               <View style={styles.actionsRow}>
                 {subscription.status === 'ACTIVE' ? (
                   <Button
@@ -148,7 +168,7 @@ const ManageSubscription = () => {
                     onPress={() => pauseSheetRef.current?.open()}
                     style={styles.actionButton}
                   />
-                ) : (
+                ) : subscription.status === 'PAUSED' ? (
                   <Button
                     title={resumeSubscription.isPending ? 'Resuming…' : 'Resume'}
                     size="sm"
@@ -157,7 +177,15 @@ const ManageSubscription = () => {
                     loading={resumeSubscription.isPending}
                     style={styles.actionButton}
                   />
-                )}
+                ) : null}
+                <Button
+                  title={cancelSubscription.isPending ? 'Cancelling…' : 'Cancel plan'}
+                  variant="ghost"
+                  size="sm"
+                  onPress={handleCancel}
+                  loading={cancelSubscription.isPending}
+                  style={styles.actionButton}
+                />
               </View>
             ) : null}
           </Card>

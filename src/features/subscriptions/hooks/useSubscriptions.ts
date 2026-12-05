@@ -34,6 +34,18 @@ export function usePauseSubscription() {
   });
 }
 
+export function useCancelSubscription() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (subscriptionId: string) => subscriptionsApi.cancel(subscriptionId),
+    onSuccess: (detail, subscriptionId) => {
+      queryClient.setQueryData(qk.subscriptions.detail(subscriptionId), detail);
+      queryClient.invalidateQueries({ queryKey: qk.subscriptions.all });
+    },
+  });
+}
+
 export function useResumeSubscription() {
   const queryClient = useQueryClient();
 

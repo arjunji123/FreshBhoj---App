@@ -66,7 +66,7 @@ const NearbyMealTile: React.FC<NearbyMealTileProps> = ({
           style={StyleSheet.absoluteFillObject}
         />
         <View style={styles.ratingSlot}>
-          <RatingPill value={meal.rating} variant="solid" />
+          <RatingPill value={meal.rating} count={meal.ratingCount} variant="solid" />
         </View>
         <View style={styles.foodType}>
           <FoodTypeDot type={meal.foodType} size={11} />

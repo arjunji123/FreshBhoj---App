@@ -53,11 +53,11 @@ export const ACTIVITY_OPTIONS: Array<{ key: Activity; label: string; hint: strin
 
 export const FIT_COPY = {
   proteinTitle: 'Protein champions',
-  proteinSubtitle: 'The most protein per plate near you',
+  proteinSubtitle: 'The most protein per plate',
   lightTitle: 'Light & lean',
   lightSubtitle: 'Under 450 kcal, still filling',
   kitchensTitle: 'Bhoj Fit kitchens',
-  kitchensSubtitle: 'Kitchens that cook for your goals',
+  kitchensSubtitle: 'Kitchens with Bhoj Fit meals',
   feedTitle: 'All Bhoj Fit meals',
 } as const;
 

@@ -6,9 +6,10 @@ import { theme } from '@app/theme/index';
 import { Button, Input, Screen } from '@components/ui';
 import { KitchenApiError } from '../api/kitchenClient';
 import { useKitchenLogout } from '../hooks/useKitchenAuth';
-import { useKitchenOnboardingStatus, useSaveKitchenDetails } from '../hooks/useKitchenPortal';
+import { useKitchenAiDraft, useKitchenOnboardingStatus, useSaveKitchenDetails } from '../hooks/useKitchenPortal';
+import { AiDraftButton, AiDraftNote, aiDraftErrorMessage } from '../components/AiDraftControls';
 import RegistrationProgressBar from '../components/RegistrationProgressBar';
-import type { KitchenType } from '../kitchenPartner.types';
+import type { AiDraftResponse, KitchenType } from '../kitchenPartner.types';
 
 const KITCHEN_TYPES: { value: KitchenType; label: string; description: string; icon: React.ElementType }[] = [
   { value: 'HOME_KITCHEN', label: 'Home kitchen', description: 'Cooked at home', icon: Home },
@@ -69,6 +70,38 @@ const KitchenRegisterKitchenDetails = () => {
   const [prepTimeMins, setPrepTimeMins] = useState('25');
   const [opensAt, setOpensAt] = useState('08:00');
   const [closesAt, setClosesAt] = useState('22:00');
+
+  const aiDraft = useKitchenAiDraft();
+  const [draftMeta, setDraftMeta] = useState<AiDraftResponse | null>(null);
+  const [draftError, setDraftError] = useState<string | null>(null);
+
+  // Fills editable fields only. Nothing is saved until the normal Continue.
+  const handleGenerate = () => {
+    if (name.trim().length < 3) {
+      Alert.alert('Add a kitchen name first', 'The AI draft uses your kitchen name, so enter it (3+ characters) and try again.');
+      return;
+    }
+    setDraftError(null);
+    aiDraft.mutate(
+      { kitchenName: name.trim(), kitchenType: kitchenType ?? undefined, language: 'en', includeMenu: false },
+      {
+        onSuccess: (draft) => {
+          const p = draft?.profile;
+          if (!p) {
+            setDraftError('The draft came back empty. You can still fill this in yourself.');
+            return;
+          }
+          if (p.tagline) setTagline(p.tagline);
+          if (p.description) setDescription(p.description);
+          if (p.prepTimeMins) setPrepTimeMins(String(p.prepTimeMins));
+          if (p.opensAt) setOpensAt(p.opensAt);
+          if (p.closesAt) setClosesAt(p.closesAt);
+          setDraftMeta(draft);
+        },
+        onError: (error) => setDraftError(aiDraftErrorMessage(error)),
+      },
+    );
+  };
 
   const handleLogout = () => {
     Alert.alert('Log out?', 'You will need your phone number to sign back in.', [
@@ -139,6 +172,14 @@ const KitchenRegisterKitchenDetails = () => {
 
         <Text style={styles.label}>Kitchen type</Text>
         <KitchenTypeGrid value={kitchenType} onChange={setKitchenType} />
+
+        <AiDraftButton
+          title="Generate tagline and description with AI"
+          loading={aiDraft.isPending}
+          onPress={handleGenerate}
+        />
+        {draftError ? <Text style={styles.draftError}>{draftError}</Text> : null}
+        {draftMeta ? <AiDraftNote draft={draftMeta} saveHint="Nothing is saved until you press Continue." /> : null}
 
         <Input
           label="Tagline (optional)"
@@ -244,6 +285,7 @@ const styles = StyleSheet.create({
   typeLabelSelected: { color: theme.colors.brand.primary },
   typeDescription: { ...theme.text.caption, color: theme.colors.text.tertiary, marginTop: 2 },
   typeDescriptionSelected: { color: theme.colors.text.secondary },
+  draftError: { ...theme.text.caption, color: theme.colors.text.danger, marginBottom: theme.spacing.paddings.md },
   hoursRow: { flexDirection: 'row', gap: theme.spacing.paddings.md },
   hoursField: { flex: 1 },
   hoursHint: { ...theme.text.caption, color: theme.colors.text.tertiary, marginTop: -theme.spacing.paddings.sm, marginBottom: theme.spacing.paddings.md },

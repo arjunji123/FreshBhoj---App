@@ -5,8 +5,8 @@ import { formatCompact } from '@utils/format';
 import { useTheme } from '@app/theme/useTheme';
 
 interface RatingPillProps {
-  value: number;
-  count?: number;
+  value?: number | null;
+  count?: number | null;
   size?: 'sm' | 'md';
   /** `solid` is the green chip on a photo; `plain` is inline text. */
   variant?: 'solid' | 'plain';
@@ -27,6 +27,24 @@ export const RatingPill: React.FC<RatingPillProps> = ({
   const iconSize = size === 'sm' ? 12 : 14;
   const textStyle = size === 'sm' ? theme.text.caption : theme.text.label;
 
+  // No reviews yet: never show a misleading "0.0".
+  const isNew = !value || value <= 0 || (typeof count === 'number' && count <= 0);
+
+  if (isNew) {
+    return (
+      <View style={[styles.pill, isSolid ? styles.solid : styles.plain, style]}>
+        <Text
+          style={[
+            textStyle,
+            { color: isSolid ? theme.colors.text.inverse : theme.colors.text.secondary },
+          ]}
+        >
+          New
+        </Text>
+      </View>
+    );
+  }
+
   return (
     <View style={[styles.pill, isSolid ? styles.solid : styles.plain, style]}>
       <Star
@@ -41,7 +59,7 @@ export const RatingPill: React.FC<RatingPillProps> = ({
           { color: isSolid ? theme.colors.text.inverse : theme.colors.text.primary },
         ]}
       >
-        {value.toFixed(1)}
+        {(value ?? 0).toFixed(1)}
       </Text>
       {typeof count === 'number' && count > 0 ? (
         <Text

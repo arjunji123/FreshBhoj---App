@@ -1,5 +1,5 @@
 import { apiClient } from '../client';
-import type { Cart, Coupon } from '../types';
+import type { Cart, Coupon, PriceBreakdown } from '../types';
 
 export interface AddCartItemInput {
   mealId: string;
@@ -34,6 +34,49 @@ export const cartApi = {
   applyCoins: () => apiClient.post<Cart>('/customer/cart/coins'),
 
   removeCoins: () => apiClient.delete<Cart>('/customer/cart/coins'),
+};
+
+/**
+ * Public price quote (`POST /cart/quote`, no auth, nothing saved). Uses the
+ * same pricing helpers the server charges with, so a guest sees the real
+ * delivery fee and tax.
+ */
+export interface CartQuoteInput {
+  kitchenId?: string;
+  items: Array<{ mealId: string; quantity?: number; customizationIds?: string[] }>;
+  couponCode?: string;
+}
+
+export interface CartQuote {
+  kitchen: {
+    id: string;
+    name: string;
+    slug: string;
+    logoUrl: string | null;
+    isVerified: boolean;
+    rating: number | null;
+    prepTimeMins: number | null;
+    isOpenNow: boolean;
+  } | null;
+  items: Array<{
+    mealId: string;
+    name: string;
+    image: string | null;
+    foodType: string;
+    quantity: number;
+    unitPrice: number;
+    lineTotal: number;
+    isAvailable: boolean;
+  }>;
+  itemCount: number;
+  coupon: { code: string | null; title: string | null; discount: number; invalidReason: string | null };
+  pricing: PriceBreakdown;
+  checkout: { canCheckout: boolean; blockers: string[] };
+  paymentsEnabled: boolean;
+}
+
+export const cartQuoteApi = {
+  quote: (input: CartQuoteInput) => apiClient.post<CartQuote>('/cart/quote', input, { skipAuth: true }),
 };
 
 export const couponsApi = {

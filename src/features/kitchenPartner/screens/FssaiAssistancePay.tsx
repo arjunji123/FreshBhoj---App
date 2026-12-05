@@ -66,7 +66,7 @@ const FssaiAssistancePay: React.FC<Props> = ({ request }) => {
         </View>
 
         <Button
-          title={confirmPayment.isPending ? 'Confirming…' : `Pay ₹${request.totalFee.toLocaleString('en-IN')} (Demo)`}
+          title={confirmPayment.isPending ? 'Confirming…' : `Pay ₹${request.totalFee.toLocaleString('en-IN')}`}
           onPress={handlePay}
           loading={confirmPayment.isPending}
           style={styles.button}

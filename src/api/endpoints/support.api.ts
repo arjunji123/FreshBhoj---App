@@ -7,10 +7,10 @@ import type {
 } from '../types';
 
 export const supportApi = {
-  contact: () => apiClient.get<SupportContact>('/support/contact'),
+  contact: () => apiClient.get<SupportContact>('/config/support', { skipAuth: true }),
 
   faqs: (category?: string) =>
-    apiClient.get<FaqItem[]>('/support/faqs', { query: { category } }),
+    apiClient.get<FaqItem[]>('/config/faqs', { query: { category } }),
 
   notificationPreferences: () =>
     apiClient.get<NotificationPreferences>('/support/notification-preferences'),

@@ -9,6 +9,7 @@ import type { Reel } from '@api/types';
 import type { PrivateNavigation } from '@app/navigation/navigation.types';
 import { useAddToCartFlow } from '@features/cart/hooks/useAddToCartFlow';
 import { useCartQuantityControls } from '@features/cart/hooks/useCart';
+import { useAuthStore } from '@features/authentication/store/authStore';
 import { useCuisines } from '@features/home/hooks/useHomeFeed';
 import { MINI_CART_BAR_CLEARANCE } from '@components/MiniCartBar';
 import { useTabBarFootprint, useTabBarScrollHandler } from '@app/navigation/private/tabBarVisibility';
@@ -17,6 +18,7 @@ import {
   recordReelShare,
   recordReelView,
   useReelFeed,
+  useSavedReels,
   useToggleReelLike,
 } from '../hooks/useReels';
 import { useTheme } from "@app/theme/useTheme";
@@ -38,17 +40,36 @@ const FoodFeed = () => {
   const tabBarFootprint = useTabBarFootprint();
   const [cuisineId, setCuisineId] = useState<string | undefined>(undefined);
   const [muted, setMuted] = useState(true);
+  const [showSaved, setShowSaved] = useState(false);
+  const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
 
   const cuisinesQuery = useCuisines();
-  const query = useReelFeed('for_you', undefined, cuisineId);
+  const feedQuery = useReelFeed('for_you', undefined, cuisineId);
+  const savedQuery = useSavedReels();
   const toggleLike = useToggleReelLike();
   const { addToCart, conflictDialog } = useAddToCartFlow();
   const { getQuantity, changeQuantity } = useCartQuantityControls();
 
   const reels = useMemo(
-    () => query.data?.pages.flatMap((page) => page.items) ?? [],
-    [query.data],
+    () =>
+      showSaved
+        ? savedQuery.data?.items ?? []
+        : feedQuery.data?.pages.flatMap((page) => page.items) ?? [],
+    [showSaved, savedQuery.data, feedQuery.data],
   );
+
+  // Same screen, two sources: the For You feed, or the reels the user saved.
+  const query = showSaved
+    ? {
+        isLoading: savedQuery.isLoading,
+        isError: savedQuery.isError,
+        isRefetching: savedQuery.isRefetching,
+        isFetchingNextPage: false,
+        hasNextPage: false,
+        fetchNextPage: () => undefined,
+        refetch: savedQuery.refetch,
+      }
+    : feedQuery;
 
   const viewabilityConfig = useRef({ itemVisiblePercentThreshold: 60 }).current;
   const onViewableItemsChanged = useRef(
@@ -106,13 +127,14 @@ const FoodFeed = () => {
       </AppGradient>
 
       <ChipRow style={styles.chipRow}>
-        <Chip label="All" selected={!cuisineId} onPress={() => setCuisineId(undefined)} />
+        <Chip label="All" selected={!cuisineId && !showSaved} onPress={() => { setShowSaved(false); setCuisineId(undefined); }} />
+        {isAuthenticated ? <Chip label="Saved" selected={showSaved} onPress={() => setShowSaved(true)} /> : null}
         {(cuisinesQuery.data ?? []).map((cuisine) => (
           <Chip
             key={cuisine.id}
             label={cuisine.name}
-            selected={cuisineId === cuisine.id}
-            onPress={() => setCuisineId(cuisine.id)}
+            selected={!showSaved && cuisineId === cuisine.id}
+            onPress={() => { setShowSaved(false); setCuisineId(cuisine.id); }}
           />
         ))}
       </ChipRow>
@@ -159,9 +181,11 @@ const FoodFeed = () => {
           ListEmptyComponent={
             <EmptyState
               icon={<Clapperboard size={36} color={theme.colors.primary[600]} strokeWidth={1.8} />}
-              title="No reels yet"
+              title={showSaved ? 'No saved reels' : 'No reels yet'}
               description={
-                cuisineId
+                showSaved
+                  ? 'Tap the bookmark on a reel to keep it here.'
+                  : cuisineId
                   ? 'Nothing in this cuisine right now — try another filter.'
                   : 'Our kitchens are filming. Check back shortly.'
               }

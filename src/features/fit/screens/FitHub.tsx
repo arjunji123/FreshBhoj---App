@@ -146,7 +146,7 @@ const FitHub = () => {
           <Animated.View entering={enterRise(1)} style={styles.section}>
             <FitSectionHeader
               title="Best pick for you"
-              subtitle={targets ? 'Most protein within the calories you have left' : 'Highest protein near you'}
+              subtitle={targets ? 'Most protein within the calories you have left' : 'Highest protein on the menu'}
             />
             <BestPick
               meal={bestMeal}

@@ -5,13 +5,14 @@ import { Button, Sheet, type SheetHandle } from '@components/ui';
 import FoodTypeDot from '@components/ui/FoodTypeDot';
 import type { FoodType, GoalTag, GoalTagOption } from '@api/types';
 import type { MealSortBy } from '@api/endpoints/meals.api';
+import { useFilterOptions } from '@features/profile/hooks/useAppConfig';
 
 export interface PriceRange {
   minPrice?: number;
   maxPrice?: number;
 }
 
-const SORTS: Array<{ key: MealSortBy; label: string }> = [
+const FALLBACK_SORTS: Array<{ key: MealSortBy; label: string }> = [
   { key: 'recommended', label: 'Recommended' },
   { key: 'rating', label: 'Top rated' },
   { key: 'protein_high', label: 'Most protein' },
@@ -30,7 +31,7 @@ const PRICE_RANGES: Array<{ label: string; range: PriceRange }> = [
 const PROTEIN_OPTIONS = [15, 25, 35];
 const CALORIE_OPTIONS = [400, 600, 800];
 
-const FOOD_TYPES: Array<{ key: FoodType; label: string }> = [
+const FALLBACK_FOOD_TYPES: Array<{ key: FoodType; label: string }> = [
   { key: 'VEG', label: 'Veg' },
   { key: 'NON_VEG', label: 'Non-Veg' },
   { key: 'EGG', label: 'Egg' },
@@ -87,6 +88,21 @@ const SearchFiltersSheet = forwardRef<SheetHandle, SearchFiltersSheetProps>(
   ) => {
     const theme = useTheme();
     const styles = useMemo(() => createStyles(theme), [theme]);
+    const options = useFilterOptions();
+    const SORTS = useMemo(
+      () =>
+        options.mealSortOptions
+          ? options.mealSortOptions.map((o) => ({ key: o.value as MealSortBy, label: o.label }))
+          : FALLBACK_SORTS,
+      [options.mealSortOptions],
+    );
+    const FOOD_TYPES = useMemo(
+      () =>
+        options.foodTypes
+          ? options.foodTypes.map((o) => ({ key: o.value as FoodType, label: o.label }))
+          : FALLBACK_FOOD_TYPES,
+      [options.foodTypes],
+    );
     return (
     <Sheet ref={ref} eyebrow="Filter & sort" title="Find your meal" heightRatio={0.88}>
       <ScrollView

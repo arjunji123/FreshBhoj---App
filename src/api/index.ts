@@ -22,5 +22,6 @@ export * from './endpoints/paymentMethods.api';
 export * from './endpoints/notifications.api';
 export * from './endpoints/orderChat.api';
 export * from './endpoints/legal.api';
+export * from './endpoints/config.api';
 
 export type * from './types';

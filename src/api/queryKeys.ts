@@ -6,6 +6,7 @@
  * cannot silently miss a key that a screen spelled differently.
  */
 export const qk = {
+  config: ['config'] as const,
   home: {
     feed: ['home', 'feed'] as const,
     suggestions: ['home', 'suggestions'] as const,

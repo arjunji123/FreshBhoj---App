@@ -79,7 +79,7 @@ const FssaiAssistanceChoice: React.FC<Props> = ({ previousRequest, onGetAssistan
             <ShieldCheck size={18} color={theme.colors.brand.primary} />
             <View style={styles.optionTextWrap}>
               <Text style={styles.optionTitle}>Get FSSAI assistance</Text>
-              <Text style={styles.optionSubtitle}>FreshBhoj handles the government registration for you — ₹1,500 all-in.</Text>
+              <Text style={styles.optionSubtitle}>FreshBhoj handles the government registration for you.</Text>
             </View>
           </View>
         </Card>

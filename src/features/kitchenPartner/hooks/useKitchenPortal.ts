@@ -30,6 +30,7 @@ import {
   UpsertMealInput,
 } from '../api/kitchenPortal.api';
 import type {
+  AiDraftRequest,
   CampaignStatus,
   CampaignSuggestionStatus,
   CreateSubscriptionPlanInput,
@@ -54,6 +55,7 @@ const kitchenKeys = {
   orderDetail: (id: string) => ['kitchen', 'orders', 'detail', id] as const,
   menu: ['kitchen', 'menu'] as const,
   cuisines: ['kitchen', 'cuisines'] as const,
+  categories: ['kitchen', 'categories'] as const,
   stories: ['kitchen', 'stories'] as const,
   reels: ['kitchen', 'reels'] as const,
   fssaiAssistance: ['kitchen', 'fssaiAssistance'] as const,
@@ -175,6 +177,11 @@ export function useSetAcceptingOrders() {
   });
 }
 
+/** Generates a reviewable draft; never saves. Callers must treat failure as non-fatal. */
+export function useKitchenAiDraft() {
+  return useMutation({ mutationFn: (input: AiDraftRequest) => kitchenProfileApi.aiDraft(input) });
+}
+
 export function useUpdateKitchenProfile() {
   const queryClient = useQueryClient();
   return useMutation({
@@ -271,6 +278,10 @@ export function useDeleteMeal() {
 /** Cuisine catalog — static for a session, so cache it for a long while. */
 export function useCuisineOptions() {
   return useQuery({ queryKey: kitchenKeys.cuisines, queryFn: kitchenMenuApi.cuisines, staleTime: 30 * 60_000 });
+}
+
+export function useCategoryOptions() {
+  return useQuery({ queryKey: kitchenKeys.categories, queryFn: kitchenMenuApi.categories, staleTime: 30 * 60_000 });
 }
 
 export function useAnalyzeMeal() {

@@ -1,8 +1,13 @@
 import React, { useRef, useState, useMemo } from 'react';
-import { Alert, StyleSheet, Text, View } from 'react-native';
+import { Alert, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useNavigation } from '@react-navigation/native';
+import dayjs from 'dayjs';
 import { formatCurrency } from '@utils/format';
 import { ApiError } from '@api';
-import type { CreateSubscriptionFromPlanInput, FoodType, MealSlot, SubscriptionPlan } from '@api/types';
+import type { CreateSubscriptionFromPlanInput, FoodType, MealSlot, PaymentMethod, SubscriptionPlan } from '@api/types';
+import type { PrivateNavigation } from '@app/navigation/navigation.types';
+import PaymentMethodPicker from '@features/cart/components/PaymentMethodPicker';
+import { useDefaultAddress } from '@features/profile/hooks/useProfile';
 import { Badge, Button, Card, Chip, ChipRow, Sheet, SummaryRow } from '@components/ui';
 import type { SheetHandle } from '@components/ui';
 import { useSubscribeToPlan } from '../hooks/useKitchens';
@@ -39,6 +44,11 @@ const SubscriptionPlanCard: React.FC<SubscriptionPlanCardProps> = ({ plan, kitch
   const [slot, setSlot] = useState<MealSlot | null>(null);
   const sheetRef = useRef<SheetHandle>(null);
   const subscribe = useSubscribeToPlan();
+  const navigation = useNavigation<PrivateNavigation>();
+  const { data: defaultAddress } = useDefaultAddress();
+  const [startDate, setStartDate] = useState(() => dayjs().format('YYYY-MM-DD'));
+  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('COD');
+  const dateOptions = useMemo(() => Array.from({ length: 5 }).map((_, i) => dayjs().add(i, 'day')), []);
 
   const canSubscribe = Boolean(dietKey) && Boolean(slot);
   const isJainPick = dietKey === JAIN_KEY;
@@ -59,12 +69,22 @@ const SubscriptionPlanCard: React.FC<SubscriptionPlanCardProps> = ({ plan, kitch
 
   const handleConfirm = () => {
     if (!slot || !dietKey) return;
+    if (!defaultAddress) {
+      Alert.alert('Add a delivery address', 'We need an address to deliver your meals.', [
+        { text: 'Not now', style: 'cancel' },
+        { text: 'Add address', onPress: () => { sheetRef.current?.close(); navigation.navigate('AddressForm'); } },
+      ]);
+      return;
+    }
 
     const input: CreateSubscriptionFromPlanInput = {
       kitchenId,
       planId: plan.id,
       foodType: resolveFoodType(),
       deliveryTime: slot,
+      addressId: defaultAddress.id,
+      paymentMethod,
+      startDate,
       ...(plan.jainAvailable ? { jainRequested: isJainPick } : {}),
     };
 
@@ -118,11 +138,31 @@ const SubscriptionPlanCard: React.FC<SubscriptionPlanCardProps> = ({ plan, kitch
 
       <Button title="Subscribe Now" onPress={handleOpenSummary} disabled={!canSubscribe} style={styles.subscribeButton} />
 
-      <Sheet ref={sheetRef} title="Confirm your subscription" eyebrow={plan.name} heightRatio={0.6}>
-        <View style={styles.sheetBody}>
+      <Sheet ref={sheetRef} title="Confirm your subscription" eyebrow={plan.name} heightRatio={0.9}>
+        <ScrollView contentContainerStyle={styles.sheetBody} showsVerticalScrollIndicator={false}>
           <SummaryRow label="Diet" value={isJainPick ? 'Jain' : dietKey ? DIET_LABEL[dietKey as FoodType] : '—'} />
           <SummaryRow label="Delivery slot" value={slot ? SLOT_LABEL[slot] : '—'} />
           <SummaryRow label="Meals per day" value={String(plan.mealsPerDay)} />
+          <SummaryRow
+            label="Deliver to"
+            value={defaultAddress ? [defaultAddress.line1, defaultAddress.locality].filter(Boolean).join(', ') : 'No address saved'}
+          />
+          <Text style={[theme.text.label, styles.sectionLabel]}>Start date</Text>
+          <ChipRow style={styles.chipRow}>
+            {dateOptions.map((date) => {
+              const iso = date.format('YYYY-MM-DD');
+              return (
+                <Chip
+                  key={iso}
+                  label={date.isSame(dayjs(), 'day') ? 'Today' : date.format('ddd, D MMM')}
+                  selected={startDate === iso}
+                  onPress={() => setStartDate(iso)}
+                />
+              );
+            })}
+          </ChipRow>
+          <Text style={[theme.text.label, styles.sectionLabel]}>Payment method</Text>
+          <PaymentMethodPicker value={paymentMethod} onChange={setPaymentMethod} />
           <SummaryRow label="Billing" value={`${formatCurrency(plan.priceRs)} / ${plan.billingCycle === 'WEEKLY' ? 'week' : 'month'}`} tone="total" />
 
           <Text style={[theme.text.bodySmall, styles.sheetHint]}>
@@ -135,7 +175,7 @@ const SubscriptionPlanCard: React.FC<SubscriptionPlanCardProps> = ({ plan, kitch
             loading={subscribe.isPending}
             style={styles.sheetSubmit}
           />
-        </View>
+        </ScrollView>
       </Sheet>
     </Card>
   );

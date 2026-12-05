@@ -41,7 +41,22 @@ export class ApiError extends Error {
 
   /** The cart's "items from another kitchen" conflict. */
   get isKitchenConflict(): boolean {
-    return this.statusCode === 409 && this.code === 'CART_KITCHEN_CONFLICT';
+    return (this.statusCode === 409 || this.statusCode === 400) && this.code === 'CART_KITCHEN_CONFLICT';
+  }
+
+  /** `400 PAYMENTS_DISABLED` — online payment is not live yet. */
+  get isPaymentsDisabled(): boolean {
+    return this.code === 'PAYMENTS_DISABLED';
+  }
+
+  /** `429 RATE_LIMITED` (e.g. OTP lockout); seconds until the caller may retry, when known. */
+  get isRateLimited(): boolean {
+    return this.statusCode === 429;
+  }
+
+  get retryAfterSeconds(): number | undefined {
+    const n = Number(this.payload?.retryAfterSeconds);
+    return Number.isFinite(n) && n > 0 ? n : undefined;
   }
 }
 

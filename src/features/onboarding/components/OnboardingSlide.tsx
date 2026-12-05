@@ -1,19 +1,20 @@
-import { View, Text, StyleSheet, ImageSourcePropType, Pressable, useWindowDimensions } from 'react-native';
+import { View, Text, StyleSheet, Pressable } from 'react-native';
 import React, { useMemo } from 'react';
-import { ArrowRight } from 'lucide-react-native';
+import { ArrowRight, Check } from 'lucide-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Animated, { FadeIn, FadeInDown } from 'react-native-reanimated';
-import AppGradient from '@components/AppGradient';
 import PressableScale from '@animations/PressableScale';
 import { useTheme } from '@app/theme/useTheme';
+import OnboardingHero, { OnboardingHeroKind } from './OnboardingHero';
 
 export interface OnboardingItem {
     id: string;
+    hero: OnboardingHeroKind;
     eyebrow: string;
     title: string;
     description: string;
-    /** Real food photograph, shown full-bleed behind the copy. */
-    photo: ImageSourcePropType;
+    /** Three very short feature bullets. */
+    points: string[];
     ctaLabel: string;
 }
 
@@ -32,34 +33,15 @@ const OnboardingSlide = ({ item, itemIndex, totalSlides, onPrimaryPress, onBackP
     const theme = useTheme();
     const styles = useMemo(() => createStyles(theme), [theme]);
     const insets = useSafeAreaInsets();
-    const { width, height } = useWindowDimensions();
     const isLast = itemIndex === totalSlides - 1;
 
     return (
         <View style={styles.container}>
-            <Animated.Image
-                key={item.id}
-                entering={FadeIn.duration(350)}
-                source={item.photo}
-                style={{ position: 'absolute', width, height }}
-                resizeMode="cover"
-            />
-            {/* Top scrim keeps the logo/Skip legible; bottom scrim carries the copy. */}
-            <AppGradient
-                colors={['rgba(6,18,12,0.55)', 'rgba(6,18,12,0)']}
-                direction="vertical"
-                style={[styles.scrimTop, { height: 160 + insets.top }]}
-                pointerEvents="none"
-            />
-            <AppGradient
-                colors={['rgba(6,18,12,0)', 'rgba(6,18,12,0.72)', 'rgba(6,18,12,0.96)']}
-                locations={[0, 0.5, 1]}
-                direction="vertical"
-                style={styles.scrimBottom}
-                pointerEvents="none"
-            />
+            <Animated.View key={`${item.id}-hero`} entering={FadeIn.duration(350)} style={styles.hero}>
+                <OnboardingHero kind={item.hero} />
+            </Animated.View>
 
-            <View style={[styles.topBar, { paddingTop: insets.top + 12 }]}>
+            <View style={[styles.topBar, { paddingTop: insets.top + 12 }]} pointerEvents="box-none">
                 <Text style={styles.logo}>FreshBhoj</Text>
                 {!isLast ? (
                     <Pressable onPress={onSkipPress} hitSlop={12} accessibilityRole="button" accessibilityLabel="Skip">
@@ -68,13 +50,21 @@ const OnboardingSlide = ({ item, itemIndex, totalSlides, onPrimaryPress, onBackP
                 ) : null}
             </View>
 
-            <View style={[styles.bottom, { paddingBottom: Math.max(insets.bottom, 16) + 20 }]}>
+            <View style={[styles.sheet, { paddingBottom: Math.max(insets.bottom, 16) + 12 }]}>
                 <Animated.View key={`${item.id}-copy`} entering={FadeInDown.duration(380)}>
                     <View style={styles.eyebrowPill}>
                         <Text style={styles.eyebrowText}>{item.eyebrow}</Text>
                     </View>
                     <Text style={styles.title}>{item.title}</Text>
                     <Text style={styles.description}>{item.description}</Text>
+                    <View style={styles.points}>
+                        {item.points.map((p) => (
+                            <View key={p} style={styles.point}>
+                                <View style={styles.tick}><Check size={11} color="#FFFFFF" strokeWidth={3.4} /></View>
+                                <Text style={styles.pointText}>{p}</Text>
+                            </View>
+                        ))}
+                    </View>
                 </Animated.View>
 
                 <View style={styles.footer}>
@@ -103,51 +93,43 @@ const OnboardingSlide = ({ item, itemIndex, totalSlides, onPrimaryPress, onBackP
 };
 
 const createStyles = (theme: ReturnType<typeof useTheme>) => StyleSheet.create({
-    container: { flex: 1, backgroundColor: '#06120C' },
-    scrimTop: { position: 'absolute', top: 0, left: 0, right: 0 },
-    scrimBottom: { position: 'absolute', bottom: 0, left: 0, right: 0, height: '62%' },
+    container: { flex: 1, backgroundColor: theme.colors.background },
+    hero: { flex: 1 },
     topBar: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-        paddingHorizontal: 24,
+        position: 'absolute', top: 0, left: 0, right: 0,
+        flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 24,
     },
     logo: {
         fontFamily: theme.typography.fontFamilies.medievalSharp,
-        fontSize: 30,
-        color: '#FFFFFF',
-        textShadowColor: 'rgba(0,0,0,0.35)',
-        textShadowOffset: { width: 0, height: 2 },
-        textShadowRadius: 8,
+        fontSize: 30, color: '#FFFFFF',
+        textShadowColor: 'rgba(0,0,0,0.25)', textShadowOffset: { width: 0, height: 2 }, textShadowRadius: 8,
     },
-    skip: { color: 'rgba(255,255,255,0.9)', fontSize: 15, fontWeight: '700' },
-    bottom: { flex: 1, justifyContent: 'flex-end', paddingHorizontal: 24 },
+    skip: { color: 'rgba(255,255,255,0.95)', fontSize: 15, fontWeight: '700' },
+    sheet: {
+        marginTop: -28,
+        borderTopLeftRadius: 32, borderTopRightRadius: 32,
+        backgroundColor: theme.colors.background,
+        paddingHorizontal: 24, paddingTop: 22,
+    },
     eyebrowPill: {
-        alignSelf: 'flex-start',
-        paddingHorizontal: 12,
-        paddingVertical: 6,
-        borderRadius: 999,
-        backgroundColor: 'rgba(52,201,138,0.2)',
-        borderWidth: 1,
-        borderColor: 'rgba(52,201,138,0.55)',
-        marginBottom: 14,
+        alignSelf: 'flex-start', paddingHorizontal: 12, paddingVertical: 5, borderRadius: 999,
+        backgroundColor: theme.colors.surface.brandWash, marginBottom: 10,
     },
-    eyebrowText: { color: '#7DE3B2', fontSize: 12, fontWeight: '800', letterSpacing: 0.4 },
-    title: { color: '#FFFFFF', fontSize: 34, lineHeight: 40, fontWeight: '800', letterSpacing: -0.6 },
-    description: { color: 'rgba(255,255,255,0.82)', fontSize: 16, lineHeight: 24, marginTop: 12 },
-    footer: { marginTop: 28, gap: 22 },
+    eyebrowText: { color: theme.colors.text.brand, fontSize: 12, fontWeight: '800', letterSpacing: 0.3 },
+    title: { color: theme.colors.text.primary, fontSize: 27, lineHeight: 33, fontWeight: '800', letterSpacing: -0.5 },
+    description: { color: theme.colors.text.secondary, fontSize: 15, lineHeight: 22, marginTop: 8 },
+    points: { marginTop: 14, gap: 8 },
+    point: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+    tick: { width: 18, height: 18, borderRadius: 9, backgroundColor: theme.colors.primary[600], alignItems: 'center', justifyContent: 'center' },
+    pointText: { color: theme.colors.text.primary, fontSize: 14, fontWeight: '600' },
+    footer: { marginTop: 20, gap: 16 },
     dots: { flexDirection: 'row', gap: 6 },
-    dot: { width: 7, height: 7, borderRadius: 4, backgroundColor: 'rgba(255,255,255,0.35)' },
-    dotActive: { width: 26, backgroundColor: '#34C98A' },
+    dot: { width: 7, height: 7, borderRadius: 4, backgroundColor: theme.colors.borders.subtle },
+    dotActive: { width: 26, backgroundColor: theme.colors.primary[600] },
     actions: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-    back: { color: 'rgba(255,255,255,0.85)', fontSize: 15, fontWeight: '700', paddingVertical: 12 },
+    back: { color: theme.colors.text.secondary, fontSize: 15, fontWeight: '700', paddingVertical: 12 },
     cta: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: 10,
-        paddingHorizontal: 28,
-        height: 56,
-        borderRadius: 28,
+        flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 28, height: 56, borderRadius: 28,
         backgroundColor: theme.colors.primary[600],
     },
     ctaText: { color: '#FFFFFF', fontSize: 17, fontWeight: '800' },

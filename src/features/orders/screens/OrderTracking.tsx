@@ -38,7 +38,7 @@ const OrderTracking = () => {
     if (!tracking) return;
     Share.share({
       message:
-        `My FreshBhoj order from ${tracking.kitchen.name} is on its way! ` +
+        `My FreshBhoj order from ${tracking.kitchen.name}. ` +
         `Status: ${tracking.statusLabel ?? tracking.status.replace(/_/g, ' ')}\n` +
         `https://freshbhoj.com/track/${tracking.orderNumber}`,
     }).catch(() => undefined);
@@ -168,7 +168,7 @@ const OrderTracking = () => {
                 {tracking.kitchen.name}
               </Text>
               <Text style={[theme.text.caption, styles.kitchenMeta]}>
-                ★ {tracking.kitchen.rating?.toFixed(1)} · {tracking.kitchen.locality}
+                {[tracking.kitchen.rating && tracking.kitchen.rating > 0 ? `★ ${tracking.kitchen.rating.toFixed(1)}` : 'New', tracking.kitchen.locality].filter(Boolean).join(' · ')}
               </Text>
             </View>
 

@@ -1,10 +1,10 @@
 import React, { useMemo } from 'react';
 import { Image, StyleSheet, Text, View } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
-import { ArrowRight, Beef, Flame } from 'lucide-react-native';
+import { ArrowRight } from 'lucide-react-native';
 import PressableScale from '@animations/PressableScale';
 import { useTheme } from '@app/theme/useTheme';
-import { FIT, MACRO_COLORS } from '@features/fit/fit.constants';
+import { FIT } from '@features/fit/fit.constants';
 
 const FIT_PHOTO = require('../../../../assets/images/photos/bowl.jpg');
 
@@ -33,14 +33,6 @@ const FitAdBanner: React.FC<FitAdBannerProps> = ({ onPress }) => {
           </View>
         </View>
         <View style={styles.art}>
-          <View style={[styles.chip, styles.chipTop]}>
-            <Beef size={13} color={MACRO_COLORS.protein} strokeWidth={2.6} />
-            <Text style={styles.chipText}>32g</Text>
-          </View>
-          <View style={[styles.chip, styles.chipBottom]}>
-            <Flame size={13} color={MACRO_COLORS.kcal} strokeWidth={2.6} />
-            <Text style={styles.chipText}>420</Text>
-          </View>
           <Image source={FIT_PHOTO} style={styles.photo} resizeMode="cover" />
         </View>
       </LinearGradient>
@@ -63,8 +55,4 @@ const createStyles = (theme: ReturnType<typeof useTheme>) =>
     ctaText: { color: FIT.forest, fontSize: 13, fontWeight: '800' },
     art: { width: 112, height: 120, alignItems: 'center', justifyContent: 'center' },
     photo: { width: 108, height: 108, borderRadius: 54, borderWidth: 3, borderColor: FIT.lime },
-    chipTop: { top: 0, right: 0 },
-    chipBottom: { bottom: 0, left: -6 },
-    chip: { position: 'absolute', zIndex: 2, flexDirection: 'row', alignItems: 'center', gap: 3, paddingHorizontal: 7, paddingVertical: 4, borderRadius: theme.radius.pill, backgroundColor: '#FFFFFF' },
-    chipText: { color: '#0D1E19', fontSize: 11, fontWeight: '800' },
   });

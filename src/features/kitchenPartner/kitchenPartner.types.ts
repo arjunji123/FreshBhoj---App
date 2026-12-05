@@ -783,3 +783,51 @@ export interface PremiumSubscription {
   autoRenew: boolean;
   features: PremiumFeatures;
 }
+
+
+// ── AI draft (POST /partner/profile/ai-draft) ─────────────────────────────
+// Never saves anything; every field is a suggestion the kitchen reviews.
+
+export interface AiDraftRequest {
+  kitchenName: string;
+  cuisine?: string;
+  kitchenType?: KitchenType;
+  city?: string;
+  area?: string;
+  notes?: string;
+  language?: 'en' | 'hi' | 'hinglish';
+  includeMenu?: boolean;
+}
+
+export interface AiDraftMeal {
+  name: string;
+  description?: string;
+  images: string[];
+  price: number;
+  foodType: string;
+  isJainAvailable?: boolean;
+  categorySlug?: string;
+  cuisineSlug?: string;
+  slots?: string[];
+  prepTimeMins?: number;
+  isAvailable?: boolean;
+}
+
+export interface AiDraftResponse {
+  /** `TEMPLATE` means the AI was unavailable and a generic starter was returned. */
+  source: 'AI' | 'TEMPLATE' | string;
+  notice?: string | null;
+  profile?: {
+    tagline?: string;
+    description?: string;
+    cuisineSlugs?: string[];
+    specialities?: string[];
+    prepTimeMins?: number;
+    opensAt?: string;
+    closesAt?: string;
+  };
+  operatingHours?: unknown[];
+  suggestions?: Record<string, number>;
+  menu?: Array<{ meal: AiDraftMeal; priceRange?: { minRs: number; maxRs: number } }>;
+  disclaimer?: string;
+}

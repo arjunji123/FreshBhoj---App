@@ -1,8 +1,8 @@
 import React, { useCallback, useState, useMemo } from 'react';
+import { friendlyApiError } from '@utils/apiErrors';
 import { Dimensions, StyleSheet, View } from 'react-native';
 import { useFocusEffect, useNavigation, useRoute } from '@react-navigation/native';
 import { StatusBar } from 'react-native';
-import { ApiError } from '@api';
 import OTPHeader from '../components/OTPHeader';
 import OTPInputSection from '../components/OTPInputSection';
 import { AUTH_VALUES } from '../auth.constants';
@@ -56,7 +56,7 @@ const OTPScreen = () => {
         {
           onError: (error) =>
             setErrorMessage(
-              error instanceof ApiError ? error.message : 'We could not verify that code. Please try again.',
+              friendlyApiError(error, 'We could not verify that code. Please try again.'),
             ),
         },
       );
@@ -86,9 +86,7 @@ const OTPScreen = () => {
         },
         onError: (error) => {
           setErrorMessage(
-            error instanceof ApiError
-              ? error.message
-              : 'We could not verify that code. Please try again.',
+            friendlyApiError(error, 'We could not verify that code. Please try again.'),
           );
         },
       },

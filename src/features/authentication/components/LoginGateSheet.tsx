@@ -1,8 +1,8 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { friendlyApiError } from '@utils/apiErrors';
 import { StyleSheet, Text, View } from 'react-native';
 import { Sheet, type SheetHandle } from '@components/ui';
 import GradientButton from '@components/GradientButton';
-import { ApiError } from '@api';
 import { AUTH_COPY } from '../auth.constants';
 import { phoneNumberSchema } from '../auth.types';
 import { useSendOtp, useVerifyOtp } from '../hooks/useAuth';
@@ -10,7 +10,6 @@ import { useAuthStore } from '../store/authStore';
 import { useAuthGateStore } from '../store/authGateStore';
 import LoginPhoneInput from './LoginPhoneInput';
 import OTPInputSection from './OTPInputSection';
-import SocialLogin from './SocialLogin';
 import { useTheme } from "@app/theme/useTheme";
 
 type Step = 'phone' | 'otp';
@@ -66,7 +65,7 @@ const LoginGateSheet = () => {
     sendOtp.mutate(phoneNumber, {
       onSuccess: () => setStep('otp'),
       onError: (error) =>
-        setErrorMessage(error instanceof ApiError ? error.message : 'We could not send the code. Please try again.'),
+        setErrorMessage(friendlyApiError(error, 'We could not send the code. Please try again.')),
     });
   };
 
@@ -92,7 +91,7 @@ const LoginGateSheet = () => {
           }
         },
         onError: (error) =>
-          setErrorMessage(error instanceof ApiError ? error.message : 'We could not verify that code. Please try again.'),
+          setErrorMessage(friendlyApiError(error, 'We could not verify that code. Please try again.')),
       },
     );
   };
@@ -129,7 +128,6 @@ const LoginGateSheet = () => {
             locations={theme.colors.defaultLocations}
           />
 
-          <SocialLogin />
         </View>
       ) : (
         <OTPInputSection

@@ -16,6 +16,7 @@ import {
   useUploadFssaiLicenceDocument,
   useUploadOnboardingDocument,
 } from '../hooks/useKitchenPortal';
+import { usePaymentsEnabled } from '@features/profile/hooks/useAppConfig';
 import RegistrationProgressBar from '../components/RegistrationProgressBar';
 import type { DocumentStatus, KitchenDocumentType } from '../kitchenPartner.types';
 
@@ -32,6 +33,7 @@ const KitchenRegisterDocuments = () => {
   const navigation = useNavigation<KitchenPartnerNavigation>();
   const insets = useSafeAreaInsets();
   const onboarding = useKitchenOnboardingStatus();
+  const paymentsEnabled = usePaymentsEnabled();
   const upload = useKitchenUpload();
   const registerDocument = useUploadOnboardingDocument();
   const fssaiUpload = useUploadFssaiLicenceDocument();
@@ -167,9 +169,9 @@ const KitchenRegisterDocuments = () => {
           hint="PDF or photo of your FSSAI registration certificate"
           doc={findDoc('FSSAI')}
           isUploading={pendingSlot === 'FSSAI'}
-          onPress={findDoc('FSSAI') ? handlePickFssai : () => navigation.navigate('FssaiAssistance')}
+          onPress={findDoc('FSSAI') || !paymentsEnabled ? handlePickFssai : () => navigation.navigate('FssaiAssistance')}
         />
-        {!findDoc('FSSAI') ? (
+        {!findDoc('FSSAI') && paymentsEnabled ? (
           <Text style={styles.fssaiAssistHint}>
             Don&apos;t have an FSSAI licence yet? Tap above and FreshBhoj can register one for you.
           </Text>

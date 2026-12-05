@@ -48,6 +48,9 @@ export const subscriptionsApi = {
       days ? { days } : undefined,
     ),
 
+  cancel: (id: string) =>
+    apiClient.post<CustomerSubscriptionDetail>(`/customer/subscriptions/${id}/cancel`),
+
   resume: (id: string) =>
     apiClient.post<CustomerSubscriptionDetail>(`/customer/subscriptions/${id}/resume`),
 

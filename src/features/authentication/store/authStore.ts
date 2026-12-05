@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 import { mmkvZustandStorage } from '@utils/mmkvStorage';
-import { queryClient, setSessionExpiredHandler, tokenStore } from '@api';
+import { addressesApi, queryClient, setSessionExpiredHandler, tokenStore } from '@api';
 import { mergeGuestCartIntoAccount } from '@features/cart/store/guestCartStore';
 import { AuthStoreState } from '../auth.types';
 
@@ -19,10 +19,39 @@ const initialAuthState = {
 		latitude: 0,
 		longitude: 0,
 		locality: '',
-		city: 'Jaipur',
+		city: '',
 		pincode: '',
 	},
 };
+
+type RestoredLocation = NonNullable<AuthStoreState['location']>;
+
+async function restoreLocation(user: AuthStoreState['user']): Promise<Partial<RestoredLocation> | null> {
+	try {
+		const address = await addressesApi.getDefault();
+		if (address?.latitude != null && address?.longitude != null) {
+			return {
+				address: [address.line1, address.locality, address.city].filter(Boolean).join(', '),
+				latitude: address.latitude,
+				longitude: address.longitude,
+				locality: address.locality ?? '',
+				city: address.city ?? '',
+				pincode: address.pincode ?? '',
+			};
+		}
+	} catch {
+		// Fall through to the profile's own location.
+	}
+	if (user?.latitude != null && user?.longitude != null) {
+		return {
+			address: user.address ?? '',
+			latitude: user.latitude,
+			longitude: user.longitude,
+			city: user.city ?? '',
+		};
+	}
+	return null;
+}
 
 export const useAuthStore = create<AuthStoreState>()(
 	persist(
@@ -44,7 +73,12 @@ export const useAuthStore = create<AuthStoreState>()(
 				// render as authenticated, so the first fetch already has it — no
 				// empty-cart flash, and nothing needs clearing.
 				await mergeGuestCartIntoAccount();
+				// The delivery location is persisted on the phone only; after a
+				// re-login restore it from the saved default address (or the
+				// profile's own coordinates) so Home does not ask again.
+				const restored = await restoreLocation(user);
 				set({
+					...(restored ? { location: { ...useAuthStore.getState().location, ...restored } } : {}),
 					user,
 					phoneNumber: user.phone?.replace('+91', '') ?? '',
 					fullName: user.fullName ?? '',

@@ -32,7 +32,8 @@ const BillSummary: React.FC<BillSummaryProps> = ({ pricing, couponCode, title = 
     </View>
   );
 
-  const toFreeDelivery = pricing.freeDeliveryApplied ? 0 : pricing.amountToFreeDelivery;
+  const isQuoted = pricing.isQuoted !== false;
+  const toFreeDelivery = !isQuoted ? 0 : pricing.freeDeliveryApplied ? 0 : pricing.amountToFreeDelivery;
   const freeProgress = pricing.itemsTotal / Math.max(1, pricing.itemsTotal + toFreeDelivery);
 
   return (
@@ -44,13 +45,19 @@ const BillSummary: React.FC<BillSummaryProps> = ({ pricing, couponCode, title = 
 
       <View style={styles.rows}>
         {row('Item total', formatCurrency(pricing.itemsTotal), ShoppingBag)}
-        {row(
-          'Delivery fee',
-          pricing.freeDeliveryApplied ? 'Free' : formatCurrency(pricing.deliveryFee),
-          Bike,
-          pricing.freeDeliveryApplied,
+        {isQuoted ? (
+          <>
+            {row(
+              'Delivery fee',
+              pricing.freeDeliveryApplied ? 'Free' : formatCurrency(pricing.deliveryFee),
+              Bike,
+              pricing.freeDeliveryApplied,
+            )}
+            {row('Taxes & charges', formatCurrency(pricing.taxes), Landmark)}
+          </>
+        ) : (
+          row('Delivery & taxes', 'Added at checkout', Bike)
         )}
-        {row('Taxes & charges', formatCurrency(pricing.taxes), Landmark)}
         {pricing.couponDiscount > 0
           ? row(
               couponCode ? `Coupon ${couponCode}` : 'Discount',
@@ -65,7 +72,7 @@ const BillSummary: React.FC<BillSummaryProps> = ({ pricing, couponCode, title = 
       </View>
 
       <View style={styles.totalRow}>
-        <Text style={theme.text.label}>To pay</Text>
+        <Text style={theme.text.label}>{isQuoted ? 'To pay' : 'Subtotal'}</Text>
         <Text style={theme.text.h4}>{formatCurrency(pricing.totalAmount)}</Text>
       </View>
 

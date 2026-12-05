@@ -39,7 +39,7 @@ const FitKitchensRail: React.FC<FitKitchensRailProps> = ({ kitchens, onPress }) 
               {k.isVerified ? <ShieldCheck size={14} color={theme.colors.text.brand} strokeWidth={2.4} /> : null}
             </View>
             <Text style={styles.sub} numberOfLines={1}>
-              {k.locality ?? 'Near you'} · {k.mealCount} fit {k.mealCount === 1 ? 'meal' : 'meals'}
+              {k.locality ? `${k.locality} · ` : ''}{k.mealCount} fit {k.mealCount === 1 ? 'meal' : 'meals'}
             </Text>
           </View>
           <View style={styles.protein}>

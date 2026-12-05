@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { addressesApi, authApi, qk, supportApi, usersApi } from '@api';
+import { addressesApi, authApi, qk, supportApi, tokenStore, usersApi } from '@api';
 import type { AddressInput } from '@api/endpoints/addresses.api';
 import type { NotificationPreferences, UserProfile } from '@api/types';
 import { useAuthStore } from '@features/authentication/store/authStore';
@@ -79,7 +79,8 @@ export function useLogout() {
     // the device is offline, otherwise the user is stuck signed in.
     mutationFn: async () => {
       try {
-        await authApi.logout();
+        // Send this device's refresh token so only this session is revoked.
+        await authApi.logout(tokenStore.getRefreshToken() ?? undefined);
       } catch {
         // Ignored by design.
       }

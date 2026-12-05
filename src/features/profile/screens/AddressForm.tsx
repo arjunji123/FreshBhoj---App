@@ -37,8 +37,8 @@ const AddressForm = () => {
   const [landmark, setLandmark] = useState(existing?.landmark ?? '');
   const [locality, setLocality] = useState(existing?.locality ?? '');
   const [pincode, setPincode] = useState(existing?.pincode ?? '');
-  const [city, setCity] = useState(existing?.city ?? 'Jaipur');
-  const [state, setState] = useState(existing?.state ?? 'Rajasthan');
+  const [city, setCity] = useState(existing?.city ?? '');
+  const [state, setState] = useState(existing?.state ?? '');
   const [receiverName, setReceiverName] = useState(existing?.receiverName ?? '');
   const [receiverPhone, setReceiverPhone] = useState(existing?.receiverPhone ?? '');
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -58,8 +58,8 @@ const AddressForm = () => {
     setLandmark(existing.landmark ?? '');
     setLocality(existing.locality ?? '');
     setPincode(existing.pincode ?? '');
-    setCity(existing.city ?? 'Jaipur');
-    setState(existing.state ?? 'Rajasthan');
+    setCity(existing.city ?? '');
+    setState(existing.state ?? '');
     setReceiverName(existing.receiverName ?? '');
     setReceiverPhone(existing.receiverPhone ?? '');
   }, [existing]);
@@ -99,8 +99,8 @@ const AddressForm = () => {
       pincode,
       receiverName: receiverName.trim() || undefined,
       receiverPhone: receiverPhone.trim() || undefined,
-      city,
-      state,
+      city: city.trim() || undefined,
+      state: state.trim() || undefined,
       latitude: pickedLocation?.latitude ?? existing?.latitude ?? undefined,
       longitude: pickedLocation?.longitude ?? existing?.longitude ?? undefined,
     };

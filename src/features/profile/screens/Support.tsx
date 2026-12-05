@@ -31,7 +31,7 @@ const Support = () => {
     Linking.openURL(url).catch(() => Alert.alert('Could not open that link'));
 
   const handleStartChat = () => {
-    if (contact) open(contact.whatsapp.url);
+    if (contact?.whatsapp?.url) open(contact.whatsapp.url);
   };
 
   const handleTrackOrder = () => navigation.navigate('Orders');
@@ -80,6 +80,7 @@ const Support = () => {
          * the same real WhatsApp support channel as the card below, not a
          * fabricated AI conversation.
          */}
+        {contact?.whatsapp?.url ? (
         <Pressable
           onPress={handleStartChat}
           disabled={isContactLoading}
@@ -113,39 +114,47 @@ const Support = () => {
             </View>
           </AppGradient>
         </Pressable>
+        ) : null}
 
-        <Card padding="lg" elevation="sm" style={styles.contactCard}>
-          <Text style={theme.text.h3}>Talk to a human</Text>
-          <Text style={[theme.text.bodySmall, styles.contactHours]}>
-            {contact?.hours ?? 'Every day, 8:00 AM – 11:00 PM IST'}
-          </Text>
+        {contact && (contact.whatsapp?.url || contact.phone || contact.email) ? (
+          <Card padding="lg" elevation="sm" style={styles.contactCard}>
+            <Text style={theme.text.h3}>Talk to a human</Text>
+            {contact.hours ? (
+              <Text style={[theme.text.bodySmall, styles.contactHours]}>{contact.hours}</Text>
+            ) : null}
 
-          <View style={styles.contactRow}>
-            <ContactButton
-              icon={<MessageCircle size={19} color={theme.colors.accent[600]} strokeWidth={2.2} />}
-              label="WhatsApp"
-              tone="accent"
-              disabled={isContactLoading}
-              onPress={() => contact && open(contact.whatsapp.url)}
-            />
-            <ContactButton
-              icon={<Phone size={19} color={theme.colors.primary[600]} strokeWidth={2.2} />}
-              label="Call us"
-              tone="brand"
-              disabled={isContactLoading}
-              onPress={() => contact && open(`tel:${contact.phone}`)}
-            />
-            <ContactButton
-              icon={<Mail size={19} color={theme.colors.primary[600]} strokeWidth={2.2} />}
-              label="Email"
-              tone="brand"
-              disabled={isContactLoading}
-              onPress={() => contact && open(`mailto:${contact.email}`)}
-            />
-          </View>
-        </Card>
+            <View style={styles.contactRow}>
+              {contact.whatsapp?.url ? (
+                <ContactButton
+                  icon={<MessageCircle size={19} color={theme.colors.accent[600]} strokeWidth={2.2} />}
+                  label="WhatsApp"
+                  tone="accent"
+                  onPress={() => open(contact.whatsapp?.url ?? '')}
+                />
+              ) : null}
+              {contact.phone ? (
+                <ContactButton
+                  icon={<Phone size={19} color={theme.colors.primary[600]} strokeWidth={2.2} />}
+                  label="Call us"
+                  tone="brand"
+                  onPress={() => open(`tel:${contact.phone}`)}
+                />
+              ) : null}
+              {contact.email ? (
+                <ContactButton
+                  icon={<Mail size={19} color={theme.colors.primary[600]} strokeWidth={2.2} />}
+                  label="Email"
+                  tone="brand"
+                  onPress={() => open(`mailto:${contact.email}`)}
+                />
+              ) : null}
+            </View>
+          </Card>
+        ) : null}
 
-        <Text style={[theme.text.overline, styles.sectionLabel]}>Frequently asked</Text>
+        {isLoading || (faqs?.length ?? 0) > 0 ? (
+          <Text style={[theme.text.overline, styles.sectionLabel]}>Frequently asked</Text>
+        ) : null}
 
         {isLoading ? (
           <View style={styles.loading}>

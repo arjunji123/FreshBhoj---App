@@ -6,7 +6,8 @@ import { enterRise } from '@animations/motion';
 import { EmptyOrders } from '@components/illustrations';
 import { ApiError } from '@api';
 import type { OrderCard, OrderStatus } from '@api/types';
-import { Chip, ChipRow, EmptyState, Screen, Skeleton } from '@components/ui';
+import { Card, Chip, ChipRow, EmptyState, Screen, Skeleton, Text } from '@components/ui';
+import { usePendingReviews } from '@features/reviews/hooks/useReviews';
 import type { PrivateNavigation } from '@app/navigation/navigation.types';
 import OrderHistoryCard from '../components/OrderHistoryCard';
 import { useOrderHistory, useReorder } from '../hooks/useOrders';
@@ -35,6 +36,7 @@ const OrderHistory = () => {
   const filter = FILTERS[filterIndex];
   const query = useOrderHistory(filter.statuses);
   const reorder = useReorder();
+  const pendingReviews = (usePendingReviews().data ?? []).slice(0, 3);
 
   const orders = query.data?.pages.flatMap((page) => page.items) ?? [];
 
@@ -98,6 +100,34 @@ const OrderHistory = () => {
               colors={[theme.colors.text.brand]}
             />
           }
+          ListHeaderComponent={
+            pendingReviews.length ? (
+              <View style={styles.pendingWrap}>
+                {pendingReviews.map((prompt) => (
+                  <Card
+                    key={prompt.orderId}
+                    padding="md"
+                    elevation="xs"
+                    onPress={() =>
+                      navigation.navigate('WriteReview', {
+                        orderId: prompt.orderId,
+                        kitchenId: prompt.kitchen?.id,
+                        kitchenName: prompt.kitchen?.name,
+                        mealId: prompt.highlightItem?.mealId ?? undefined,
+                        mealName: prompt.highlightItem?.name,
+                        mealImage: prompt.highlightItem?.imageUrl,
+                      })
+                    }
+                  >
+                    <Text style={theme.text.label}>How was {prompt.kitchen?.name ?? 'your order'}?</Text>
+                    <Text style={[theme.text.caption, styles.pendingMeta]}>
+                      Order #{prompt.orderNumber} · tap to leave a review
+                    </Text>
+                  </Card>
+                ))}
+              </View>
+            ) : null
+          }
           ListEmptyComponent={
             <EmptyState
               illustration={<EmptyOrders size={190} />}
@@ -158,6 +188,14 @@ const createStyles = (theme: ReturnType<typeof useTheme>) => StyleSheet.create({
     paddingHorizontal: theme.layout.screenPadding,
     // leave room so the floating cart bar never hides the last card
     paddingBottom: theme.spacing.xxxl + MINI_CART_BAR_CLEARANCE,
+  },
+  pendingWrap: {
+    gap: theme.spacing.sm,
+    marginBottom: theme.spacing.md,
+  },
+  pendingMeta: {
+    color: theme.colors.text.secondary,
+    marginTop: 2,
   },
   listEmpty: {
     flexGrow: 1,

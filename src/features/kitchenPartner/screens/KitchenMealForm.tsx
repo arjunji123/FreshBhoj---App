@@ -7,10 +7,12 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { theme } from '@app/theme/index';
 import { AppBar, Badge, Button, Card, Chip, ChipRow, Input, Screen } from '@components/ui';
 import type { KitchenPartnerNavigation } from '@app/navigation/navigation.types';
+import AiDishDrafts from '../components/AiDishDrafts';
 import { KitchenApiError } from '../api/kitchenClient';
 import {
   useAnalyzeMeal,
   useCreateMeal,
+  useCategoryOptions,
   useCuisineOptions,
   useDeleteMeal,
   useKitchenMenu,
@@ -79,6 +81,7 @@ const KitchenMealForm = () => {
   const [analysis, setAnalysis] = useState<NutritionAnalysisResult | null>(null);
   const [prepTimeMins, setPrepTimeMins] = useState('25');
   const [cuisineSlug, setCuisineSlug] = useState('');
+  const [categorySlug, setCategorySlug] = useState('');
   const [isJainAvailable, setIsJainAvailable] = useState(false);
   const [customizationGroups, setCustomizationGroups] = useState<MealCustomizationGroup[]>([]);
 
@@ -104,6 +107,7 @@ const KitchenMealForm = () => {
       setAllergensText((existing.allergens ?? []).join(', '));
       setPrepTimeMins(existing.prepTimeMins != null ? String(existing.prepTimeMins) : '25');
       setCuisineSlug(existing.cuisineSlug ?? '');
+      setCategorySlug(existing.category?.slug ?? '');
       setIsJainAvailable(existing.isJainAvailable ?? false);
       setCustomizationGroups(existing.customizationGroups ?? []);
     }
@@ -122,6 +126,7 @@ const KitchenMealForm = () => {
   const update = useUpdateMeal();
   const deleteMeal = useDeleteMeal();
   const cuisines = useCuisineOptions();
+  const categories = useCategoryOptions();
   const isSaving = create.isPending || update.isPending;
   const isSaveBlocked = isSaving || upload.isPending || deleteMeal.isPending;
 
@@ -244,6 +249,7 @@ const KitchenMealForm = () => {
       isJainAvailable: JAIN_ELIGIBLE_FOOD_TYPES.includes(foodType) ? isJainAvailable : false,
       prepTimeMins: prepValue,
       cuisineSlug: cuisineSlug.trim() || undefined,
+      categorySlug: categorySlug.trim() || undefined,
       // On edit, always send the array (even empty) so removing every group actually clears them server-side.
       customizationGroups: mealId ? cleanGroups : cleanGroups.length ? cleanGroups : undefined,
     };
@@ -268,6 +274,8 @@ const KitchenMealForm = () => {
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag"
       >
+        {!mealId ? <AiDishDrafts onSaved={() => navigation.goBack()} /> : null}
+
         {images.length > 0 ? (
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.photoStrip}>
             {images.map((uri, index) => (
@@ -347,6 +355,21 @@ const KitchenMealForm = () => {
             containerStyle={[styles.field, styles.halfField]}
           />
         </View>
+        {categories.data && categories.data.length > 0 ? (
+          <>
+            <Text style={styles.label}>Category</Text>
+            <ChipRow style={styles.foodTypeRow}>
+              {categories.data.map((category) => (
+                <Chip
+                  key={category.slug}
+                  label={category.name}
+                  selected={categorySlug === category.slug}
+                  onPress={() => setCategorySlug((current) => (current === category.slug ? '' : category.slug))}
+                />
+              ))}
+            </ChipRow>
+          </>
+        ) : null}
         {cuisines.data && cuisines.data.length > 0 ? (
           <>
             <Text style={styles.label}>Cuisine (optional)</Text>

@@ -22,13 +22,13 @@ export const AUTH_COPY = {
 
 	// ── Location step ────────────────────────────────────────────────────────
 	locationTitle: 'Where should we deliver?',
-	locationSubtitle: 'We are live across Jaipur — pick your area to see kitchens near you.',
+	locationSubtitle: 'Pick your area to see kitchens near you.',
 	locationSearchPlaceholder: 'Search for your area, street...',
 	locationUseCurrent: 'Use my current location',
 	locationSave: 'Save & Continue',
 	unservedTitle: 'We are not in your area yet',
 	unservedBody:
-		'You are early — we are adding new Jaipur neighbourhoods every month. Pick a nearby area to look around in the meantime.',
+		'You are early — we are adding new neighbourhoods every month. Pick a nearby area to look around in the meantime.',
 	unservedCta: 'Browse a nearby area',
 } as const;
 

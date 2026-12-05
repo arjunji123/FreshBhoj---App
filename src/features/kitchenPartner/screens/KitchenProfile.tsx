@@ -5,29 +5,35 @@ import { useNavigation } from '@react-navigation/native';
 import { Camera, Clock, Crown, LogOut, Mail, MapPin, Phone, Plus, Share2, ShieldCheck, Star, Trash2, X } from 'lucide-react-native';
 import { theme } from '@app/theme/index';
 import { Badge, Button, Card, EmptyState, Input, Screen, Skeleton } from '@components/ui';
+import { usePaymentsEnabled } from '@features/profile/hooks/useAppConfig';
 import { KitchenApiError } from '../api/kitchenClient';
+import { AiDraftButton, AiDraftNote, aiDraftErrorMessage } from '../components/AiDraftControls';
 import { useKitchenAuthStore } from '../store/kitchenAuthStore';
 import { useKitchenLogout } from '../hooks/useKitchenAuth';
 import {
+  useKitchenAiDraft,
   useKitchenOnboardingStatus,
   useKitchenProfile,
   useKitchenUpload,
   useSetAcceptingOrders,
   useUpdateKitchenProfile,
 } from '../hooks/useKitchenPortal';
-import type { KitchenProfile as KitchenProfileType } from '../kitchenPartner.types';
+import type { AiDraftResponse, KitchenProfile as KitchenProfileType } from '../kitchenPartner.types';
 import type { KitchenPartnerNavigation } from '@app/navigation/navigation.types';
 
 const MAX_SPECIALITIES = 10;
 const TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
 
 const KitchenProfile = () => {
+  const paymentsEnabled = usePaymentsEnabled();
   const navigation = useNavigation<KitchenPartnerNavigation>();
   const account = useKitchenAuthStore((s) => s.account);
   const profile = useKitchenProfile();
   const onboarding = useKitchenOnboardingStatus();
   const setAccepting = useSetAcceptingOrders();
   const logout = useKitchenLogout();
+  // Specialities suggested by an AI draft; applied to the (still unsaved) Specialities card.
+  const [draftSpecialities, setDraftSpecialities] = useState<string[] | null>(null);
 
   const fssaiDoc = onboarding.data?.documents.find((doc) => doc.type === 'FSSAI');
   const hasVerifiedFssai = fssaiDoc?.status === 'VERIFIED';
@@ -87,7 +93,7 @@ const KitchenProfile = () => {
             <View style={styles.metaRow}>
               <Star size={13} color={theme.colors.amber[500]} />
               <Text style={styles.metaText}>
-                {profile.data.rating ? profile.data.rating.toFixed(1) : '—'} ({profile.data.ratingCount} reviews)
+                {profile.data.rating && profile.data.ratingCount > 0 ? `${profile.data.rating.toFixed(1)} (${profile.data.ratingCount} reviews)` : 'New'}
               </Text>
             </View>
             {profile.data.contactPhone ? (
@@ -133,7 +139,7 @@ const KitchenProfile = () => {
           </Card>
         ) : null}
 
-        {!onboarding.isLoading && !hasVerifiedFssai ? (
+        {!onboarding.isLoading && !hasVerifiedFssai && (paymentsEnabled || Boolean(fssaiDoc)) ? (
           <Card style={styles.card} onPress={() => navigation.navigate('FssaiAssistance')}>
             <View style={styles.fssaiRow}>
               <View style={styles.fssaiIconWrap}>
@@ -161,6 +167,7 @@ const KitchenProfile = () => {
           </View>
         </Card>
 
+        {paymentsEnabled ? (
         <Card style={styles.card} onPress={() => navigation.navigate('PremiumSubscriptionDetail')}>
           <View style={styles.fssaiRow}>
             <View style={styles.fssaiIconWrap}>
@@ -172,10 +179,11 @@ const KitchenProfile = () => {
             </View>
           </View>
         </Card>
+        ) : null}
 
-        {profile.data ? <KitchenDetailsCard profile={profile.data} /> : null}
+        {profile.data ? <KitchenDetailsCard profile={profile.data} onDraftSpecialities={setDraftSpecialities} /> : null}
 
-        {profile.data ? <SpecialitiesCard profile={profile.data} /> : null}
+        {profile.data ? <SpecialitiesCard profile={profile.data} draftSpecialities={draftSpecialities} /> : null}
 
         {profile.data ? <PublicLinkCard slug={profile.data.slug} /> : null}
 
@@ -202,8 +210,17 @@ const KitchenProfile = () => {
  * edits, sent through `PATCH /partner/kitchen`. Only fields that actually
  * changed are sent so an untouched field can never trip the strict DTO.
  */
-function KitchenDetailsCard({ profile }: { profile: KitchenProfileType }) {
+function KitchenDetailsCard({
+  profile,
+  onDraftSpecialities,
+}: {
+  profile: KitchenProfileType;
+  onDraftSpecialities: (tags: string[]) => void;
+}) {
   const updateProfile = useUpdateKitchenProfile();
+  const aiDraft = useKitchenAiDraft();
+  const [draftMeta, setDraftMeta] = useState<AiDraftResponse | null>(null);
+  const [draftError, setDraftError] = useState<string | null>(null);
   const upload = useKitchenUpload();
 
   const fromProfile = (p: KitchenProfileType) => ({
@@ -255,6 +272,40 @@ function KitchenDetailsCard({ profile }: { profile: KitchenProfileType }) {
     updateProfile.mutate(patch, { onError: (error) => showError('Could not save', error) });
   };
 
+  // Fills the editable fields only; nothing is saved until "Save changes".
+  const handleGenerate = () => {
+    setDraftError(null);
+    aiDraft.mutate(
+      {
+        kitchenName: (form.name.trim() || profile.name).trim(),
+        city: profile.city || undefined,
+        area: profile.locality || undefined,
+        language: 'en',
+        includeMenu: false,
+      },
+      {
+        onSuccess: (draft) => {
+          const p = draft?.profile;
+          if (!p) {
+            setDraftError('The draft came back empty. You can still edit these fields yourself.');
+            return;
+          }
+          setForm((prev) => ({
+            ...prev,
+            tagline: p.tagline || prev.tagline,
+            description: p.description || prev.description,
+            prepTimeMins: p.prepTimeMins ? String(p.prepTimeMins) : prev.prepTimeMins,
+            opensAt: p.opensAt || prev.opensAt,
+            closesAt: p.closesAt || prev.closesAt,
+          }));
+          if (p.specialities?.length) onDraftSpecialities(p.specialities.slice(0, MAX_SPECIALITIES));
+          setDraftMeta(draft);
+        },
+        onError: (error) => setDraftError(aiDraftErrorMessage(error)),
+      },
+    );
+  };
+
   const handlePickLogo = async () => {
     const result = await launchImageLibrary({ mediaType: 'photo', quality: 0.8, selectionLimit: 1 });
     if (result.didCancel || !result.assets?.[0]?.uri) return;
@@ -292,6 +343,10 @@ function KitchenDetailsCard({ profile }: { profile: KitchenProfileType }) {
         )}
         <Text style={styles.logoHint}>{upload.isPending ? 'Uploading…' : profile.logoUrl ? 'Change logo' : 'Add a logo'}</Text>
       </TouchableOpacity>
+
+      <AiDraftButton title="Generate with AI" loading={aiDraft.isPending} onPress={handleGenerate} />
+      {draftError ? <Text style={styles.draftError}>{draftError}</Text> : null}
+      {draftMeta ? <AiDraftNote draft={draftMeta} saveHint="Nothing is saved until you press Save changes." /> : null}
 
       <Input label="Kitchen name" value={form.name} onChangeText={setField('name')} maxLength={80} containerStyle={styles.detailField} />
       <Input label="Tagline" value={form.tagline} onChangeText={setField('tagline')} maxLength={120} placeholder="e.g. Home-style North Indian meals" containerStyle={styles.detailField} />
@@ -340,7 +395,7 @@ function KitchenDetailsCard({ profile }: { profile: KitchenProfileType }) {
  * `PATCH /partner/kitchen` update endpoint (`useUpdateKitchenProfile`) that
  * was already defined in the API layer but had no UI using it yet.
  */
-function SpecialitiesCard({ profile }: { profile: KitchenProfileType }) {
+function SpecialitiesCard({ profile, draftSpecialities }: { profile: KitchenProfileType; draftSpecialities: string[] | null }) {
   const updateProfile = useUpdateKitchenProfile();
   const [specialities, setSpecialities] = useState<string[]>(profile.specialities ?? []);
   const [draftTag, setDraftTag] = useState('');
@@ -350,6 +405,11 @@ function SpecialitiesCard({ profile }: { profile: KitchenProfileType }) {
     setSpecialities(profile.specialities ?? []);
     setCapacity(profile.capacity != null ? String(profile.capacity) : '');
   }, [profile.specialities, profile.capacity]);
+
+  // An AI draft replaces the unsaved tag list; the kitchen can still edit and must press Save.
+  useEffect(() => {
+    if (draftSpecialities?.length) setSpecialities(draftSpecialities);
+  }, [draftSpecialities]);
 
   const isDirty =
     JSON.stringify(specialities) !== JSON.stringify(profile.specialities ?? []) ||
@@ -488,6 +548,7 @@ function PublicLinkCard({ slug }: { slug: string }) {
 export default KitchenProfile;
 
 const styles = StyleSheet.create({
+  draftError: { ...theme.text.caption, color: theme.colors.text.danger, marginBottom: theme.spacing.paddings.md },
   slugText: { ...theme.text.caption, color: theme.colors.text.tertiary, marginTop: 2 },
   scroll: { paddingHorizontal: theme.layout.screenPadding, paddingTop: theme.spacing.paddings.sm, paddingBottom: theme.spacing.paddings.xxl },
   card: { marginTop: theme.spacing.paddings.md },

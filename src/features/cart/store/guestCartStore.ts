@@ -144,6 +144,8 @@ export function buildGuestCart(lines: Record<string, GuestCartLine>): Cart {
     // Coins are account-bound — a guest has no balance to redeem, and applying
     // them only becomes possible once the real, server-side cart takes over.
     coins: { balance: 0, applied: 0, discount: 0, maxRedeemable: 0, minOrderValue: 0, maxPerOrder: 0, invalidReason: null },
+    // Delivery fee and tax are the server's call. Until the public quote
+    // arrives (see `useCart`) nothing but the item total is claimed.
     pricing: {
       itemsTotal,
       deliveryFee: 0,
@@ -152,15 +154,25 @@ export function buildGuestCart(lines: Record<string, GuestCartLine>): Cart {
       coinDiscount: 0,
       discount: 0,
       totalAmount: itemsTotal,
-      freeDeliveryApplied: true,
+      freeDeliveryApplied: false,
       amountToFreeDelivery: 0,
       minOrderValue: 0,
       freeDeliveryAbove: 0,
+      isQuoted: false,
     },
     // Guests can always tap "Checkout" — the login gate is what stops them, not this flag.
     checkout: { canCheckout: true, blockers: [] },
     updatedAt: new Date().toISOString(),
   };
+}
+
+/** Applies a server quote to a locally-built guest cart. */
+export function applyGuestQuote(cart: Cart, quoted: unknown): Cart {
+  const candidate = (quoted && typeof quoted === 'object' && 'pricing' in quoted
+    ? (quoted as { pricing: unknown }).pricing
+    : quoted) as Partial<Cart['pricing']> | null;
+  if (!candidate || typeof candidate.totalAmount !== 'number') return cart;
+  return { ...cart, pricing: { ...cart.pricing, ...candidate, isQuoted: true } };
 }
 
 /**

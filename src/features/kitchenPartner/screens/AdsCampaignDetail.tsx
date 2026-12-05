@@ -161,12 +161,14 @@ const AdsCampaignDetail = () => {
                 <View style={styles.reachRow}>
                   <Users size={13} color={theme.colors.text.tertiary} />
                   <Text variant="bodySmall" color="secondary">
-                    Actual reach: {campaign.actualReach.toLocaleString('en-IN')}
+                    Estimated unique reach: ~{(campaign.actualReach ?? 0).toLocaleString('en-IN')}
                   </Text>
                 </View>
-                <Text variant="caption" color="tertiary">
-                  Estimated {campaign.estimatedReach.min.toLocaleString('en-IN')}–{campaign.estimatedReach.max.toLocaleString('en-IN')}/day
-                </Text>
+                {campaign.estimatedReach ? (
+                  <Text variant="caption" color="tertiary">
+                    Estimated {campaign.estimatedReach.min.toLocaleString('en-IN')}–{campaign.estimatedReach.max.toLocaleString('en-IN')}/day
+                  </Text>
+                ) : null}
               </View>
             </View>
           </Card>

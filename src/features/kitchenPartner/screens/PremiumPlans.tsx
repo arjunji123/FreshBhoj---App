@@ -5,6 +5,7 @@ import { useNavigation } from '@react-navigation/native';
 import { theme } from '@app/theme/index';
 import { AppBar, Badge, Button, Card, EmptyState, Screen, Skeleton, Text } from '@components/ui';
 import type { KitchenPartnerNavigation } from '@app/navigation/navigation.types';
+import { usePaymentsEnabled } from '@features/profile/hooks/useAppConfig';
 import { KitchenApiError } from '../api/kitchenClient';
 import { usePremiumSubscription, usePremiumTiers, usePurchasePremium } from '../hooks/useKitchenPortal';
 import type { PremiumFeatures, PremiumTier, PremiumTierCatalog } from '../kitchenPartner.types';
@@ -50,6 +51,7 @@ const PremiumPlans = () => {
   const tiers = usePremiumTiers();
   const subscription = usePremiumSubscription();
   const purchase = usePurchasePremium();
+  const paymentsEnabled = usePaymentsEnabled();
 
   const sortedTiers = React.useMemo(() => {
     if (!tiers.data) return [];
@@ -105,9 +107,11 @@ const PremiumPlans = () => {
         <EmptyState title="Something went wrong" description="We couldn't load the premium plans." actionLabel="Retry" onAction={() => tiers.refetch()} />
       ) : (
         <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
-          <Text variant="bodySmall" color="secondary" style={styles.intro}>
-            Unlock more reels, advanced analytics, AI tools and priority boost — billed from your kitchen wallet every 28 days.
-          </Text>
+          {paymentsEnabled ? (
+            <Text variant="bodySmall" color="secondary" style={styles.intro}>
+              Unlock more reels, advanced analytics, AI tools and priority boost — billed from your kitchen wallet every 28 days.
+            </Text>
+          ) : null}
 
           {sortedTiers.map((tierCatalog) => {
             const isCurrent = subscription.data?.status === 'ACTIVE' && subscription.data.tier === tierCatalog.tier;
@@ -151,6 +155,7 @@ const PremiumPlans = () => {
                   })}
                 </View>
 
+                {paymentsEnabled || isCurrent ? (
                 <Button
                   title={
                     isCurrent
@@ -164,6 +169,7 @@ const PremiumPlans = () => {
                   loading={isBusy}
                   onPress={() => handlePurchase(tierCatalog.tier)}
                 />
+                ) : null}
               </Card>
             );
           })}

@@ -3,6 +3,7 @@ import { Alert, ScrollView, StyleSheet, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import Animated from 'react-native-reanimated';
 import { formatCurrency, formatPhone } from '@utils/format';
+import { APP_VERSION } from '@utils/appInfo';
 import Logo from '@components/Logo';
 import AppGradient from '@components/AppGradient';
 import PressableScale from '@animations/PressableScale';
@@ -106,7 +107,7 @@ const Profile = () => {
             icon={WalletIcon}
             tone="brand"
             label="Wallet"
-            value={wallet ? formatCurrency(wallet.balanceRs) : 'Add money'}
+            value={wallet ? formatCurrency(wallet.balanceRs) : 'View'}
             onPress={() => requireAuth(() => navigation.navigate('Wallet'))}
           />
           <BalanceTile
@@ -222,7 +223,9 @@ const Profile = () => {
 
         <Animated.View entering={enterRise(7)} style={styles.brandFooter}>
           <Logo size="sm" />
-          <Text style={[theme.text.caption, styles.version]}>Jaipur · v1.0.0</Text>
+          <Text style={[theme.text.caption, styles.version]}>
+            {[profile?.city, APP_VERSION ? `v${APP_VERSION}` : null].filter(Boolean).join(' · ')}
+          </Text>
         </Animated.View>
       </ScrollView>
     </Screen>

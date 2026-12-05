@@ -13,6 +13,7 @@ import type { SheetHandle } from '@components/ui';
 import type { PrivateNavigation } from '@app/navigation/navigation.types';
 import { flattenPages } from '@features/meals/hooks/useMeals';
 import type { WalletTransactionReason } from '@api/types';
+import { usePaymentsEnabled } from '@features/profile/hooks/useAppConfig';
 import { useRequestWithdrawal, useTopUpWallet, useWalletSummary, useWalletTransactions, useWalletWithdrawals } from '../hooks/useWallet';
 import { useTheme } from "@app/theme/useTheme";
 
@@ -52,6 +53,7 @@ const Wallet = () => {
   const summary = useWalletSummary();
   const transactions = useWalletTransactions();
   const withdrawals = useWalletWithdrawals();
+  const paymentsEnabled = usePaymentsEnabled();
 
   const [tab, setTab] = useState<FilterTab>('ALL');
   const addMoneySheetRef = useRef<SheetHandle>(null);
@@ -105,6 +107,7 @@ const Wallet = () => {
             <Text style={[theme.text.caption, styles.balanceLabel]}>FreshBhoj balance</Text>
             <Text style={theme.text.h1}>{formatCurrency(summary.data.balanceRs)}</Text>
 
+            {paymentsEnabled ? (
             <View style={styles.balanceActions}>
               <Button
                 title="Add Money"
@@ -122,6 +125,7 @@ const Wallet = () => {
                 style={styles.balanceButton}
               />
             </View>
+            ) : null}
           </Card>
           </Animated.View>
         )}
@@ -239,8 +243,8 @@ const Wallet = () => {
         )}
       </ScrollView>
 
-      <AddMoneySheet sheetRef={addMoneySheetRef} />
-      <WithdrawSheet sheetRef={withdrawSheetRef} balanceRs={summary.data?.balanceRs ?? 0} />
+      {paymentsEnabled ? <AddMoneySheet sheetRef={addMoneySheetRef} /> : null}
+      {paymentsEnabled ? <WithdrawSheet sheetRef={withdrawSheetRef} balanceRs={summary.data?.balanceRs ?? 0} /> : null}
     </Screen>
   );
 };

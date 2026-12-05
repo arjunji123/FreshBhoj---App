@@ -17,6 +17,8 @@ import type {
   KitchenDocumentType,
   KitchenOrderCard,
   KitchenProfile,
+  AiDraftRequest,
+  AiDraftResponse,
   KitchenReel,
   KitchenStory,
   KitchenTokenPair,
@@ -134,6 +136,9 @@ export const kitchenOnboardingApi = {
 export const kitchenProfileApi = {
   get: () => kitchenClient.get<KitchenProfile>('/partner/kitchen'),
   update: (input: Partial<KitchenProfile>) => kitchenClient.patch<KitchenProfile>('/partner/kitchen', input),
+  /** Draft only, nothing is saved. Takes 5-15s with AI, so allow a long timeout. */
+  aiDraft: (input: AiDraftRequest) =>
+    kitchenClient.post<AiDraftResponse>('/partner/profile/ai-draft', input, { timeoutMs: 40_000 }),
   setAcceptingOrders: (isAcceptingOrders: boolean) =>
     kitchenClient.patch<KitchenProfile>('/partner/kitchen/accepting-orders', { isAcceptingOrders }),
 };
@@ -161,6 +166,8 @@ export interface UpsertMealInput {
   isJainAvailable?: boolean;
   prepTimeMins?: number;
   cuisineSlug?: string;
+  /** Menu category (e.g. "thali") — without it a dish never appears under customer category filters. */
+  categorySlug?: string;
   customizationGroups?: MealCustomizationGroup[];
 }
 
@@ -197,6 +204,8 @@ export const kitchenMenuApi = {
   remove: (id: string) => kitchenClient.delete<{ id: string }>(`/partner/menu/${id}`),
   /** Public endpoint (no auth) — the cuisine catalog a dish can be tagged with. */
   cuisines: () => kitchenClient.get<CuisineOption[]>('/catalog/cuisines', { skipAuth: true }),
+
+  categories: () => kitchenClient.get<CuisineOption[]>('/catalog/categories', { skipAuth: true }),
   analyze: (input: { name: string; description?: string; ingredients?: string[] }) =>
     kitchenClient.post<NutritionAnalysisResult>('/partner/menu/analyze', input),
 };

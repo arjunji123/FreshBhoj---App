@@ -8,6 +8,7 @@ import type { SheetHandle } from '@components/ui';
 import type { BadgeTone } from '@components/ui';
 import type { KitchenPartnerNavigation } from '@app/navigation/navigation.types';
 import { KitchenApiError } from '../api/kitchenClient';
+import { usePaymentsEnabled } from '@features/profile/hooks/useAppConfig';
 import { useTopupWallet, useWalletSummary, useWalletTransactions } from '../hooks/useKitchenPortal';
 import type { WalletTransaction, WalletTransactionReason } from '../kitchenPartner.types';
 
@@ -50,6 +51,7 @@ const Wallet = () => {
   }, [pagesMap]);
 
   const addMoneySheetRef = React.useRef<SheetHandle>(null);
+  const paymentsEnabled = usePaymentsEnabled();
 
   const data = summary.data;
 
@@ -127,12 +129,14 @@ const Wallet = () => {
               </Card>
             </View>
 
-            <Button
-              title="Add Money"
-              leftIcon={<Plus size={16} color={theme.colors.palette.white} />}
-              onPress={() => addMoneySheetRef.current?.open()}
-              style={styles.addButton}
-            />
+            {paymentsEnabled ? (
+              <Button
+                title="Add Money"
+                leftIcon={<Plus size={16} color={theme.colors.palette.white} />}
+                onPress={() => addMoneySheetRef.current?.open()}
+                style={styles.addButton}
+              />
+            ) : null}
           </>
         )}
 
@@ -148,7 +152,7 @@ const Wallet = () => {
             <Skeleton height={56} radius={theme.radius.card} style={styles.txSkeleton} />
           </>
         ) : items.length === 0 ? (
-          <EmptyState title="No transactions yet" description="Top-ups, boosts and premium purchases will show up here." />
+          <EmptyState title="No transactions yet" description="Your wallet activity will show up here." />
         ) : (
           <>
             {items.map((item) => (
@@ -183,7 +187,7 @@ const Wallet = () => {
         )}
       </ScrollView>
 
-      <AddMoneySheet sheetRef={addMoneySheetRef} />
+      {paymentsEnabled ? <AddMoneySheet sheetRef={addMoneySheetRef} /> : null}
     </Screen>
   );
 };

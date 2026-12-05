@@ -15,6 +15,7 @@ import Logo from '@components/Logo';
 import { Button, Card, Skeleton, Text } from '@components/ui';
 import type { PrivateNavigation, PrivateStackParamList } from '@app/navigation/navigation.types';
 import { useOrder } from '../hooks/useOrders';
+import { getOrderStatusCopy } from '../orderStatusCopy';
 import { useTheme } from "@app/theme/useTheme";
 
 type Route = RouteProp<PrivateStackParamList, 'OrderConfirmation'>;
@@ -29,6 +30,8 @@ const OrderConfirmation = () => {
   const navigation = useNavigation<PrivateNavigation>();
   const { params } = useRoute<Route>();
   const { data: order, isLoading } = useOrder(params.orderId);
+
+  const statusCopy = getOrderStatusCopy(order?.status, order?.kitchen?.name);
 
   const tickScale = useSharedValue(0);
   const ringScale = useSharedValue(0.6);
@@ -76,12 +79,8 @@ const OrderConfirmation = () => {
         </View>
 
         <Animated.View style={[styles.content, contentStyle]}>
-          <Text style={[theme.text.displaySmall, styles.title]}>Order Accepted! 🎉</Text>
-          <Text style={[theme.text.bodyLarge, styles.subtitle]}>
-            {order
-              ? `${order.kitchen.name} has started preparing your feast. Sit back and relax!`
-              : 'Your order is on its way.'}
-          </Text>
+          <Text style={[theme.text.displaySmall, styles.title]}>{statusCopy.title}</Text>
+          <Text style={[theme.text.bodyLarge, styles.subtitle]}>{statusCopy.subtitle}</Text>
 
           {isLoading || !order ? (
             <View style={styles.loading}>
@@ -94,7 +93,7 @@ const OrderConfirmation = () => {
                 <Text style={[theme.text.overline, styles.etaLabel]}>Estimated arrival</Text>
                 <View style={styles.etaRow}>
                   <Clock size={26} color={theme.colors.text.brand} strokeWidth={2.4} />
-                  <Text style={theme.text.displayMedium}>{order.eta.etaMinutes} Mins</Text>
+                  <Text style={theme.text.displayMedium}>{order.eta?.etaMinutes ?? '—'} Mins</Text>
                 </View>
               </Card>
 
@@ -106,7 +105,7 @@ const OrderConfirmation = () => {
                   <View style={styles.orderText}>
                     <Text style={theme.text.h4}>Order #{order.orderNumber}</Text>
                     <Text style={[theme.text.caption, styles.orderMeta]} numberOfLines={1}>
-                      {order.kitchen.name} · {order.itemCount}{' '}
+                      {order.kitchen?.name} · {order.itemCount}{' '}
                       {order.itemCount === 1 ? 'item' : 'items'}
                     </Text>
                   </View>
@@ -124,7 +123,6 @@ const OrderConfirmation = () => {
           onPress={() => navigation.replace('OrderTracking', { orderId: params.orderId })}
           disabled={!order}
         />
-        <Text style={[theme.text.overline, styles.guarantee]}>Premium quality guaranteed</Text>
       </View>
     </View>
   );

@@ -1,10 +1,11 @@
 import { useCallback, useMemo } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { ApiError, cartApi, couponsApi, qk } from '@api';
+import { ApiError, cartApi, cartQuoteApi, couponsApi, qk } from '@api';
 import type { AddCartItemInput } from '@api/endpoints/cart.api';
 import type { Cart, CartLine } from '@api/types';
 import { useAuthStore } from '@features/authentication/store/authStore';
 import {
+  applyGuestQuote,
   buildGuestCart,
   fromGuestLineId,
   isGuestLineId,
@@ -21,13 +22,35 @@ import {
  */
 export function useCart() {
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
+  const isGuest = useAuthStore((s) => s.isGuest);
+  const guestMode = !isAuthenticated && isGuest;
 
   return useQuery({
     queryKey: qk.cart.detail,
-    queryFn: cartApi.get,
-    enabled: Boolean(isAuthenticated),
+    queryFn: guestMode ? fetchGuestCart : cartApi.get,
+    enabled: Boolean(isAuthenticated) || guestMode,
     staleTime: 0, // Prices and availability change under us; always refetch.
   });
+}
+
+/**
+ * A guest cart lives on the device, but its delivery fee and tax come from the
+ * server's public quote so the number matches what checkout will charge. If the
+ * quote cannot be fetched the cart simply shows the item total (no invented
+ * "free delivery").
+ */
+async function fetchGuestCart(): Promise<Cart> {
+  const lines = useGuestCartStore.getState().lines;
+  const cart = buildGuestCart(lines);
+  if (cart.isEmpty) return cart;
+  try {
+    const quoted = await cartQuoteApi.quote({
+      items: Object.values(lines).map((l) => ({ mealId: l.mealId, quantity: l.quantity })),
+    });
+    return applyGuestQuote(cart, quoted);
+  } catch {
+    return cart;
+  }
 }
 
 /** Lightweight count for the nav badge and the floating cart bar. */
@@ -52,6 +75,10 @@ function useCartMutationOptions() {
   return {
     onSuccess: (cart: Cart) => {
       queryClient.setQueryData(qk.cart.detail, cart);
+      // A guest cart is rebuilt locally; fetch its server quote.
+      if (cart.id === 'guest-cart' && !cart.isEmpty) {
+        queryClient.invalidateQueries({ queryKey: qk.cart.detail });
+      }
       queryClient.setQueryData(qk.cart.count, {
         itemCount: cart.itemCount,
         lineCount: cart.items.length,

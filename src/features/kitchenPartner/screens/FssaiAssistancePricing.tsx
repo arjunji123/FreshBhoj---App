@@ -5,7 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { theme } from '@app/theme/index';
 import { AppBar, Button, Card, Screen } from '@components/ui';
 import { KitchenApiError } from '../api/kitchenClient';
-import { useStartFssaiAssistance } from '../hooks/useKitchenPortal';
+import { useFssaiAssistanceStatus, useStartFssaiAssistance } from '../hooks/useKitchenPortal';
 
 interface Props {
   onBack: () => void;
@@ -19,6 +19,10 @@ interface Props {
 const FssaiAssistancePricing: React.FC<Props> = ({ onBack }) => {
   const insets = useSafeAreaInsets();
   const start = useStartFssaiAssistance();
+  // Fees are not in the public config; the server only returns them on an
+  // existing request, so the breakdown stays hidden until one exists.
+  const request = useFssaiAssistanceStatus().data?.request;
+  const fees = request ? { govtFee: request.govtFee, serviceFee: request.serviceFee, totalFee: request.totalFee } : undefined;
 
   const handleStart = () => {
     start.mutate(undefined, {
@@ -37,23 +41,25 @@ const FssaiAssistancePricing: React.FC<Props> = ({ onBack }) => {
           <Landmark size={28} color={theme.colors.brand.primary} />
         </View>
         <Text style={styles.title}>Pricing</Text>
-        <Text style={styles.body}>One flat fee, no surprises.</Text>
+        {fees ? <Text style={styles.body}>One flat fee, no surprises.</Text> : null}
 
-        <Card style={styles.card}>
-          <View style={styles.rowBetween}>
-            <Text style={styles.rowLabel}>Government registration fee</Text>
-            <Text style={styles.rowValue}>₹1,000</Text>
-          </View>
-          <View style={styles.rowBetween}>
-            <Text style={styles.rowLabel}>FreshBhoj service fee</Text>
-            <Text style={styles.rowValue}>₹500</Text>
-          </View>
-          <View style={styles.divider} />
-          <View style={styles.rowBetween}>
-            <Text style={styles.totalLabel}>Total</Text>
-            <Text style={styles.totalValue}>₹1,500</Text>
-          </View>
-        </Card>
+        {fees ? (
+          <Card style={styles.card}>
+            <View style={styles.rowBetween}>
+              <Text style={styles.rowLabel}>Government registration fee</Text>
+              <Text style={styles.rowValue}>{`₹${fees.govtFee.toLocaleString('en-IN')}`}</Text>
+            </View>
+            <View style={styles.rowBetween}>
+              <Text style={styles.rowLabel}>FreshBhoj service fee</Text>
+              <Text style={styles.rowValue}>{`₹${fees.serviceFee.toLocaleString('en-IN')}`}</Text>
+            </View>
+            <View style={styles.divider} />
+            <View style={styles.rowBetween}>
+              <Text style={styles.totalLabel}>Total</Text>
+              <Text style={styles.totalValue}>{`₹${fees.totalFee.toLocaleString('en-IN')}`}</Text>
+            </View>
+          </Card>
+        ) : null}
 
         <Card style={styles.card}>
           <View style={styles.includedRow}>

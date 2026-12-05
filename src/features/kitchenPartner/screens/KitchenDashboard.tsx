@@ -28,6 +28,7 @@ import { Badge, Card, EmptyState, Screen, Skeleton } from '@components/ui';
 import AppGradient from '@components/AppGradient';
 import type { KitchenPartnerNavigation } from '@app/navigation/navigation.types';
 import { KitchenApiError } from '../api/kitchenClient';
+import { usePaymentsEnabled } from '@features/profile/hooks/useAppConfig';
 import { useKitchenAuthStore } from '../store/kitchenAuthStore';
 import { callPhone } from '../utils/contact';
 import {
@@ -57,6 +58,7 @@ const KitchenDashboard = () => {
   const navigation = useNavigation<KitchenPartnerNavigation>();
   const account = useKitchenAuthStore((s) => s.account);
   const dashboard = useKitchenDashboard();
+  const paymentsEnabled = usePaymentsEnabled();
   const incomingOrders = useKitchenIncomingOrders();
   const setAccepting = useSetAcceptingOrders();
   const unreadCount = useKitchenUnreadNotificationCount();
@@ -176,11 +178,13 @@ const KitchenDashboard = () => {
             label="Manage Menu"
             onPress={() => navigation.navigate('KitchenTabs', { screen: 'KitchenMenu' })}
           />
-          <QuickAction
-            icon={<Megaphone size={20} color={theme.colors.brand.primary} />}
-            label="Promote a Reel"
-            onPress={() => navigation.navigate('AdsCampaigns')}
-          />
+          {paymentsEnabled ? (
+            <QuickAction
+              icon={<Megaphone size={20} color={theme.colors.brand.primary} />}
+              label="Promote a Reel"
+              onPress={() => navigation.navigate('AdsCampaigns')}
+            />
+          ) : null}
           <QuickAction
             icon={<Users size={20} color={theme.colors.brand.primary} />}
             label="Subscribers"
@@ -241,8 +245,8 @@ const KitchenDashboard = () => {
             <StatCard
               icon={<Star size={16} color={theme.colors.brand.primary} />}
               label="Rating"
-              value={summary.allTime.rating ? summary.allTime.rating.toFixed(1) : '—'}
-              sub={`${summary.allTime.ratingCount} reviews`}
+              value={summary.allTime.rating && summary.allTime.ratingCount > 0 ? summary.allTime.rating.toFixed(1) : 'New'}
+              sub={summary.allTime.ratingCount > 0 ? `${summary.allTime.ratingCount} reviews` : 'No reviews yet'}
             />
           </View>
         )}

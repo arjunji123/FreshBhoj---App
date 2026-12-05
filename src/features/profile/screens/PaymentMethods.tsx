@@ -58,13 +58,6 @@ const PaymentMethods = () => {
 
   const addUpiSheetRef = useRef<SheetHandle>(null);
 
-  const handleAddCard = () => {
-    Alert.alert(
-      'Card linking is coming soon',
-      "We're still wiring up secure card tokenisation — you'll be able to add a card here shortly. UPI and Wallet both work today.",
-    );
-  };
-
   const handleRemoveCard = (card: SavedCard) => {
     Alert.alert('Remove this card?', `${CARD_BRAND_LABEL[card.brand]} ${card.maskedNumber}`, [
       { text: 'Cancel', style: 'cancel' },
@@ -108,10 +101,12 @@ const PaymentMethods = () => {
       <AppBar title="Payment Methods" onBack={navigation.goBack} />
 
       <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
-        <Text style={[theme.text.overline, styles.sectionLabel]}>Saved cards</Text>
+        {cards.isLoading || (cards.data?.length ?? 0) > 0 ? (
+          <Text style={[theme.text.overline, styles.sectionLabel]}>Saved cards</Text>
+        ) : null}
         {cards.isLoading ? (
           <Skeleton height={72} radius={theme.radius.card} />
-        ) : (
+        ) : (cards.data?.length ?? 0) === 0 ? null : (
           <Card padding="none" elevation="xs">
             {cards.data?.map((card, index) => (
               <View key={card.id}>
@@ -143,12 +138,6 @@ const PaymentMethods = () => {
                 />
               </View>
             ))}
-            <Divider spacing={0} />
-            <ListItem
-              title="Add Card"
-              icon={<Plus size={18} color={theme.colors.primary[600]} strokeWidth={2.2} />}
-              onPress={handleAddCard}
-            />
           </Card>
         )}
 

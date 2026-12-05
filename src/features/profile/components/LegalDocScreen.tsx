@@ -63,7 +63,7 @@ const LegalDocScreen: React.FC<{ docKey: LegalDocKey }> = ({ docKey }) => {
           </View>
         ))}
 
-        <Text style={[theme.text.caption, styles.footer]}>FreshBhoj · Jaipur</Text>
+        <Text style={[theme.text.caption, styles.footer]}>FreshBhoj</Text>
       </ScrollView>
     </Screen>
   );

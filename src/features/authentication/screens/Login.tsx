@@ -1,4 +1,5 @@
 import React, { useMemo } from 'react';
+import { friendlyApiError } from '@utils/apiErrors';
 import {
   View,
   StyleSheet,
@@ -12,7 +13,6 @@ import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import LoginTopSection from '../components/LoginTopSection';
 import LoginTitle from '../components/LoginTitle';
 import LoginPhoneInput from '../components/LoginPhoneInput';
-import SocialLogin from '../components/SocialLogin';
 import LoginFooter from '../components/LoginFooter';
 import useAuthNavigation from '../hooks/useAuthNavigation';
 import GradientButton from '@components/GradientButton';
@@ -84,16 +84,10 @@ const Login = () => {
       otpMutation.mutate(phoneNumber, {
         onSuccess: () => navigation.navigate('OTP', { phoneNumber, accountType }),
         onError: (error) =>
-          setErrorMessage(
-            error instanceof ApiError
-              ? error.message
-              : 'We could not send the code. Please try again.',
-          ),
+          setErrorMessage(friendlyApiError(error, 'We could not send the code. Please try again.')),
       });
     } catch (error) {
-      setErrorMessage(
-        error instanceof ApiError ? error.message : 'We could not send the code. Please try again.',
-      );
+      setErrorMessage(friendlyApiError(error, 'We could not send the code. Please try again.'));
     } finally {
       setIsDetecting(false);
     }
@@ -152,7 +146,6 @@ const Login = () => {
           locations={theme.colors.defaultLocations}
         />
 
-        {!isKitchenIntent ? <SocialLogin /> : null}
 
         <View style={styles.flexSpacer} />
 

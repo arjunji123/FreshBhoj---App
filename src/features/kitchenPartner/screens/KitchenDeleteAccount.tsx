@@ -1,11 +1,11 @@
 import React, { useState } from 'react';
+import { friendlyApiError } from '@utils/apiErrors';
 import { Alert, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { AlertTriangle } from 'lucide-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { theme } from '@app/theme/index';
 import { AppBar, Button, Card, Input, Screen } from '@components/ui';
-import { KitchenApiError } from '../api/kitchenClient';
 import { kitchenAuthApi } from '../api/kitchenPortal.api';
 import { useKitchenAuthStore } from '../store/kitchenAuthStore';
 import type { KitchenPartnerNavigation } from '@app/navigation/navigation.types';
@@ -43,7 +43,7 @@ const KitchenDeleteAccount = () => {
       await kitchenAuthApi.requestAccountDeletion(phone);
       setStep('otp');
     } catch (err) {
-      setError(err instanceof KitchenApiError ? err.message : 'Could not send the code. Please try again.');
+      setError(friendlyApiError(err, 'Could not send the code. Please try again.'));
     } finally {
       setIsSending(false);
     }
@@ -59,7 +59,7 @@ const KitchenDeleteAccount = () => {
         { text: 'OK', onPress: () => signOut() },
       ]);
     } catch (err) {
-      setError(err instanceof KitchenApiError ? err.message : 'Could not verify that code. Please try again.');
+      setError(friendlyApiError(err, 'Could not verify that code. Please try again.'));
     } finally {
       setIsConfirming(false);
     }

@@ -25,6 +25,7 @@ import { AppBar, AppBarAction, Badge, Button, Card, Chip, ChipRow, EmptyState, S
 import type { SheetHandle } from '@components/ui';
 import type { BadgeTone } from '@components/ui';
 import type { KitchenPartnerNavigation } from '@app/navigation/navigation.types';
+import { usePaymentsEnabled } from '@features/profile/hooks/useAppConfig';
 import { KitchenApiError } from '../api/kitchenClient';
 import {
   useCampaignAnalytics,
@@ -104,6 +105,7 @@ const AdsCampaigns = () => {
   const stopCampaign = useStopCampaign();
 
   const createSheetRef = useRef<SheetHandle>(null);
+  const paymentsEnabled = usePaymentsEnabled();
 
   const handlePause = (campaign: Campaign) => {
     pauseCampaign.mutate(campaign.id, {
@@ -143,15 +145,17 @@ const AdsCampaigns = () => {
         }
       />
 
-      <View style={styles.header}>
-        <Button
-          title="Promote a Reel"
-          leftIcon={<Megaphone size={16} color={theme.colors.palette.white} />}
-          size="sm"
-          fullWidth={false}
-          onPress={() => createSheetRef.current?.open()}
-        />
-      </View>
+      {paymentsEnabled ? (
+        <View style={styles.header}>
+          <Button
+            title="Promote a Reel"
+            leftIcon={<Megaphone size={16} color={theme.colors.palette.white} />}
+            size="sm"
+            fullWidth={false}
+            onPress={() => createSheetRef.current?.open()}
+          />
+        </View>
+      ) : null}
 
       <ChipRow style={styles.tabRow}>
         {(Object.keys(FILTER_LABEL) as FilterTab[]).map((key) => (
@@ -200,9 +204,9 @@ const AdsCampaigns = () => {
             <EmptyState
               icon={<Megaphone size={28} color={theme.colors.text.tertiary} />}
               title={tab === 'ALL' ? 'No campaigns yet' : `No ${FILTER_LABEL[tab].toLowerCase()} campaigns`}
-              description={tab === 'ALL' ? 'Promote a published reel to reach more customers nearby.' : undefined}
-              actionLabel={tab === 'ALL' ? 'Promote a Reel' : undefined}
-              onAction={tab === 'ALL' ? () => createSheetRef.current?.open() : undefined}
+              description={tab === 'ALL' && paymentsEnabled ? 'Promote a published reel to reach more customers nearby.' : undefined}
+              actionLabel={tab === 'ALL' && paymentsEnabled ? 'Promote a Reel' : undefined}
+              onAction={tab === 'ALL' && paymentsEnabled ? () => createSheetRef.current?.open() : undefined}
             />
           }
           renderItem={({ item }) => (
@@ -226,7 +230,7 @@ const AdsCampaigns = () => {
         />
       )}
 
-      <CreateCampaignSheet sheetRef={createSheetRef} />
+      {paymentsEnabled ? <CreateCampaignSheet sheetRef={createSheetRef} /> : null}
       <CompareSheet sheetRef={compareSheetRef} ids={selectedIds} isOpen={compareOpen} onClose={() => setCompareOpen(false)} />
     </Screen>
   );

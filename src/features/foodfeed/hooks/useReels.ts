@@ -2,6 +2,7 @@ import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tansta
 import { qk, reelsApi } from '@api';
 import type { ReelFeedType } from '@api/endpoints/reels.api';
 import type { Paginated, Reel } from '@api/types';
+import { useAuthStore } from '@features/authentication/store/authStore';
 import { useAuthGatedMutate } from '@features/authentication/hooks/useRequireAuth';
 
 export function useReelFeed(feed: ReelFeedType = 'for_you', kitchenId?: string, cuisineId?: string) {
@@ -17,7 +18,8 @@ export function useReelFeed(feed: ReelFeedType = 'for_you', kitchenId?: string, 
 }
 
 export function useSavedReels() {
-  return useQuery({ queryKey: qk.reels.saved, queryFn: () => reelsApi.saved() });
+  const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
+  return useQuery({ queryKey: qk.reels.saved, queryFn: () => reelsApi.saved(), enabled: Boolean(isAuthenticated) });
 }
 
 /**

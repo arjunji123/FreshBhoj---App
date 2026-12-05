@@ -27,7 +27,7 @@ const LegalSheet = forwardRef<SheetHandle, LegalSheetProps>(({ doc }, ref) => {
           </View>
         ))}
         <Text style={[theme.text.caption, styles.footer]}>
-          {`FreshBhoj · Jaipur${doc?.updatedAt ? ` · Last updated ${formatLegalUpdatedAt(doc.updatedAt)}` : ''}`}
+          {`FreshBhoj${doc?.updatedAt ? ` · Last updated ${formatLegalUpdatedAt(doc.updatedAt)}` : ''}`}
         </Text>
       </ScrollView>
     </Sheet>

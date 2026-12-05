@@ -72,7 +72,7 @@ const SelectLocationContent: React.FC<SelectLocationContentProps> = ({ onSaveAnd
       latitude: picked.latitude,
       longitude: picked.longitude,
       locality: picked.locality ?? '',
-      city: picked.city ?? 'Jaipur',
+      city: picked.city ?? '',
       pincode: picked.pincode ?? '',
     });
 

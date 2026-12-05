@@ -189,7 +189,9 @@ const Cart = () => {
         <View style={styles.stickyRow}>
           <View>
             <Text style={theme.text.h4}>{formatCurrency(cart.pricing.totalAmount)}</Text>
-            <Text style={[theme.text.caption, styles.stickyLabel]}>Total to pay</Text>
+            <Text style={[theme.text.caption, styles.stickyLabel]}>
+              {cart.pricing.isQuoted === false ? 'Subtotal' : 'Total to pay'}
+            </Text>
           </View>
           <Button
             title="Checkout"

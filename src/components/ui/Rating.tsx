@@ -29,11 +29,14 @@ export const RatingPill: React.FC<RatingPillProps> = ({
   const textStyle = size === 'sm' ? theme.text.caption : theme.text.label;
 
   // No reviews yet: never show a misleading "0.0".
+  // Only the solid chip is green; inline (plain) ratings must stay transparent.
+  const Wrap = isSolid ? GreenView : View;
+
   const isNew = !value || value <= 0 || (typeof count === 'number' && count <= 0);
 
   if (isNew) {
     return (
-      <GreenView style={[styles.pill, isSolid ? styles.solid : styles.plain, style]}>
+      <Wrap style={[styles.pill, isSolid ? styles.solid : styles.plain, style]}>
         <Text
           style={[
             textStyle,
@@ -42,12 +45,12 @@ export const RatingPill: React.FC<RatingPillProps> = ({
         >
           New
         </Text>
-      </GreenView>
+      </Wrap>
     );
   }
 
   return (
-    <GreenView style={[styles.pill, isSolid ? styles.solid : styles.plain, style]}>
+    <Wrap style={[styles.pill, isSolid ? styles.solid : styles.plain, style]}>
       <Star
         size={iconSize}
         color={isSolid ? theme.colors.text.inverse : theme.colors.accent[600]}
@@ -72,7 +75,7 @@ export const RatingPill: React.FC<RatingPillProps> = ({
           ({formatCompact(count)})
         </Text>
       ) : null}
-    </GreenView>
+    </Wrap>
   );
 };
 

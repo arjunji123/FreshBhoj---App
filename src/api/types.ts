@@ -126,6 +126,8 @@ export interface ServiceabilityResult {
 export interface KitchenCard {
   id: string;
   slug: string;
+  /** Unique @handle (null for kitchens that predate usernames). */
+  username: string | null;
   name: string;
   tagline: string | null;
   logoUrl: string | null;
@@ -429,6 +431,7 @@ export interface UpiPaymentMethod {
 export interface StoryKitchenRef {
   id: string;
   slug: string;
+  username: string | null;
   name: string;
   logoUrl: string | null;
   isVerified: boolean;

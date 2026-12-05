@@ -1,4 +1,5 @@
 import React from 'react';
+import { Image } from 'react-native';
 import Svg, { Circle, Ellipse, Path } from 'react-native-svg';
 import { ICON_ACCENT, ICON_INK } from './colors';
 import { IconFrame, IconProps, layers } from './base';
@@ -103,6 +104,18 @@ export const OrdersTabIcon: React.FC<TabIconProps> = ({ size, color = ICON_INK, 
     </IconFrame>
   );
 };
+
+const BHOJU_IMG = require('../../../assets/images/bhoju.png');
+
+/** Bhoju himself — the mascot, full colour. Slightly larger than the line icons so he reads at tab size. */
+export const BhojuTabIcon: React.FC<TabIconProps> = ({ size = 24 }) => (
+  <Image
+    source={BHOJU_IMG}
+    style={{ width: size + 8, height: size + 8 }}
+    resizeMode="contain"
+    accessibilityLabel="Bhoju"
+  />
+);
 
 /** Reel: a bold rounded play triangle with two marigold sparkles. Meant for white-on-gradient. */
 export const ReelTabIcon: React.FC<IconProps> = ({ size, color }) => {

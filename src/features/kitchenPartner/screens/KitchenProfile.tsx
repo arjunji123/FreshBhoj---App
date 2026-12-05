@@ -7,6 +7,7 @@ import { theme } from '@app/theme/index';
 import { Badge, Button, Card, EmptyState, Input, Screen, Skeleton } from '@components/ui';
 import { usePaymentsEnabled } from '@features/profile/hooks/useAppConfig';
 import { KitchenApiError } from '../api/kitchenClient';
+import UsernameField, { useUsernameField } from '../components/UsernameField';
 import { AiDraftButton, AiDraftNote, aiDraftErrorMessage } from '../components/AiDraftControls';
 import { useKitchenAuthStore } from '../store/kitchenAuthStore';
 import { useKitchenLogout } from '../hooks/useKitchenAuth';
@@ -241,7 +242,9 @@ function KitchenDetailsCard({
   }, [profile]);
 
   const baseline = fromProfile(profile);
-  const isDirty = (Object.keys(form) as (keyof typeof form)[]).some((key) => form[key] !== baseline[key]);
+  const username = useUsernameField(profile.username);
+  const isDirty =
+    username.changed || (Object.keys(form) as (keyof typeof form)[]).some((key) => form[key] !== baseline[key]);
   const setField = (key: keyof typeof form) => (value: string) => setForm((prev) => ({ ...prev, [key]: value }));
 
   const showError = (title: string, error: unknown) =>
@@ -251,6 +254,9 @@ function KitchenDetailsCard({
     if (form.name.trim().length < 3) return Alert.alert('Kitchen name', 'The name needs to be at least 3 characters.');
     if (form.contactPhone && !/^[6-9]\d{9}$/.test(form.contactPhone)) {
       return Alert.alert('Contact number', 'Enter a valid 10-digit Indian mobile number.');
+    }
+    if (username.changed && !username.canSubmit) {
+      return Alert.alert('Username', username.message ?? 'Wait for the availability check to finish.');
     }
     const prep = Number(form.prepTimeMins);
     if (!Number.isInteger(prep) || prep < 5 || prep > 180) {
@@ -262,6 +268,7 @@ function KitchenDetailsCard({
 
     const patch: Partial<KitchenProfileType> = {};
     if (form.name.trim() !== baseline.name) patch.name = form.name.trim();
+    if (username.changed) patch.username = username.value;
     if (form.tagline.trim() !== baseline.tagline) patch.tagline = form.tagline.trim();
     if (form.description.trim() !== baseline.description) patch.description = form.description.trim();
     if (form.contactPhone !== baseline.contactPhone) patch.contactPhone = form.contactPhone ? `+91${form.contactPhone}` : undefined;
@@ -349,6 +356,7 @@ function KitchenDetailsCard({
       {draftMeta ? <AiDraftNote draft={draftMeta} saveHint="Nothing is saved until you press Save changes." /> : null}
 
       <Input label="Kitchen name" value={form.name} onChangeText={setField('name')} maxLength={80} containerStyle={styles.detailField} />
+      <UsernameField field={username} />
       <Input label="Tagline" value={form.tagline} onChangeText={setField('tagline')} maxLength={120} placeholder="e.g. Home-style North Indian meals" containerStyle={styles.detailField} />
       <Input
         label="Description"

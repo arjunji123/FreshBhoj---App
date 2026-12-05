@@ -13,12 +13,12 @@ export type PublicStackParamList = {
   PersonalDetails: undefined;
 };
 
-/** The five bottom tabs. `OrdersTab` is a placeholder slot: pressing it opens the `Orders` stack screen. */
+/** The five bottom tabs. `BhojuTab` is a placeholder slot: pressing it opens the `BhojuChat` stack screen (Orders are reached from Profile). */
 export type MainTabParamList = {
   Home: undefined;
   Fit: undefined;
   FoodFeed: undefined;
-  OrdersTab: undefined;
+  BhojuTab: undefined;
   Profile: undefined;
 };
 

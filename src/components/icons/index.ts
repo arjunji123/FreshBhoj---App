@@ -19,4 +19,4 @@ export {
   CoinIcon,
 } from './icons';
 
-export { HomeTabIcon, ProfileTabIcon, ReelTabIcon, FitTabIcon, FeedPlayIcon, OrdersTabIcon } from './tabIcons';
+export { HomeTabIcon, ProfileTabIcon, ReelTabIcon, FitTabIcon, FeedPlayIcon, OrdersTabIcon, BhojuTabIcon } from './tabIcons';

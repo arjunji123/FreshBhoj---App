@@ -7,8 +7,8 @@ import FitHub from '@features/fit/screens/FitHub';
 import type { MainTabParamList } from '../navigation.types';
 import BottomTabBar from './BottomTabBar';
 
-/** Never rendered: the tab press is intercepted and routed to the `Orders` stack screen. */
-const OrdersTabPlaceholder = () => null;
+/** Never rendered: the tab press is intercepted and opens the Bhoju chat (Orders now live in Profile). */
+const BhojuTabPlaceholder = () => null;
 
 const Tab = createBottomTabNavigator<MainTabParamList>();
 
@@ -23,12 +23,12 @@ export function BottomTabNavigator() {
       {/* Bhoj Feed sits in the centre slot (index 2 of 5). */}
       <Tab.Screen name="FoodFeed" component={FoodFeed} />
       <Tab.Screen
-        name="OrdersTab"
-        component={OrdersTabPlaceholder}
+        name="BhojuTab"
+        component={BhojuTabPlaceholder}
         listeners={({ navigation }) => ({
           tabPress: (e) => {
             e.preventDefault();
-            navigation.getParent()?.navigate('Orders');
+            navigation.getParent()?.navigate('BhojuChat');
           },
         })}
       />

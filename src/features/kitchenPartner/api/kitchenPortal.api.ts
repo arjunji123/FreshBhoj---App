@@ -17,6 +17,7 @@ import type {
   KitchenDocumentType,
   KitchenOrderCard,
   KitchenProfile,
+  UsernameAvailability,
   AiDraftRequest,
   AiDraftResponse,
   KitchenReel,
@@ -85,6 +86,7 @@ export interface OwnerDetailsInput {
 
 export interface KitchenDetailsInput {
   name: string;
+  username?: string;
   kitchenType: KitchenType;
   tagline?: string;
   description?: string;
@@ -123,6 +125,8 @@ export interface BankDetailsInput {
 export const kitchenOnboardingApi = {
   status: () => kitchenClient.get<OnboardingStatus>('/partner/onboarding/status'),
   ownerDetails: (input: OwnerDetailsInput) => kitchenClient.post<OnboardingStatus>('/partner/onboarding/owner-details', input),
+  usernameAvailable: (username: string) =>
+    kitchenClient.get<UsernameAvailability>('/partner/onboarding/username-available', { query: { username } }),
   kitchenDetails: (input: KitchenDetailsInput) => kitchenClient.post<OnboardingStatus>('/partner/onboarding/kitchen-details', input),
   location: (input: LocationInput) => kitchenClient.post<OnboardingStatus>('/partner/onboarding/location', input),
   uploadDocument: (input: OnboardingDocumentInput) => kitchenClient.post<OnboardingStatus>('/partner/onboarding/documents', input),

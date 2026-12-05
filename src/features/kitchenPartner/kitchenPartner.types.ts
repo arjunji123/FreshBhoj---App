@@ -103,11 +103,14 @@ export interface OnboardingStatus {
   documents: KitchenDocument[];
   bankAccount: KitchenBankAccount | null;
   kitchenId: string | null;
+  kitchenUsername?: string | null;
 }
 
 export interface KitchenProfile {
   id: string;
   slug: string;
+  /** Unique @handle shown under the kitchen name and stories. */
+  username?: string | null;
   name: string;
   tagline: string | null;
   description: string | null;
@@ -830,4 +833,10 @@ export interface AiDraftResponse {
   suggestions?: Record<string, number>;
   menu?: Array<{ meal: AiDraftMeal; priceRange?: { minRs: number; maxRs: number } }>;
   disclaimer?: string;
+}
+
+export interface UsernameAvailability {
+  username: string;
+  available: boolean;
+  reason: string | null;
 }

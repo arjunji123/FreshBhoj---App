@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Cloud, Home, Package, UtensilsCrossed } from 'lucide-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -8,6 +8,7 @@ import { KitchenApiError } from '../api/kitchenClient';
 import { useKitchenLogout } from '../hooks/useKitchenAuth';
 import { useKitchenAiDraft, useKitchenOnboardingStatus, useSaveKitchenDetails } from '../hooks/useKitchenPortal';
 import { AiDraftButton, AiDraftNote, aiDraftErrorMessage } from '../components/AiDraftControls';
+import UsernameField, { suggestUsername, useUsernameField } from '../components/UsernameField';
 import RegistrationProgressBar from '../components/RegistrationProgressBar';
 import type { AiDraftResponse, KitchenType } from '../kitchenPartner.types';
 import GreenView from '@components/GreenView';
@@ -65,6 +66,18 @@ const KitchenRegisterKitchenDetails = () => {
   const logout = useKitchenLogout();
 
   const [name, setName] = useState('');
+  const savedUsername = onboarding.data?.kitchenUsername ?? null;
+  const username = useUsernameField(savedUsername);
+  const { prefill: prefillUsername, touched: usernameTouched, value: usernameValue } = username;
+  useEffect(() => {
+    if (savedUsername && !usernameTouched) prefillUsername(savedUsername);
+  }, [savedUsername, usernameTouched, prefillUsername]);
+  // Suggest a username from the kitchen name until the owner types their own.
+  useEffect(() => {
+    if (usernameTouched || savedUsername) return;
+    prefillUsername(suggestUsername(name));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [name, usernameTouched, savedUsername]);
   const [kitchenType, setKitchenType] = useState<KitchenType | null>(null);
   const [tagline, setTagline] = useState('');
   const [description, setDescription] = useState('');
@@ -116,6 +129,14 @@ const KitchenRegisterKitchenDetails = () => {
       Alert.alert('Add a kitchen name', 'Your kitchen name needs to be at least 3 characters.');
       return;
     }
+    if (!usernameValue) {
+      Alert.alert('Add a username', 'Choose a unique username for your kitchen.');
+      return;
+    }
+    if (!username.canSubmit) {
+      Alert.alert('Check your username', username.message ?? 'Wait for the availability check to finish.');
+      return;
+    }
     if (!kitchenType) {
       Alert.alert('Pick a kitchen type', 'Choose the option that best describes your kitchen.');
       return;
@@ -133,6 +154,7 @@ const KitchenRegisterKitchenDetails = () => {
     saveKitchenDetails.mutate(
       {
         name: name.trim(),
+        username: usernameValue,
         prepTimeMins: prep,
         kitchenType,
         tagline: tagline.trim() || undefined,
@@ -170,6 +192,8 @@ const KitchenRegisterKitchenDetails = () => {
           placeholder="e.g. Priya's Kitchen"
           containerStyle={styles.field}
         />
+
+        <UsernameField field={username} />
 
         <Text style={styles.label}>Kitchen type</Text>
         <KitchenTypeGrid value={kitchenType} onChange={setKitchenType} />
@@ -232,7 +256,7 @@ const KitchenRegisterKitchenDetails = () => {
           title={saveKitchenDetails.isPending ? 'Saving…' : 'Continue'}
           onPress={handleContinue}
           loading={saveKitchenDetails.isPending}
-          disabled={saveKitchenDetails.isPending}
+          disabled={saveKitchenDetails.isPending || !username.canSubmit}
           style={styles.field}
         />
       </ScrollView>

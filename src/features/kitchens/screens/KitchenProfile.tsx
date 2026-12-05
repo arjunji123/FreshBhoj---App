@@ -1,9 +1,26 @@
-import React, { useMemo, useState } from 'react';
-import { Image, Pressable, ScrollView, Share, StyleSheet, Text, View } from 'react-native';
-import Animated from 'react-native-reanimated';
+import React, { useMemo, useRef, useState } from 'react';
+import { Image, Modal, Pressable, ScrollView, Share, StyleSheet, Text, View } from 'react-native';
+import Animated, {
+  Easing,
+  useAnimatedStyle,
+  useSharedValue,
+  withTiming,
+} from 'react-native-reanimated';
 import { useNavigation, useRoute, type RouteProp } from '@react-navigation/native';
 import LinearGradient from 'react-native-linear-gradient';
-import { AlertCircle, CalendarCheck, Check, Clock, Heart, MapPin, Share2, ShieldCheck } from 'lucide-react-native';
+import {
+  AlertCircle,
+  CalendarCheck,
+  Check,
+  Clapperboard,
+  Clock,
+  Heart,
+  MapPin,
+  Share2,
+  Star,
+  UtensilsCrossed,
+  type LucideIcon,
+} from 'lucide-react-native';
 import PressableScale from '@animations/PressableScale';
 import { enterRise } from '@animations/motion';
 import { formatCompact } from '@utils/format';
@@ -12,9 +29,6 @@ import {
   AppBarAction,
   Badge,
   Button,
-  Card,
-  Chip,
-  ChipRow,
   EmptyState,
   FoodTypeDot,
   Skeleton,
@@ -22,7 +36,6 @@ import {
 } from '@components/ui';
 import { RatingPill } from '@components/ui/Rating';
 import MealCard from '@components/MealCard';
-import GradientBorder from '@components/ui/GradientBorder';
 import ReviewCard from '@features/meals/components/ReviewCard';
 import { useMarkReviewHelpful } from '@features/reviews/hooks/useReviews';
 import { useAddToCartFlow } from '@features/cart/hooks/useAddToCartFlow';
@@ -43,17 +56,25 @@ import {
   useToggleFollowKitchen,
 } from '../hooks/useKitchens';
 import { useTheme } from "@app/theme/useTheme";
-import GreenView from '@components/GreenView';
 
 type Route = RouteProp<PrivateStackParamList, 'KitchenProfile'>;
 type Tab = 'menu' | 'foodfeed' | 'reviews' | 'subscriptions';
 type VegFilter = 'ALL' | 'VEG' | 'NON_VEG';
 
-const TABS: Array<{ key: Tab; label: string }> = [
-  { key: 'menu', label: 'Menu' },
-  { key: 'foodfeed', label: 'Food Feed' },
-  { key: 'reviews', label: 'Reviews' },
-  { key: 'subscriptions', label: 'Subscriptions' },
+const TAB_INDICATOR_WIDTH = 26;
+
+const TABS: Array<{ key: Tab; label: string; icon: LucideIcon }> = [
+  { key: 'menu', label: 'Menu', icon: UtensilsCrossed },
+  { key: 'foodfeed', label: 'Food Feed', icon: Clapperboard },
+  { key: 'reviews', label: 'Reviews', icon: Star },
+  { key: 'subscriptions', label: 'Subscriptions', icon: CalendarCheck },
+];
+
+/** What the green tick means — shown in the small overlay when it is tapped. */
+const verifiedPoints = (hygieneScore: number | null) => [
+  'FSSAI licence checked',
+  'Kitchen inspected in person',
+  ...(hygieneScore ? [`Hygiene score ${hygieneScore}/5`] : []),
 ];
 
 const VEG_FILTERS: Array<{ key: VegFilter; label: string }> = [
@@ -77,7 +98,24 @@ const KitchenProfile = () => {
   const [tab, setTab] = useState<Tab>('menu');
   const [vegFilter, setVegFilter] = useState<VegFilter>('ALL');
   const [descExpanded, setDescExpanded] = useState(false);
+  // A touch anywhere other than the description closes it again (child touch handlers run first).
+  const touchedDescription = useRef(false);
   const [stuck, setStuck] = useState(false);
+  const [verifiedOpen, setVerifiedOpen] = useState(false);
+  // Selected-tab indicator: a short bar that glides between tabs.
+  const tabWidth = useSharedValue(0);
+  const tabIndex = useSharedValue(0);
+  const indicatorStyle = useAnimatedStyle(() => ({
+    transform: [{ translateX: tabIndex.value * tabWidth.value + (tabWidth.value - TAB_INDICATOR_WIDTH) / 2 }],
+    opacity: tabWidth.value > 0 ? 1 : 0,
+  }));
+  const selectTab = (key: Tab) => {
+    setTab(key);
+    tabIndex.value = withTiming(
+      TABS.findIndex((t) => t.key === key),
+      { duration: 280, easing: Easing.out(Easing.cubic) },
+    );
+  };
 
   const { data: kitchen, isLoading, isError, refetch: refetchKitchen } = useKitchen(params.kitchenId);
   const { data: media, isLoading: isMediaLoading } = useKitchenMedia(params.kitchenId);
@@ -157,6 +195,10 @@ const KitchenProfile = () => {
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.scroll}
         scrollEventThrottle={16}
+        onTouchStart={() => {
+          if (descExpanded && !touchedDescription.current) setDescExpanded(false);
+          touchedDescription.current = false;
+        }}
         onScroll={(e) => {
           const past = e.nativeEvent.contentOffset.y > 150;
           if (past !== stuck) setStuck(past);
@@ -175,7 +217,12 @@ const KitchenProfile = () => {
             colors={theme.colors.overlay.imageFade}
             style={StyleSheet.absoluteFillObject}
           />
-
+          <View style={styles.coverStatus}>
+            <Badge
+              label={kitchen.isOpenNow ? 'Open now' : 'Closed'}
+              tone={kitchen.isOpenNow ? 'accent' : 'neutral'}
+            />
+          </View>
         </View>
 
         {/* ── Identity ──────────────────────────────────────────────── */}
@@ -186,11 +233,6 @@ const KitchenProfile = () => {
             ) : (
               <View style={[styles.logo, styles.logoFallback]} />
             )}
-            {kitchen.isVerified ? (
-              <GreenView style={styles.logoVerified}>
-                <ShieldCheck size={13} color={theme.colors.text.inverse} strokeWidth={2.6} />
-              </GreenView>
-            ) : null}
           </View>
 
           <View style={styles.identityText}>
@@ -198,70 +240,62 @@ const KitchenProfile = () => {
               <Text style={[{ color: theme.colors.text.primary }, theme.text.h1, styles.name]} numberOfLines={2}>
                 {kitchen.name}
               </Text>
+              {kitchen.isVerified ? (
+                <Pressable
+                  onPress={() => setVerifiedOpen(true)}
+                  hitSlop={10}
+                  accessibilityRole="button"
+                  accessibilityLabel="What is verified about this kitchen"
+                >
+                  <VerifiedBadge showLabel={false} size={22} />
+                </Pressable>
+              ) : null}
             </View>
+            {kitchen.username ? (
+              <Text style={[theme.text.label, styles.username]} numberOfLines={1}>
+                @{kitchen.username}
+              </Text>
+            ) : null}
             {kitchen.tagline ? (
               <Text style={[theme.text.body, styles.tagline]} numberOfLines={2}>
                 {kitchen.tagline}
               </Text>
             ) : null}
 
-            <View style={styles.metaRow}>
-              <RatingPill value={kitchen.rating} count={kitchen.ratingCount} size="md" />
-              <View style={styles.metaItem}>
-                <Clock size={13} color={theme.colors.text.tertiary} strokeWidth={2.2} />
-                <Text style={[theme.text.caption, styles.metaText]}>
-                  {kitchen.prepTimeMins} min
-                </Text>
-              </View>
-              {kitchen.locality ? (
-                <View style={styles.metaItem}>
-                  <MapPin size={13} color={theme.colors.text.tertiary} strokeWidth={2.2} />
-                  <Text style={[theme.text.caption, styles.metaText]}>{kitchen.locality}</Text>
-                </View>
-              ) : null}
-              <Badge
-                label={kitchen.isOpenNow ? 'Open now' : 'Closed'}
-                tone={kitchen.isOpenNow ? 'accent' : 'neutral'}
-              />
-            </View>
           </View>
         </Animated.View>
 
-        {/* ── Trust strip ───────────────────────────────────────────── */}
-        {kitchen.isVerified ? (
-          <GradientBorder radius={20} width={1.5} style={styles.trustCard} innerStyle={styles.trustInner}>
-            <GreenView style={styles.trustBadge}>
-              <ShieldCheck size={22} color={theme.colors.text.inverse} strokeWidth={2.4} />
-            </GreenView>
-            <View style={styles.trustBody}>
-              <Text style={[theme.text.label, styles.trustTitle]}>Verified kitchen</Text>
-              <View style={styles.trustChips}>
-                {['FSSAI licence checked', 'Inspected in person']
-                  .concat(kitchen.hygieneScore ? [`Hygiene ${kitchen.hygieneScore}/5`] : [])
-                  .map((t) => (
-                    <View key={t} style={styles.trustChip}>
-                      <Check size={11} color={theme.colors.text.brand} strokeWidth={3} />
-                      <Text style={[theme.text.caption, styles.trustChipText]}>{t}</Text>
-                    </View>
-                  ))}
-              </View>
-            </View>
-          </GradientBorder>
-        ) : null}
-
         {kitchen.description ? (
-          <Pressable onPress={() => setDescExpanded((current) => !current)}>
+          <Pressable
+            onTouchStart={() => {
+              touchedDescription.current = true;
+            }}
+            onPress={() => setDescExpanded((current) => !current)}
+          >
             <Text
               style={[theme.text.body, styles.description]}
-              numberOfLines={descExpanded ? undefined : 1}
+              numberOfLines={descExpanded ? undefined : 3}
             >
               {kitchen.description}
             </Text>
-            <Text style={[theme.text.label, styles.descriptionToggle]}>
-              {descExpanded ? 'Show less' : 'Read more'}
-            </Text>
           </Pressable>
         ) : null}
+
+        <View style={styles.metaRow}>
+          <RatingPill value={kitchen.rating} count={kitchen.ratingCount} size="md" />
+          <View style={styles.metaItem}>
+            <Clock size={13} color={theme.colors.text.tertiary} strokeWidth={2.2} />
+            <Text style={[theme.text.caption, styles.metaText]}>
+              {kitchen.prepTimeMins} min
+            </Text>
+          </View>
+          {kitchen.locality ? (
+            <View style={styles.metaItem}>
+              <MapPin size={13} color={theme.colors.text.tertiary} strokeWidth={2.2} />
+              <Text style={[theme.text.caption, styles.metaText]}>{kitchen.locality}</Text>
+            </View>
+          ) : null}
+        </View>
 
         <Animated.View entering={enterRise(2)} style={styles.statsRow}>
           <Stat label="Dishes" value={String(kitchen.counts.meals)} />
@@ -280,17 +314,32 @@ const KitchenProfile = () => {
           />
         </View>
 
-        {/* ── Tabs ──────────────────────────────────────────────────── */}
-        <ChipRow style={styles.tabs}>
-          {TABS.map((item) => (
-            <Chip
-              key={item.key}
-              label={item.label}
-              selected={tab === item.key}
-              onPress={() => setTab(item.key)}
-            />
-          ))}
-        </ChipRow>
+        {/* ── Tabs: icons only, one row, a line under each ───── */}
+        <View
+          style={styles.tabBar}
+          onLayout={(e) => {
+            tabWidth.value = e.nativeEvent.layout.width / TABS.length;
+          }}
+        >
+          {TABS.map((item) => {
+            const active = tab === item.key;
+            const Icon = item.icon;
+            const color = active ? theme.colors.text.brand : theme.colors.text.tertiary;
+            return (
+              <Pressable
+                key={item.key}
+                onPress={() => selectTab(item.key)}
+                style={styles.tabItem}
+                accessibilityRole="tab"
+                accessibilityState={{ selected: active }}
+                accessibilityLabel={item.label}
+              >
+                <Icon size={20} color={color} strokeWidth={active ? 2.4 : 2} />
+              </Pressable>
+            );
+          })}
+          <Animated.View style={[styles.tabIndicator, indicatorStyle]} pointerEvents="none" />
+        </View>
 
         {tab === 'menu' ? (
           isMenuLoading ? (
@@ -482,6 +531,29 @@ const KitchenProfile = () => {
         />
       </View>
 
+      {/* Small overlay: what "Verified" covers */}
+      <Modal
+        visible={verifiedOpen}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setVerifiedOpen(false)}
+        statusBarTranslucent
+      >
+        <Pressable style={styles.overlay} onPress={() => setVerifiedOpen(false)}>
+          <Pressable style={styles.overlayCard} onPress={() => undefined}>
+            <View style={styles.overlayHeader}>
+              <VerifiedBadge showLabel={false} size={26} />
+              <Text style={[theme.text.h3, styles.overlayTitle]}>Verified kitchen</Text>
+            </View>
+            {verifiedPoints(kitchen.hygieneScore).map((t) => (
+              <View key={t} style={styles.overlayRow}>
+                <Check size={15} color={theme.colors.text.brand} strokeWidth={3} />
+                <Text style={[theme.text.body, styles.overlayText]}>{t}</Text>
+              </View>
+            ))}
+          </Pressable>
+        </Pressable>
+      </Modal>
       {conflictDialog}
     </View>
   );
@@ -550,22 +622,14 @@ const createStyles = (theme: ReturnType<typeof useTheme>) => StyleSheet.create({
   logoFallback: {
     backgroundColor: theme.colors.primary[100],
   },
-  logoVerified: {
-    position: 'absolute',
-    right: -4,
-    bottom: -2,
-    width: 24,
-    height: 24,
-    borderRadius: 12,
-    backgroundColor: theme.colors.accent[600],
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderWidth: 2,
-    borderColor: theme.colors.surface.base,
-  },
   identityText: {
     flex: 1,
     paddingTop: theme.spacing.xxl,
+  },
+  coverStatus: {
+    position: 'absolute',
+    right: theme.layout.screenPadding,
+    bottom: theme.spacing.sm,
   },
   nameRow: {
     flexDirection: 'row',
@@ -574,6 +638,65 @@ const createStyles = (theme: ReturnType<typeof useTheme>) => StyleSheet.create({
   },
   name: {
     flexShrink: 1,
+  },
+  username: {
+    color: theme.colors.text.brand,
+    marginTop: 2,
+  },
+  // One continuous hairline under the whole row; only the selected tab gets a thicker line over it.
+  tabBar: {
+    flexDirection: 'row',
+    marginTop: theme.spacing.md,
+    marginBottom: theme.spacing.md,
+    borderBottomWidth: 1,
+    borderBottomColor: theme.colors.borders.subtle,
+  },
+  tabItem: {
+    flex: 1,
+    alignItems: 'center',
+    paddingTop: theme.spacing.sm,
+    paddingBottom: theme.spacing.md,
+  },
+  tabIndicator: {
+    position: 'absolute',
+    left: 0,
+    bottom: -1,
+    width: TAB_INDICATOR_WIDTH,
+    height: 3,
+    borderRadius: 2,
+    backgroundColor: theme.colors.text.brand,
+  },
+  overlay: {
+    flex: 1,
+    backgroundColor: theme.colors.overlay.scrimSoft,
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: theme.spacing.xl,
+  },
+  overlayCard: {
+    width: '100%',
+    maxWidth: 320,
+    backgroundColor: theme.colors.surface.base,
+    borderRadius: theme.radius.xl,
+    padding: theme.spacing.lg,
+    gap: theme.spacing.md,
+  },
+  overlayHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: theme.spacing.sm,
+  },
+  overlayTitle: {
+    color: theme.colors.text.primary,
+  },
+  overlayRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: theme.spacing.sm,
+  },
+  overlayText: {
+    color: theme.colors.text.secondary,
+    flex: 1,
   },
   tagline: {
     color: theme.colors.text.secondary,
@@ -585,6 +708,7 @@ const createStyles = (theme: ReturnType<typeof useTheme>) => StyleSheet.create({
     flexWrap: 'wrap',
     gap: theme.spacing.md,
     marginTop: theme.spacing.sm,
+    paddingHorizontal: theme.layout.screenPadding,
   },
   metaItem: {
     flexDirection: 'row',
@@ -594,51 +718,14 @@ const createStyles = (theme: ReturnType<typeof useTheme>) => StyleSheet.create({
   metaText: {
     color: theme.colors.text.tertiary,
   },
-  trustCard: {
-    marginHorizontal: theme.layout.screenPadding,
-    marginTop: theme.spacing.lg,
-  },
-  trustInner: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-    padding: 14,
-    backgroundColor: theme.colors.surface.base,
-  },
-  trustBadge: {
-    width: 42,
-    height: 42,
-    borderRadius: 21,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: theme.colors.primary[600],
-  },
-  trustBody: { flex: 1, gap: 6 },
-  trustTitle: { color: theme.colors.text.primary, fontWeight: '800' },
-  trustChips: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
-  trustChip: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: 999,
-    backgroundColor: theme.colors.surface.brandWash,
-  },
-  trustChipText: { color: theme.colors.text.brand, fontWeight: '600' },
   description: {
     color: theme.colors.text.secondary,
     paddingHorizontal: theme.layout.screenPadding,
-    marginTop: theme.spacing.lg,
-  },
-  descriptionToggle: {
-    color: theme.colors.primary[600],
-    paddingHorizontal: theme.layout.screenPadding,
-    marginTop: 4,
+    marginTop: theme.spacing.sm,
   },
   statsRow: {
     flexDirection: 'row',
-    marginTop: theme.spacing.lg,
+    marginTop: theme.spacing.md,
     marginHorizontal: theme.layout.screenPadding,
     paddingVertical: theme.spacing.lg,
     borderRadius: theme.radius.card,
@@ -661,9 +748,6 @@ const createStyles = (theme: ReturnType<typeof useTheme>) => StyleSheet.create({
   followRow: {
     paddingHorizontal: theme.layout.screenPadding,
     marginTop: theme.spacing.md,
-  },
-  tabs: {
-    paddingVertical: theme.spacing.lg,
   },
   vegFilterRow: {
     flexDirection: 'row',

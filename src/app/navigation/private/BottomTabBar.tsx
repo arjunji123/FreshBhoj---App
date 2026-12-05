@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { LayoutChangeEvent, Pressable, StyleSheet, View } from 'react-native';
-import { FeedPlayIcon, FitTabIcon, HomeTabIcon, OrdersTabIcon, ProfileTabIcon } from '@components/icons';
+import { FeedPlayIcon, BhojuTabIcon, FitTabIcon, HomeTabIcon, ProfileTabIcon } from '@components/icons';
 import Animated, {
   Easing,
   useAnimatedStyle,
@@ -25,7 +25,7 @@ const TABS: Record<string, { label: string; Icon: TabIconComponent }> = {
   Home: { label: 'Home', Icon: HomeTabIcon },
   Profile: { label: 'Profile', Icon: ProfileTabIcon },
   Fit: { label: 'Bhoj Fit', Icon: FitTabIcon },
-  OrdersTab: { label: 'Orders', Icon: OrdersTabIcon },
+  BhojuTab: { label: 'Bhoju', Icon: BhojuTabIcon },
 };
 
 /** Width of the active-tab indicator line. */

@@ -11,6 +11,7 @@ import type { PrivateNavigation } from '@app/navigation/navigation.types';
 import { useAuthStore } from '@features/authentication/store/authStore';
 import { useDefaultAddress, useProfile, useUpdateProfile, useUpdateProfileImage } from '../hooks/useProfile';
 import { useTheme } from "@app/theme/useTheme";
+import GreenView from '@components/GreenView';
 
 const EditProfile = () => {
     const theme = useTheme();
@@ -106,9 +107,9 @@ const EditProfile = () => {
                 <ActivityIndicator color={theme.colors.palette.white} />
               </View>
             ) : (
-              <View style={styles.cameraBadge}>
+              <GreenView style={styles.cameraBadge}>
                 <Camera size={14} color={theme.colors.palette.white} strokeWidth={2.4} />
-              </View>
+              </GreenView>
             )}
           </Pressable>
           <Pressable onPress={handlePickPhoto} disabled={updateProfileImage.isPending} hitSlop={8}>

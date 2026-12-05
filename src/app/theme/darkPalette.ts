@@ -49,9 +49,10 @@ export const overlay = {
 } as const;
 
 export const gradients = {
-  brand: [primary[500], primary[600], primary[900]] as string[],
-  brandLocations: [0.09, 0.77, 1] as [number, number, number],
-  brandSoft: [primary[500], primary[600]] as string[],
+  // Same stops as the website hero (and the light theme).
+  brand: ['#2BBE82', '#12865F', '#0C4A38'] as string[],
+  brandLocations: [0, 0.42, 1] as [number, number, number],
+  brandSoft: ['#2BBE82', '#12865F'] as string[],
   ring: ['#34C98A', '#12865F', '#C6F432'] as string[],
   /** Was a light blush wash onto white — on dark, fades into the dark page instead. */
   blush: [primary[900], neutral[0]] as string[],

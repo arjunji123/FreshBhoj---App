@@ -6,6 +6,7 @@ import { formatCurrency } from '@utils/format';
 import { Text } from '@components/ui';
 import type { Cart, Coupon } from '@api/types';
 import { useTheme } from "@app/theme/useTheme";
+import GreenView from '@components/GreenView';
 
 interface CouponPanelProps {
   cart: Cart;
@@ -38,9 +39,9 @@ const CouponPanel: React.FC<CouponPanelProps> = ({
   if (applied) {
     return (
       <View style={styles.appliedRow}>
-        <View style={styles.appliedIcon}>
+        <GreenView style={styles.appliedIcon}>
           <BadgePercent size={17} color={theme.colors.palette.white} strokeWidth={2.4} />
-        </View>
+        </GreenView>
         <View style={styles.appliedText}>
           <Text style={theme.text.label} numberOfLines={1}>
             {applied} applied

@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { Text } from '@components/ui';
 import { CalendarClock, Zap } from 'lucide-react-native';
 import { useTheme } from "@app/theme/useTheme";
+import BrandFill from '@components/BrandFill';
 
 export type SlotChoice = { type: 'NOW' } | { type: 'SCHEDULED'; isoTime: string; label: string };
 
@@ -101,6 +102,7 @@ const DeliverySlotPicker: React.FC<DeliverySlotPickerProps> = ({
                 accessibilityState={{ selected: isSelected }}
                 style={[styles.slot, isSelected ? styles.slotSelected : null]}
               >
+                {isSelected ? <BrandFill /> : null}
                 <Text
                   style={[
                     theme.text.caption,
@@ -168,6 +170,7 @@ const createStyles = (theme: ReturnType<typeof useTheme>) => StyleSheet.create({
     borderWidth: StyleSheet.hairlineWidth,
     borderColor: theme.colors.borders.default,
     backgroundColor: theme.colors.surface.raised,
+    overflow: 'hidden',
   },
   slotSelected: {
     backgroundColor: theme.colors.primary[600],

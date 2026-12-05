@@ -5,6 +5,7 @@ import { Card } from '@components/ui';
 import { StarRow } from '@components/ui/Rating';
 import type { ReviewSummary } from '@api/types';
 import { useTheme } from "@app/theme/useTheme";
+import GreenView from '@components/GreenView';
 
 interface RatingSummaryProps {
   summary: ReviewSummary;
@@ -31,7 +32,7 @@ const RatingSummary: React.FC<RatingSummaryProps> = ({ summary }) => {
           <View key={row.star} style={styles.barRow}>
             <Text style={[theme.text.caption, styles.starLabel]}>{row.star}</Text>
             <View style={styles.track}>
-              <View style={[styles.fill, { width: `${row.percent}%` }]} />
+              <GreenView style={[styles.fill, { width: `${row.percent}%` }]} />
             </View>
             <Text style={[theme.text.caption, styles.percent]}>{row.percent}%</Text>
           </View>

@@ -1,6 +1,7 @@
 import React, { useMemo } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { useTheme } from '@app/theme/useTheme';
+import GreenView from '@components/GreenView';
 
 /** Compact Fit section heading: a green marker, a small title and one line of context. */
 const FitSectionHeader: React.FC<{ title: string; subtitle?: string }> = ({ title, subtitle }) => {
@@ -8,7 +9,7 @@ const FitSectionHeader: React.FC<{ title: string; subtitle?: string }> = ({ titl
   const styles = useMemo(() => createStyles(theme), [theme]);
   return (
     <View style={styles.row}>
-      <View style={styles.marker} />
+      <GreenView style={styles.marker} />
       <View style={styles.text}>
         <Text style={styles.title} numberOfLines={1}>{title}</Text>
         {subtitle ? <Text style={styles.subtitle} numberOfLines={1}>{subtitle}</Text> : null}

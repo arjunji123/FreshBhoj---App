@@ -43,6 +43,7 @@ import {
   useToggleFollowKitchen,
 } from '../hooks/useKitchens';
 import { useTheme } from "@app/theme/useTheme";
+import GreenView from '@components/GreenView';
 
 type Route = RouteProp<PrivateStackParamList, 'KitchenProfile'>;
 type Tab = 'menu' | 'foodfeed' | 'reviews' | 'subscriptions';
@@ -186,9 +187,9 @@ const KitchenProfile = () => {
               <View style={[styles.logo, styles.logoFallback]} />
             )}
             {kitchen.isVerified ? (
-              <View style={styles.logoVerified}>
+              <GreenView style={styles.logoVerified}>
                 <ShieldCheck size={13} color={theme.colors.text.inverse} strokeWidth={2.6} />
-              </View>
+              </GreenView>
             ) : null}
           </View>
 
@@ -229,9 +230,9 @@ const KitchenProfile = () => {
         {/* ── Trust strip ───────────────────────────────────────────── */}
         {kitchen.isVerified ? (
           <GradientBorder radius={20} width={1.5} style={styles.trustCard} innerStyle={styles.trustInner}>
-            <View style={styles.trustBadge}>
+            <GreenView style={styles.trustBadge}>
               <ShieldCheck size={22} color={theme.colors.text.inverse} strokeWidth={2.4} />
-            </View>
+            </GreenView>
             <View style={styles.trustBody}>
               <Text style={[theme.text.label, styles.trustTitle]}>Verified kitchen</Text>
               <View style={styles.trustChips}>

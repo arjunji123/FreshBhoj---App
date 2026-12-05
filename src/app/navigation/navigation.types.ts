@@ -47,7 +47,7 @@ export type PrivateStackParamList = {
   KitchenProfile: { kitchenId: string; kitchenName?: string };
   KitchenGallery: { kitchenId: string; initialIndex?: number };
   KitchenReviews: { kitchenId: string; kitchenName?: string };
-  KitchenStoryViewer: { kitchenId: string; kitchenName: string; items: StoryItem[]; initialIndex?: number };
+  KitchenStoryViewer: { kitchenId: string; kitchenName: string; kitchenLogoUrl?: string | null; items: StoryItem[]; initialIndex?: number };
   ReelViewer: { reelId?: string; kitchenId?: string; feed?: ReelFeedType; cuisineId?: string };
   FavoritesHub: undefined;
   Favorites: undefined;

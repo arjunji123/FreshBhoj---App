@@ -46,6 +46,7 @@ import { useThemeStore } from '@app/theme/themeStore';
 import { EASE_OUT } from '@animations/motion';
 import SearchKitchenRail from '../components/SearchKitchenRail';
 import { useKitchenSearch } from '../hooks/useKitchenSearch';
+import GreenView from '@components/GreenView';
 
 type Origin = { x: number; y: number; width: number; height: number };
 
@@ -383,7 +384,7 @@ const Search = () => {
                             color={theme.colors.text.secondary}
                             strokeWidth={2.2}
                           />
-                          {hasActiveFilters ? <View style={styles.filterBadge} /> : null}
+                          {hasActiveFilters ? <GreenView style={styles.filterBadge} /> : null}
                         </Pressable>
                         {SORTS.map((sort) => (
                           <Chip

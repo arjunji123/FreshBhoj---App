@@ -8,6 +8,7 @@ import { OTPInputSectionProps } from '../auth.types';
 import { useResendCooldown } from '../hooks/useResendCooldown';
 import { useTheme } from "@app/theme/useTheme";
 import { useResponsive } from '@utils/responsive';
+import GreenView from '@components/GreenView';
 
 const OTPInputSection: React.FC<OTPInputSectionProps> = ({
   onSubmit,
@@ -60,7 +61,7 @@ const OTPInputSection: React.FC<OTPInputSectionProps> = ({
         {canResend ? (
           <Pressable onPress={handleResend} hitSlop={theme.layout.hitSlop}>
             <Text style={[theme.text.label, styles.resendLink]}>{AUTH_COPY.otpResendAction}</Text>
-            <View style={styles.resendLine} />
+            <GreenView style={styles.resendLine} />
           </Pressable>
         ) : (
           <Text style={[theme.text.label, styles.resendCountdown]}>Resend in {label}</Text>

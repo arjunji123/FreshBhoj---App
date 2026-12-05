@@ -9,6 +9,7 @@ import type { SheetHandle } from '@components/ui';
 import { flattenPages, useMealFeed } from '@features/meals/hooks/useMeals';
 import { useSwapDeliveryMeal } from '../hooks/useSubscriptions';
 import { useTheme } from "@app/theme/useTheme";
+import GreenView from '@components/GreenView';
 
 const SORT_FILTERS: Array<{ key: MealSortBy; label: string }> = [
   { key: 'prep_time_low', label: 'Fastest' },
@@ -171,9 +172,9 @@ const MealRow: React.FC<{ meal: MealCard; selected: boolean; onPress: () => void
           </Text>
         </View>
         {selected ? (
-          <View style={styles.checkCircle}>
+          <GreenView style={styles.checkCircle}>
             <Check size={14} color={theme.colors.text.inverse} strokeWidth={3} />
-          </View>
+          </GreenView>
         ) : null}
       </Pressable>
     )

@@ -13,6 +13,7 @@ import { formatTime } from '@utils/format';
 import type { TrackingStep } from '@api/types';
 import { useTheme } from '@app/theme/useTheme';
 import { getOrderStatusCopy } from '../orderStatusCopy';
+import GreenView from '@components/GreenView';
 
 interface OrderStatusStepperProps {
   steps: TrackingStep[];
@@ -65,7 +66,7 @@ const OrderStatusStepper: React.FC<OrderStatusStepperProps> = ({
             <View style={styles.rail}>
               <View style={styles.dotBox}>
                 {active ? <Pulse color={theme.colors.primary[400]} /> : null}
-                <View
+                <GreenView
                   style={[
                     styles.dot,
                     step.isDone ? styles.dotDone : null,
@@ -76,12 +77,12 @@ const OrderStatusStepper: React.FC<OrderStatusStepperProps> = ({
                   {step.isDone ? (
                     <Check size={14} color={theme.colors.text.inverse} strokeWidth={3.4} />
                   ) : step.isCurrent ? (
-                    <View style={styles.dotInner} />
+                    <GreenView style={styles.dotInner} />
                   ) : null}
-                </View>
+                </GreenView>
               </View>
               {!isLast ? (
-                <View style={[styles.line, step.isDone ? styles.lineDone : null]} />
+                <GreenView style={[styles.line, step.isDone ? styles.lineDone : null]} />
               ) : null}
             </View>
 

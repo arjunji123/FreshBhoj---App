@@ -16,6 +16,7 @@ import { enterRise } from '@animations/motion';
 import type { GoalTag, GoalTagOption } from '@api/types';
 import { HOME_COPY } from '../home.constants';
 import HomeSectionHeader from './HomeSectionHeader';
+import BrandFill from '@components/BrandFill';
 
 interface GoalFilterRowProps {
   options: GoalTagOption[];
@@ -76,6 +77,7 @@ const GoalFilterRow: React.FC<GoalFilterRowProps> = ({ options, selected, onTogg
                 accessibilityState={{ selected: isSelected }}
                 style={[styles.chip, isSelected ? styles.chipSelected : styles.chipIdle]}
               >
+                {isSelected ? <BrandFill /> : null}
                 <Icon
                   size={14}
                   color={isSelected ? staticTheme.colors.palette.white : theme.colors.primary[600]}
@@ -120,6 +122,7 @@ const createStyles = (theme: ReturnType<typeof useTheme>) => StyleSheet.create({
     paddingHorizontal: theme.spacing.md,
     borderRadius: theme.radius.pill,
     borderWidth: StyleSheet.hairlineWidth,
+    overflow: 'hidden',
   },
   chipIdle: {
     backgroundColor: theme.colors.surface.raised,

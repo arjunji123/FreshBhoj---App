@@ -9,6 +9,7 @@ import { AUTH_COPY } from '../auth.constants';
 import { useAuthStore } from '../store/authStore';
 import { useSaveOnboardingLocation } from '../hooks/useAuth';
 import { useTheme } from "@app/theme/useTheme";
+import GreenView from '@components/GreenView';
 
 interface SelectLocationContentProps {
   onSaveAndContinue: () => void;
@@ -131,7 +132,7 @@ const SelectLocationContent: React.FC<SelectLocationContentProps> = ({ onSaveAnd
       <View style={styles.dots}>
         <View style={styles.dotInactive} />
         <View style={styles.dotInactive} />
-        <View style={styles.dotActive} />
+        <GreenView style={styles.dotActive} />
       </View>
     </View>
   );

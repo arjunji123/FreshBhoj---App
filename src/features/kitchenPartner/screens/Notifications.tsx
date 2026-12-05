@@ -13,6 +13,7 @@ import {
   useMarkNotificationRead,
 } from '../hooks/useKitchenPortal';
 import type { KitchenNotification, NotificationCategory } from '../kitchenPartner.types';
+import GreenView from '@components/GreenView';
 
 const CATEGORY_FILTERS: { key: NotificationCategory | undefined; label: string }[] = [
   { key: undefined, label: 'All' },
@@ -256,7 +257,7 @@ function NotificationRow({
               {new Date(item.createdAt).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}
             </Text>
           </View>
-          {!item.isRead ? <View style={styles.unreadDot} /> : null}
+          {!item.isRead ? <GreenView style={styles.unreadDot} /> : null}
         </View>
         {onAccept ? (
           <Button title={isAccepting ? 'Accepting…' : 'Accept'} size="sm" fullWidth={false} loading={isAccepting} onPress={onAccept} style={styles.acceptButton} />

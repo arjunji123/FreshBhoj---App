@@ -5,6 +5,7 @@ import { ArrowRight } from 'lucide-react-native';
 import PressableScale from '@animations/PressableScale';
 import { useTheme } from '@app/theme/useTheme';
 import { FIT } from '@features/fit/fit.constants';
+import BrandGlow from '@components/BrandGlow';
 
 const FIT_PHOTO = require('../../../../assets/images/photos/bowl.jpg');
 
@@ -20,6 +21,7 @@ const FitAdBanner: React.FC<FitAdBannerProps> = ({ onPress }) => {
   return (
     <PressableScale onPress={onPress} scaleTo={0.97} accessibilityRole="button" accessibilityLabel="Open Bhoj Fit: healthy macro-counted meals" style={styles.wrap}>
       <LinearGradient colors={[FIT.forest, FIT.deep, FIT.emerald]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.banner}>
+        <BrandGlow radius={22} strength={0.28} />
         <View pointerEvents="none" style={styles.orb} />
         <View style={styles.copy}>
           <Text style={styles.title}>

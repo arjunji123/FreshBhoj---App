@@ -8,6 +8,7 @@ import { theme as staticTheme } from '@app/theme/index';
 import type { Cuisine } from '@api/types';
 import { useTheme } from '@app/theme/useTheme';
 import HomeSectionHeader from './HomeSectionHeader';
+import GreenView from '@components/GreenView';
 
 const CARD_WIDTH = 112;
 const CARD_HEIGHT = 140;
@@ -85,9 +86,9 @@ const CuisineCarousel: React.FC<CuisineCarouselProps> = ({
                 style={StyleSheet.absoluteFillObject}
               />
               {isSelected ? (
-                <View style={styles.check}>
+                <GreenView style={styles.check}>
                   <Check size={12} color={ON_PHOTO} strokeWidth={3} />
-                </View>
+                </GreenView>
               ) : null}
               <Text style={[theme.text.label, styles.name]} numberOfLines={2}>
                 {item.name}

@@ -17,6 +17,7 @@ import {
   useTabBarBottomGap,
   useTabBarVisibility,
 } from './tabBarVisibility';
+import BrandFill from '@components/BrandFill';
 
 type TabIconComponent = React.FC<{ size?: number; color?: string; active?: boolean }>;
 
@@ -104,7 +105,9 @@ const BottomTabBar: React.FC<BottomTabBarProps> = ({ state, navigation }) => {
                 { width: INDICATOR_WIDTH, left: (slotWidth - INDICATOR_WIDTH) / 2 },
                 indicatorStyle,
               ]}
-            />
+            >
+              <BrandFill />
+            </Animated.View>
           ) : null}
 
           {state.routes.map((route, index) => {
@@ -203,6 +206,7 @@ const createStyles = (theme: ReturnType<typeof useTheme>) => StyleSheet.create({
     height: 3,
     borderBottomLeftRadius: 3,
     borderBottomRightRadius: 3,
+    overflow: 'hidden',
     backgroundColor: theme.colors.primary[600],
   },
   tabItem: {

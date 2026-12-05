@@ -18,6 +18,7 @@ import type { KitchenPartnerNavigation } from '@app/navigation/navigation.types'
 import { KitchenApiError } from '../api/kitchenClient';
 import { useBhojAiHistory, useResetBhojAi, useSendBhojAiMessage } from '../hooks/useKitchenPortal';
 import type { BhojAiCard, BhojAiMessage } from '../kitchenPartner.types';
+import GreenView from '@components/GreenView';
 
 const SUGGESTIONS = ['Check my FSSAI status', 'What documents do I need?', 'How much does this cost?', 'Show my recent orders'];
 
@@ -224,11 +225,11 @@ function ChatBubble({ message, navigation }: { message: BhojAiMessage; navigatio
   return (
     <View style={[styles.bubbleRow, isUser ? styles.bubbleRowUser : styles.bubbleRowAssistant]}>
       {message.text ? (
-        <View style={[styles.bubble, isUser ? styles.bubbleUser : styles.bubbleAssistant]}>
+        <GreenView style={[styles.bubble, isUser ? styles.bubbleUser : styles.bubbleAssistant]}>
           <Text variant="bodyMedium" style={isUser ? styles.bubbleTextUser : styles.bubbleTextAssistant}>
             {message.text}
           </Text>
-        </View>
+        </GreenView>
       ) : null}
       {card ? <BhojAiCardView card={card} navigation={navigation} /> : null}
     </View>
@@ -254,7 +255,7 @@ function BhojAiCardView({ card, navigation }: { card: BhojAiCard; navigation: Ki
           <Badge label={card.status.replace(/_/g, ' ')} tone="info" size="sm" />
         </View>
         <View style={styles.progressTrack}>
-          <View style={[styles.progressFill, { width: `${Math.max(0, Math.min(100, card.progressPercent))}%` }]} />
+          <GreenView style={[styles.progressFill, { width: `${Math.max(0, Math.min(100, card.progressPercent))}%` }]} />
         </View>
         {card.timeline.map((stage, index) => (
           <View key={stage.stage} style={styles.timelineRow}>

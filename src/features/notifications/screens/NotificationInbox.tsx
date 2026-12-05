@@ -15,6 +15,8 @@ import type { PrivateNavigation } from '@app/navigation/navigation.types';
 import { useTheme } from '@app/theme/useTheme';
 import { formatRelativeTime } from '@utils/format';
 import { useMarkAllNotificationsRead, useNotificationInbox } from '../hooks/useNotifications';
+import BrandFill from '@components/BrandFill';
+import GreenView from '@components/GreenView';
 
 type Filter = CustomerNotificationCategory | 'ALL';
 
@@ -100,7 +102,7 @@ const NotificationInbox = () => {
         >
           <View style={styles.iconWrap}>
             {renderIcon(item.category)}
-            {!item.isRead ? <View style={styles.unreadDot} /> : null}
+            {!item.isRead ? <GreenView style={styles.unreadDot} /> : null}
           </View>
           <View style={styles.rowText}>
             <View style={styles.rowTop}>
@@ -205,6 +207,7 @@ const NotificationInbox = () => {
               accessibilityState={{ selected }}
               style={[styles.tab, selected ? styles.tabActive : null]}
             >
+              {selected ? <BrandFill /> : null}
               <Text
                 style={[theme.text.label, selected ? styles.tabTextActive : styles.tabText]}
                 numberOfLines={1}
@@ -241,6 +244,7 @@ const createStyles = (theme: ReturnType<typeof useTheme>) =>
       alignItems: 'center',
       justifyContent: 'center',
       borderRadius: theme.radius.pill,
+      overflow: 'hidden',
     },
     tabActive: { backgroundColor: theme.colors.primary[600] },
     tabText: { color: theme.colors.text.secondary },

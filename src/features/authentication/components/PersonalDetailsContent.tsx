@@ -9,6 +9,7 @@ import PersonalDetailsForm from './PersonalDetailsForm';
 import { useAuthStore } from '../store/authStore';
 import { useCompleteProfile } from '../hooks/useAuth';
 import { useTheme } from "@app/theme/useTheme";
+import GreenView from '@components/GreenView';
 
 interface PersonalDetailsContentProps {
   onSaveAndContinue: () => void;
@@ -89,7 +90,7 @@ const PersonalDetailsContent: React.FC<PersonalDetailsContentProps> = ({ onSaveA
       </View>
 
       <View style={styles.dotsContainer}>
-        <View style={styles.dotActive} />
+        <GreenView style={styles.dotActive} />
         <View style={styles.dotInactive} />
         <View style={styles.dotInactive} />
       </View>

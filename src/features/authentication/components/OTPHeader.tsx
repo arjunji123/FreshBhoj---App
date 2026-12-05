@@ -7,6 +7,7 @@ import GradientText from '@components/GradientText';
 import { AUTH_COPY, AUTH_VALUES } from '../auth.constants';
 import { OTPHeaderProps } from '../auth.types';
 import { useTheme } from "@app/theme/useTheme";
+import BrandFill from '@components/BrandFill';
 
 const OTPHeader: React.FC<OTPHeaderProps> = ({ phoneNumber }) => {
     const theme = useTheme();
@@ -21,6 +22,7 @@ const OTPHeader: React.FC<OTPHeaderProps> = ({ phoneNumber }) => {
                 onPress={() => navigation.goBack()}
                 activeOpacity={0.8}
             >
+<BrandFill />
                 <ChevronLeft color={theme.colors.palette.white} size={24} strokeWidth={2.4} />
             </TouchableOpacity>
 
@@ -48,7 +50,7 @@ const createStyles = (theme: ReturnType<typeof useTheme>) => StyleSheet.create({
         alignItems: 'center',
     },
     backButton: {
-        position: 'absolute',
+        overflow: 'hidden', position: 'absolute',
         top: 0, // overridden inline with insets
         left: theme.spacing.screenPadding,
         width: 40,

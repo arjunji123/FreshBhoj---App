@@ -19,6 +19,7 @@ import type { PrivateNavigation, PrivateStackParamList } from '@app/navigation/n
 import { useTheme } from '@app/theme/useTheme';
 import { formatTime } from '@utils/format';
 import { useOrderMessages, useSendOrderMessage } from '../hooks/useOrderChat';
+import GreenView from '@components/GreenView';
 
 type Route = RouteProp<PrivateStackParamList, 'OrderChat'>;
 
@@ -173,14 +174,14 @@ const ChatBubble = ({ message }: { message: OrderChatMessage }) => {
 
   return (
     <View style={[styles.bubbleRow, mine ? styles.bubbleRowMine : styles.bubbleRowTheirs]}>
-      <View style={[styles.bubble, mine ? styles.bubbleMine : styles.bubbleTheirs]}>
+      <GreenView style={[styles.bubble, mine ? styles.bubbleMine : styles.bubbleTheirs]}>
         <Text variant="body" style={mine ? styles.textMine : styles.textTheirs}>
           {message.body}
         </Text>
         <Text variant="caption" style={mine ? styles.timeMine : styles.timeTheirs}>
           {formatTime(message.createdAt)}
         </Text>
-      </View>
+      </GreenView>
     </View>
   );
 };

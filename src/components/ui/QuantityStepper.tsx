@@ -4,6 +4,7 @@ import { Minus, Plus, Trash2 } from 'lucide-react-native';
 import { useTheme } from "@app/theme/useTheme";
 import Animated, { ZoomIn } from 'react-native-reanimated';
 import PressableScale from '@animations/PressableScale';
+import BrandFill from '@components/BrandFill';
 
 interface QuantityStepperProps {
   value: number;
@@ -92,6 +93,7 @@ const QuantityStepper: React.FC<QuantityStepperProps> = ({
           atMax ? styles.buttonDisabled : null,
         ]}
       >
+        {!disabled && !atMax ? <BrandFill /> : null}
         <Plus size={iconSize} color={theme.colors.text.inverse} strokeWidth={2.8} />
       </PressableScale>
     </View>
@@ -114,6 +116,7 @@ const createStyles = (theme: ReturnType<typeof useTheme>) => StyleSheet.create({
   },
   buttonPrimary: {
     backgroundColor: theme.colors.primary[600],
+    overflow: 'hidden',
   },
   buttonDisabled: {
     backgroundColor: theme.colors.neutral[100],

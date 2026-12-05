@@ -5,6 +5,7 @@ import { formatCurrency } from '@utils/format';
 import { Text } from '@components/ui';
 import type { PriceBreakdown } from '@api/types';
 import { useTheme } from "@app/theme/useTheme";
+import GreenView from '@components/GreenView';
 
 interface BillSummaryProps {
   pricing: PriceBreakdown;
@@ -90,7 +91,7 @@ const BillSummary: React.FC<BillSummaryProps> = ({ pricing, couponCode, title = 
             Add {formatCurrency(toFreeDelivery)} more for free delivery
           </Text>
           <View style={styles.track}>
-            <View style={[styles.fill, { width: `${Math.round(freeProgress * 100)}%` }]} />
+            <GreenView style={[styles.fill, { width: `${Math.round(freeProgress * 100)}%` }]} />
           </View>
         </View>
       ) : null}

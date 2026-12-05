@@ -145,6 +145,7 @@ const Home = () => {
       navigation.navigate('KitchenStoryViewer', {
         kitchenId: group.kitchen.id,
         kitchenName: group.kitchen.name,
+        kitchenLogoUrl: group.kitchen.logoUrl,
         items: group.items,
         initialIndex: firstUnseenIndex >= 0 ? firstUnseenIndex : 0,
       });

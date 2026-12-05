@@ -11,6 +11,7 @@ import { useRequireAuth } from '@features/authentication/hooks/useRequireAuth';
 import { useAddToCartFlow } from '@features/cart/hooks/useAddToCartFlow';
 import { useMarkStorySeen, useRegisterStoryShare, useToggleStoryLike } from '../hooks/useHomeFeed';
 import { useTheme } from "@app/theme/useTheme";
+import GreenView from '@components/GreenView';
 
 type Route = RouteProp<PrivateStackParamList, 'KitchenStoryViewer'>;
 
@@ -186,6 +187,13 @@ const KitchenStoryViewer = () => {
       </View>
 
       <View style={[styles.header, { top: insets.top + theme.spacing.lg }]}>
+        {params.kitchenLogoUrl ? (
+          <Image source={{ uri: params.kitchenLogoUrl }} style={styles.avatar} />
+        ) : (
+          <View style={[styles.avatar, styles.avatarFallback]}>
+            <Text style={styles.avatarInitial}>{params.kitchenName.charAt(0).toUpperCase()}</Text>
+          </View>
+        )}
         <Text style={styles.kitchenName} numberOfLines={1}>
           {params.kitchenName}
         </Text>
@@ -242,10 +250,10 @@ const KitchenStoryViewer = () => {
             </Text>
             <Text style={styles.mealPrice}>{formatCurrency(current.meal.price)}</Text>
           </View>
-          <View style={styles.orderButton}>
+          <GreenView style={styles.orderButton}>
             <ShoppingBag size={13} color={theme.colors.text.inverse} strokeWidth={2.4} />
             <Text style={styles.orderButtonText}>Order Now</Text>
-          </View>
+          </GreenView>
         </Pressable>
       ) : null}
 
@@ -291,6 +299,24 @@ const createStyles = (theme: ReturnType<typeof useTheme>) => StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
+  },
+  avatar: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    marginRight: theme.spacing.sm,
+    borderWidth: 1.5,
+    borderColor: theme.colors.palette.white,
+    backgroundColor: theme.colors.neutral[200],
+  },
+  avatarFallback: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: theme.colors.primary[600],
+  },
+  avatarInitial: {
+    ...theme.text.bodyMedium,
+    color: theme.colors.palette.white,
   },
   kitchenName: {
     ...theme.text.h4,

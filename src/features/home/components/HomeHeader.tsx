@@ -127,6 +127,7 @@ const HomeHeader = ({
               theme.colors.surface.page,
             ]}
             locations={[0, 0.38, 0.72, 1]}
+            glow
             direction="vertical"
             style={StyleSheet.absoluteFill}
           />

@@ -1,5 +1,5 @@
 import React, { useMemo } from 'react';
-import { ImageBackground, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Image, ImageBackground, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Play } from 'lucide-react-native';
 import AppGradient from '@components/AppGradient';
 import LinearGradient from 'react-native-linear-gradient';
@@ -65,6 +65,15 @@ const KitchenStoriesRail: React.FC<KitchenStoriesRailProps> = ({ groups, onPress
               locations={[0.45, 1]}
               style={StyleSheet.absoluteFillObject}
             />
+            <View style={styles.avatarWrap}>
+              {group.kitchen.logoUrl ? (
+                <Image source={{ uri: group.kitchen.logoUrl }} style={styles.avatar} />
+              ) : (
+                <View style={[styles.avatar, styles.avatarFallback]}>
+                  <Text style={styles.avatarInitial}>{group.kitchen.name.charAt(0).toUpperCase()}</Text>
+                </View>
+              )}
+            </View>
             {isVideo ? (
               <View style={styles.playButton}>
                 <Play
@@ -173,11 +182,34 @@ const createStyles = (theme: ReturnType<typeof useTheme>) => StyleSheet.create({
   storyImage: {
     borderRadius: theme.radius.xl,
   },
+  avatarWrap: {
+    position: 'absolute',
+    top: theme.spacing.sm,
+    left: theme.spacing.sm,
+  },
+  avatar: {
+    width: 34,
+    height: 34,
+    borderRadius: 17,
+    borderWidth: 2,
+    borderColor: ON_PHOTO,
+    backgroundColor: theme.colors.neutral[200],
+  },
+  avatarFallback: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: theme.colors.primary[600],
+  },
+  avatarInitial: {
+    ...theme.text.bodyMedium,
+    color: ON_PHOTO,
+  },
   playButton: {
     width: 36,
     height: 36,
     borderRadius: 18,
     margin: theme.spacing.sm,
+    alignSelf: 'flex-end',
     backgroundColor: theme.colors.overlay.scrimSoft,
     justifyContent: 'center',
     alignItems: 'center',
@@ -185,6 +217,7 @@ const createStyles = (theme: ReturnType<typeof useTheme>) => StyleSheet.create({
     borderColor: theme.colors.overlay.glassStrong,
   },
   footer: {
+    marginTop: 'auto',
     padding: theme.spacing.sm,
     gap: 2,
   },

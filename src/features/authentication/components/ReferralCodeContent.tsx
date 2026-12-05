@@ -6,6 +6,7 @@ import { Button } from '@components/ui';
 import { useRedeemReferral } from '@features/referral/hooks/useReferral';
 import { pendingReferralStore } from '@features/referral/pendingReferralStore';
 import { useTheme } from "@app/theme/useTheme";
+import GreenView from '@components/GreenView';
 
 interface ReferralCodeContentProps {
   onSaveAndContinue: () => void;
@@ -93,7 +94,7 @@ const ReferralCodeContent: React.FC<ReferralCodeContentProps> = ({ onSaveAndCont
 
       <View style={styles.dotsContainer}>
         <View style={styles.dotInactive} />
-        <View style={styles.dotActive} />
+        <GreenView style={styles.dotActive} />
         <View style={styles.dotInactive} />
       </View>
     </View>

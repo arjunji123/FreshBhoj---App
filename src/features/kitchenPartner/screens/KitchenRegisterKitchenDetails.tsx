@@ -10,6 +10,7 @@ import { useKitchenAiDraft, useKitchenOnboardingStatus, useSaveKitchenDetails } 
 import { AiDraftButton, AiDraftNote, aiDraftErrorMessage } from '../components/AiDraftControls';
 import RegistrationProgressBar from '../components/RegistrationProgressBar';
 import type { AiDraftResponse, KitchenType } from '../kitchenPartner.types';
+import GreenView from '@components/GreenView';
 
 const KITCHEN_TYPES: { value: KitchenType; label: string; description: string; icon: React.ElementType }[] = [
   { value: 'HOME_KITCHEN', label: 'Home kitchen', description: 'Cooked at home', icon: Home },
@@ -40,9 +41,9 @@ function KitchenTypeGrid({ value, onChange }: { value: KitchenType | null; onCha
               pressed ? styles.typeCardPressed : null,
             ]}
           >
-            <View style={[styles.typeIconWrap, selected ? styles.typeIconWrapSelected : null]}>
+            <GreenView style={[styles.typeIconWrap, selected ? styles.typeIconWrapSelected : null]}>
               <Icon size={20} color={selected ? theme.colors.text.inverse : theme.colors.brand.primary} strokeWidth={2.2} />
-            </View>
+            </GreenView>
             <Text style={[styles.typeLabel, selected ? styles.typeLabelSelected : null]} numberOfLines={1}>
               {label}
             </Text>

@@ -5,6 +5,7 @@ import { formatCurrency } from '@utils/format';
 import { Button, Text } from '@components/ui';
 import type { Cart } from '@api/types';
 import { useTheme } from "@app/theme/useTheme";
+import GreenView from '@components/GreenView';
 
 interface CoinsPanelProps {
   cart: Cart;
@@ -32,9 +33,9 @@ const CoinsPanel: React.FC<CoinsPanelProps> = ({ cart, onApply, onRemove, isAppl
   if (isApplied) {
     return (
       <View style={styles.appliedRow}>
-        <View style={styles.appliedIcon}>
+        <GreenView style={styles.appliedIcon}>
           <Coins size={17} color={theme.colors.palette.white} strokeWidth={2.4} />
-        </View>
+        </GreenView>
         <View style={styles.appliedText}>
           <Text style={theme.text.label} numberOfLines={1}>
             {coins.applied} FreshBhoj Coins applied

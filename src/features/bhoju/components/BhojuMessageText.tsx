@@ -1,6 +1,7 @@
 import React, { useMemo } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { useTheme } from '@app/theme/useTheme';
+import GreenView from '@components/GreenView';
 
 interface Props {
   text: string;
@@ -40,7 +41,7 @@ const BhojuMessageText = ({ text }: Props) => {
           const hasLabel = idx > 0 && idx <= 40 && idx < b.text.length - 1;
           return (
             <View key={i} style={styles.bulletRow}>
-              <View style={styles.bulletDot} />
+              <GreenView style={styles.bulletDot} />
               <Text style={styles.body}>
                 {hasLabel ? (
                   <>

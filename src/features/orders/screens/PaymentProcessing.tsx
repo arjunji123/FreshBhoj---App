@@ -15,6 +15,7 @@ import { Button, Text } from '@components/ui';
 import type { PrivateNavigation, PrivateStackParamList } from '@app/navigation/navigation.types';
 import { useConfirmPayment, useFailPayment } from '../hooks/useOrders';
 import { useTheme } from "@app/theme/useTheme";
+import GreenView from '@components/GreenView';
 
 type Route = RouteProp<PrivateStackParamList, 'PaymentProcessing'>;
 
@@ -143,7 +144,7 @@ const PaymentProcessing = () => {
       <View style={styles.body}>
         <Animated.View style={[styles.iconCard, pulseStyle]}>
           <CookingPot size={54} color={theme.colors.text.brand} strokeWidth={1.8} />
-          <View style={styles.sparkle} />
+          <GreenView style={styles.sparkle} />
         </Animated.View>
 
         <Text style={[theme.text.h1, styles.title]}>Preparing your experience</Text>

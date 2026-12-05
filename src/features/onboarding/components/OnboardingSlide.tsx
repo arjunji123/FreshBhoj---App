@@ -8,6 +8,8 @@ import { useTheme } from '@app/theme/useTheme';
 import { scale, useResponsive } from '@utils/responsive';
 import OnboardingHero, { OnboardingHeroKind } from './OnboardingHero';
 import BrandText from '@components/BrandText';
+import BrandFill from '@components/BrandFill';
+import GreenView from '@components/GreenView';
 
 export interface OnboardingItem {
     id: string;
@@ -64,7 +66,7 @@ const OnboardingSlide = ({ item, itemIndex, totalSlides, onPrimaryPress, onBackP
                     <View style={styles.points}>
                         {item.points.map((p) => (
                             <View key={p} style={styles.point}>
-                                <View style={styles.tick}><Check size={11} color="#FFFFFF" strokeWidth={3.4} /></View>
+                                <GreenView style={styles.tick}><Check size={11} color="#FFFFFF" strokeWidth={3.4} /></GreenView>
                                 <BrandText style={styles.pointText} numberOfLines={2} maxFontSizeMultiplier={1.15}>{p}</BrandText>
                             </View>
                         ))}
@@ -74,7 +76,7 @@ const OnboardingSlide = ({ item, itemIndex, totalSlides, onPrimaryPress, onBackP
                 <View style={styles.footer}>
                     <View style={styles.dots}>
                         {Array.from({ length: totalSlides }).map((_, i) => (
-                            <View key={i} style={[styles.dot, i === itemIndex ? styles.dotActive : null]} />
+                            <GreenView key={i} style={[styles.dot, i === itemIndex ? styles.dotActive : null]} />
                         ))}
                     </View>
                     <View style={styles.actions}>
@@ -86,6 +88,7 @@ const OnboardingSlide = ({ item, itemIndex, totalSlides, onPrimaryPress, onBackP
                             <View />
                         )}
                         <PressableScale onPress={onPrimaryPress} scaleTo={0.97} accessibilityRole="button" style={styles.cta}>
+                            <BrandFill />
                             <Text style={styles.ctaText} numberOfLines={1} maxFontSizeMultiplier={1.15}>{item.ctaLabel}</Text>
                             <ArrowRight size={18} color="#FFFFFF" strokeWidth={2.6} />
                         </PressableScale>
@@ -135,6 +138,7 @@ const createStyles = (theme: ReturnType<typeof useTheme>, compact: boolean) => S
     cta: {
         flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: compact ? 22 : 28, height: compact ? 50 : 56, borderRadius: compact ? 25 : 28, flexShrink: 1,
         backgroundColor: theme.colors.primary[600],
+        overflow: 'hidden',
     },
     ctaText: { color: '#FFFFFF', fontSize: compact ? 16 : 17, flexShrink: 1, fontWeight: '800' },
 });

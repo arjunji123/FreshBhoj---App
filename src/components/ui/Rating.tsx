@@ -3,6 +3,7 @@ import { StyleProp, StyleSheet, Text, View, ViewStyle } from 'react-native';
 import { Star } from 'lucide-react-native';
 import { formatCompact } from '@utils/format';
 import { useTheme } from '@app/theme/useTheme';
+import GreenView from '@components/GreenView';
 
 interface RatingPillProps {
   value?: number | null;
@@ -32,7 +33,7 @@ export const RatingPill: React.FC<RatingPillProps> = ({
 
   if (isNew) {
     return (
-      <View style={[styles.pill, isSolid ? styles.solid : styles.plain, style]}>
+      <GreenView style={[styles.pill, isSolid ? styles.solid : styles.plain, style]}>
         <Text
           style={[
             textStyle,
@@ -41,12 +42,12 @@ export const RatingPill: React.FC<RatingPillProps> = ({
         >
           New
         </Text>
-      </View>
+      </GreenView>
     );
   }
 
   return (
-    <View style={[styles.pill, isSolid ? styles.solid : styles.plain, style]}>
+    <GreenView style={[styles.pill, isSolid ? styles.solid : styles.plain, style]}>
       <Star
         size={iconSize}
         color={isSolid ? theme.colors.text.inverse : theme.colors.accent[600]}
@@ -71,7 +72,7 @@ export const RatingPill: React.FC<RatingPillProps> = ({
           ({formatCompact(count)})
         </Text>
       ) : null}
-    </View>
+    </GreenView>
   );
 };
 

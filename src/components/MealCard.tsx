@@ -13,6 +13,7 @@ import { useTheme } from "@app/theme/useTheme";
 import PressableScale from '@animations/PressableScale';
 import { useQueryClient } from '@tanstack/react-query';
 import { mealsApi, qk } from '@api';
+import GreenView from '@components/GreenView';
 
 interface MealCardProps {
   meal: MealCardType;
@@ -206,10 +207,10 @@ const MealCard: React.FC<MealCardProps> = ({
         ) : null}
 
         {isHealthyMeal(meal) && !meal.isBestseller ? (
-          <View style={styles.healthyTag}>
+          <GreenView style={styles.healthyTag}>
             <Leaf size={9} color={theme.colors.text.inverse} strokeWidth={2.6} />
             <Text style={styles.bestsellerText}>Healthy</Text>
-          </View>
+          </GreenView>
         ) : null}
 
         {onToggleFavorite ? (

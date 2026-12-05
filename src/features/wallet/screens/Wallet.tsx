@@ -16,6 +16,7 @@ import type { WalletTransactionReason } from '@api/types';
 import { usePaymentsEnabled } from '@features/profile/hooks/useAppConfig';
 import { useRequestWithdrawal, useTopUpWallet, useWalletSummary, useWalletTransactions, useWalletWithdrawals } from '../hooks/useWallet';
 import { useTheme } from "@app/theme/useTheme";
+import BrandFill from '@components/BrandFill';
 
 const PRESET_AMOUNTS = [200, 500, 1000, 2000];
 
@@ -171,6 +172,7 @@ const Wallet = () => {
                 accessibilityState={{ selected }}
                 style={[styles.segmentItem, selected ? styles.segmentItemActive : null]}
               >
+                {selected ? <BrandFill /> : null}
                 <Text style={[theme.text.label, selected ? styles.segmentTextActive : styles.segmentText]}>
                   {label}
                 </Text>
@@ -490,6 +492,7 @@ const createStyles = (theme: ReturnType<typeof useTheme>) => StyleSheet.create({
     borderRadius: theme.radius.pill,
     alignItems: 'center',
     justifyContent: 'center',
+    overflow: 'hidden',
   },
   segmentItemActive: {
     backgroundColor: theme.colors.primary[600],

@@ -7,6 +7,7 @@ import { commitThemeMode } from '@app/theme/commitThemeMode';
 import { useThemeStore, type ThemeMode } from '@app/theme/themeStore';
 import { AppBar, Card, Divider, ListItem, Screen, Text } from '@components/ui';
 import type { PrivateNavigation } from '@app/navigation/navigation.types';
+import GreenView from '@components/GreenView';
 
 const APPEARANCE_OPTIONS: Array<{
   key: ThemeMode;
@@ -62,9 +63,9 @@ const Preferences = () => {
                   onPress={() => handleSelect(key)}
                   right={
                     selected ? (
-                      <View style={styles.checkCircle}>
+                      <GreenView style={styles.checkCircle}>
                         <Check size={14} color={theme.colors.text.inverse} strokeWidth={3} />
-                      </View>
+                      </GreenView>
                     ) : (
                       <View style={styles.radio} />
                     )

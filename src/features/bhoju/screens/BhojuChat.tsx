@@ -31,6 +31,7 @@ import { QuickReplyRow, StarterGrid } from '../components/BhojuQuickReplies';
 import { useBhojuChat } from '../hooks/useBhojuChat';
 import type { BhojuMessage } from '../store/bhojuStore';
 import BrandText from '@components/BrandText';
+import GreenView from '@components/GreenView';
 
 const BhojuChat = () => {
   const theme = useTheme();
@@ -83,7 +84,7 @@ const BhojuChat = () => {
         </Pressable>
         <View style={styles.avatarWrap}>
           <BhojuAvatar size={40} />
-          <View style={styles.onlineDot} />
+          <GreenView style={styles.onlineDot} />
         </View>
         <View style={styles.headerText}>
           <BrandText style={styles.title}>Bhoju</BrandText>
@@ -162,9 +163,9 @@ function Bubble({ message, styles }: { message: BhojuMessage; styles: Styles }) 
   if (isUser) {
     return (
       <View style={[styles.row, styles.rowUser]}>
-        <View style={[styles.bubble, styles.bubbleUser, message.failed ? styles.bubbleFailed : null]}>
+        <GreenView style={[styles.bubble, styles.bubbleUser, message.failed ? styles.bubbleFailed : null]}>
           <Text style={styles.textUser}>{message.text}</Text>
-        </View>
+        </GreenView>
       </View>
     );
   }

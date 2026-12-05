@@ -10,6 +10,7 @@ import { KitchenApiError } from '../api/kitchenClient';
 import { useKitchenOrderDetail, useOrderMessages, useSendOrderMessage } from '../hooks/useKitchenPortal';
 import { callPhone } from '../utils/contact';
 import type { OrderMessage, OrderStatus } from '../kitchenPartner.types';
+import GreenView from '@components/GreenView';
 
 type OrderChatRoute = RouteProp<KitchenPartnerStackParamList, 'OrderChat'>;
 
@@ -210,11 +211,11 @@ function ChatBubble({ message }: { message: OrderMessage }) {
 
   return (
     <View style={[styles.bubbleRow, isKitchen ? styles.bubbleRowKitchen : styles.bubbleRowCustomer]}>
-      <View style={[styles.bubble, isKitchen ? styles.bubbleKitchen : styles.bubbleCustomer]}>
+      <GreenView style={[styles.bubble, isKitchen ? styles.bubbleKitchen : styles.bubbleCustomer]}>
         <Text variant="bodyMedium" style={isKitchen ? styles.bubbleTextKitchen : styles.bubbleTextCustomer}>
           {message.body}
         </Text>
-      </View>
+      </GreenView>
       {message.triggeredStatus ? (
         <Badge
           label={TRIGGERED_STATUS_LABEL[message.triggeredStatus] ?? `Status → ${message.triggeredStatus.replace(/_/g, ' ')}`}

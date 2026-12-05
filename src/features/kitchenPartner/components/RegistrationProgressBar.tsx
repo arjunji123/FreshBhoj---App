@@ -3,6 +3,7 @@ import { StyleProp, StyleSheet, Text, View, ViewStyle } from 'react-native';
 import { theme } from '@app/theme/index';
 import AppGradient from '@components/AppGradient';
 import type { OnboardingStepState } from '../kitchenPartner.types';
+import GreenView from '@components/GreenView';
 
 interface RegistrationProgressBarProps {
   steps: OnboardingStepState[];
@@ -46,7 +47,7 @@ const RegistrationProgressBar: React.FC<RegistrationProgressBarProps> = ({ steps
 
       <View style={styles.dotsRow}>
         {steps.map((step) => (
-          <View
+          <GreenView
             key={step.step}
             style={[
               styles.dot,

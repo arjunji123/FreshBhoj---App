@@ -6,6 +6,7 @@ import { formatCurrency } from '@utils/format';
 import { Button, Divider, QuantityStepper } from '@components/ui';
 import type { MealDetail } from '@api/types';
 import { useTheme } from "@app/theme/useTheme";
+import GreenView from '@components/GreenView';
 
 interface CustomizationSheetProps {
   meal: MealDetail;
@@ -113,11 +114,11 @@ const CustomizationSheet: React.FC<CustomizationSheetProps> = ({
                   accessibilityState={{ checked: isSelected }}
                   style={({ pressed }) => [styles.option, pressed ? styles.pressed : null]}
                 >
-                  <View style={[styles.checkbox, isSelected ? styles.checkboxOn : null]}>
+                  <GreenView style={[styles.checkbox, isSelected ? styles.checkboxOn : null]}>
                     {isSelected ? (
                       <Check size={13} color={theme.colors.text.inverse} strokeWidth={3.2} />
                     ) : null}
-                  </View>
+                  </GreenView>
                   <Text style={[theme.text.bodyLarge, styles.optionName]}>{option.name}</Text>
                   {option.priceDelta > 0 ? (
                     <Text style={[theme.text.bodyMedium, styles.optionPrice]}>

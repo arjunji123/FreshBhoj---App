@@ -12,6 +12,7 @@ import {
     StyleProp,
 } from 'react-native';
 import { useTheme } from "@app/theme/useTheme";
+import BrandFill from './BrandFill';
 
 export interface AppButtonProps extends TouchableOpacityProps {
     title: string;
@@ -45,6 +46,7 @@ const AppButton: React.FC<AppButtonProps> = ({
             activeOpacity={0.8}
             {...rest}
         >
+            <BrandFill />
             {showOverlay && (
                 <Image
                     source={require('../../assets/images/buttonoverlay.png')}

@@ -41,6 +41,7 @@ import {
 } from '../hooks/useKitchenPortal';
 import type { Campaign, CampaignStatus, KitchenReel } from '../kitchenPartner.types';
 import CampaignDailyChart from '../components/CampaignDailyChart';
+import GreenView from '@components/GreenView';
 
 const MIN_DAILY_BUDGET_RS = 50;
 const MAX_DAILY_BUDGET_RS = 2000;
@@ -270,9 +271,9 @@ function CampaignRow({
           hitSlop={theme.layout.hitSlop}
           style={styles.selectHit}
         >
-          <View style={[styles.selectBox, isSelected ? styles.selectBoxOn : null]}>
+          <GreenView style={[styles.selectBox, isSelected ? styles.selectBoxOn : null]}>
             {isSelected ? <Check size={12} color={theme.colors.palette.white} /> : null}
-          </View>
+          </GreenView>
         </TouchableOpacity>
         {campaign.reel?.thumbnailUrl ? (
           <Image source={{ uri: campaign.reel.thumbnailUrl }} style={styles.thumb} />

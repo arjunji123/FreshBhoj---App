@@ -282,23 +282,13 @@ const Search = () => {
           selectionColor={theme.colors.primary[600]}
         />
         <Animated.View style={[styles.barActions, barExtrasStyle]}>
-          {query ? (
-            <Pressable
-              onPress={() => setQuery('')}
-              hitSlop={theme.layout.hitSlop}
-              style={styles.clearBtn}
-              accessibilityRole="button"
-              accessibilityLabel="Clear search"
-            >
-              <X size={14} color={theme.colors.text.tertiary} strokeWidth={2.6} />
-            </Pressable>
-          ) : null}
+          {/* One cross only: clears the text, or closes search when it's empty. */}
           <Pressable
-            onPress={dismiss}
+            onPress={query ? () => setQuery('') : dismiss}
             hitSlop={theme.layout.hitSlop}
             style={styles.closeBtn}
             accessibilityRole="button"
-            accessibilityLabel="Close search"
+            accessibilityLabel={query ? 'Clear search' : 'Close search'}
           >
             <X size={16} color={theme.colors.text.primary} strokeWidth={2.6} />
           </Pressable>
@@ -306,7 +296,7 @@ const Search = () => {
       </Animated.View>
 
       <View
-        style={[styles.content, { paddingTop: restTop + BAR_HEIGHT + theme.spacing.md }]}
+        style={[styles.content, { paddingTop: restTop + BAR_HEIGHT + theme.spacing.sm }]}
         pointerEvents="box-none"
       >
         {hasCriteria && !isClosing ? (
@@ -435,7 +425,7 @@ const Search = () => {
                   />
                 )
               }
-              ListFooterComponent={feedQuery.isFetchingNextPage ? <MealCardSkeleton /> : null}
+              ListFooterComponent={feedQuery.isFetchingNextPage ? <View style={styles.loading}><MealCardSkeleton /></View> : null}
               renderItem={({ item }) => (
                 <MealCard
                   meal={item}
@@ -538,7 +528,7 @@ const createStyles = (theme: ReturnType<typeof useTheme>) => StyleSheet.create({
     flex: 1,
   },
   section: {
-    paddingTop: theme.spacing.lg,
+    paddingTop: theme.spacing.md,
   },
   sectionTitle: {
     color: theme.colors.text.primary,
@@ -546,7 +536,7 @@ const createStyles = (theme: ReturnType<typeof useTheme>) => StyleSheet.create({
     paddingBottom: theme.spacing.sm,
   },
   dishesTitle: {
-    paddingTop: theme.spacing.lg,
+    paddingTop: theme.spacing.md,
     paddingBottom: 0,
   },
   inlineRetry: {
@@ -579,7 +569,7 @@ const createStyles = (theme: ReturnType<typeof useTheme>) => StyleSheet.create({
   },
   panel: {
     flex: 1,
-    marginTop: theme.spacing.md,
+    marginTop: theme.spacing.xs,
     backgroundColor: theme.colors.surface.page,
     borderTopLeftRadius: theme.radius.card,
     borderTopRightRadius: theme.radius.card,
@@ -623,15 +613,16 @@ const createStyles = (theme: ReturnType<typeof useTheme>) => StyleSheet.create({
   // The surrounding list already supplies the screen gutter.
   loading: {
     gap: theme.spacing.md,
+    paddingHorizontal: theme.layout.screenPadding,
   },
   list: {
-    paddingHorizontal: theme.layout.screenPadding,
     paddingBottom: theme.spacing.xxxl + MINI_CART_BAR_CLEARANCE,
   },
   listEmpty: {
     flexGrow: 1,
   },
   card: {
+    marginHorizontal: theme.layout.screenPadding,
     marginBottom: theme.spacing.md,
   },
 });

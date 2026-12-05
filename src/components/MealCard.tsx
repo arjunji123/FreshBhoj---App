@@ -1,6 +1,6 @@
-import React, { useMemo } from 'react';
-import { Image, StyleProp, StyleSheet, Text, View, ViewStyle, Dimensions } from 'react-native';
-import { Clock, Heart, Leaf } from 'lucide-react-native';
+import React, { useMemo, useState } from 'react';
+import { Image, LayoutAnimation, Pressable, StyleProp, StyleSheet, Text, View, ViewStyle, Dimensions } from 'react-native';
+import { ChevronDown, Clock, Heart, Leaf } from 'lucide-react-native';
 import { formatCurrency } from '@utils/format';
 import type { MealCard as MealCardType } from '@api/types';
 import AddToCartControl from './AddToCartControl';
@@ -56,6 +56,131 @@ const MealCard: React.FC<MealCardProps> = ({
     });
   const isCompact = layout === 'compact';
   const unavailable = !meal.isOrderable;
+  const [open, setOpen] = useState(false);
+  const toggleOpen = () => {
+    LayoutAnimation.configureNext(LayoutAnimation.create(180, 'easeInEaseOut', 'opacity'));
+    setOpen((v) => !v);
+  };
+  const hasDetails =
+    (meal.nutrition.calories ?? 0) > 0 || (meal.nutrition.proteinG ?? 0) > 0 || meal.goalTags.length > 0 || !!meal.prepTimeMins;
+
+  if (!isCompact) {
+    return (
+      <PressableScale
+        onPress={onPress}
+        onPressIn={prefetchDetail}
+        accessibilityRole="button"
+        accessibilityLabel={meal.name}
+        scaleTo={0.985}
+        haptic={false}
+        style={[styles.rowCard, style]}
+      >
+        <View style={styles.rowTop}>
+          <View style={styles.thumbWrap}>
+            {meal.image ? (
+              <Image source={{ uri: meal.image }} style={styles.image} resizeMode="cover" />
+            ) : (
+              <View style={[styles.image, styles.imageFallback]} />
+            )}
+            {meal.isBestseller || isHealthyMeal(meal) ? (
+              <View style={[styles.thumbTag, { backgroundColor: meal.isBestseller ? theme.colors.amber[500] : theme.colors.primary[600] }]}>
+                {meal.isBestseller ? null : <Leaf size={8} color={theme.colors.text.inverse} strokeWidth={2.6} />}
+                <Text style={styles.thumbTagText}>{meal.isBestseller ? 'Bestseller' : 'Healthy'}</Text>
+              </View>
+            ) : null}
+            {unavailable ? (
+              <View style={styles.unavailableOverlay}>
+                <Text style={styles.unavailableText}>{meal.isAvailable ? 'Closed' : 'Unavailable'}</Text>
+              </View>
+            ) : null}
+          </View>
+
+          <View style={styles.rowInfo}>
+            <View style={styles.titleRow}>
+              <FoodTypeDot type={meal.foodType} size={12} />
+              <Text style={[theme.text.h4, styles.name]} numberOfLines={2}>{meal.name}</Text>
+              {onToggleFavorite ? (
+                <PressableScale
+                  onPress={onToggleFavorite}
+                  hitSlop={theme.layout.hitSlop}
+                  accessibilityRole="button"
+                  accessibilityLabel={meal.isFavorite ? 'Remove from favourites' : 'Add to favourites'}
+                  scaleTo={0.8}
+                >
+                  <Heart
+                    size={18}
+                    color={meal.isFavorite ? theme.colors.primary[600] : theme.colors.neutral[400]}
+                    fill={meal.isFavorite ? theme.colors.primary[600] : 'transparent'}
+                    strokeWidth={2.2}
+                  />
+                </PressableScale>
+              ) : null}
+            </View>
+            <Text style={[theme.text.bodySmall, styles.kitchen]} numberOfLines={1}>
+              {meal.kitchen.name}
+              {meal.rating > 0 ? `  ·  ★ ${meal.rating.toFixed(1)}` : ''}
+            </Text>
+            <View style={styles.rowFooter}>
+              <View style={styles.priceWrap}>
+                <Text style={[theme.text.numeric, styles.price]}>{formatCurrency(meal.price)}</Text>
+                {meal.mrp && meal.mrp > meal.price ? (
+                  <Text style={[theme.text.bodySmall, styles.mrp]}>{formatCurrency(meal.mrp)}</Text>
+                ) : null}
+              </View>
+              {onAdd ? (
+                <AddToCartControl
+                  variant="pill"
+                  quantity={onChangeQuantity ? quantity : 0}
+                  onAdd={onAdd}
+                  onChangeQuantity={onChangeQuantity ?? (() => {})}
+                  disabled={unavailable}
+                />
+              ) : null}
+            </View>
+          </View>
+        </View>
+
+        {hasDetails ? (
+          <>
+            <Pressable
+              onPress={toggleOpen}
+              hitSlop={6}
+              accessibilityRole="button"
+              accessibilityLabel={open ? 'Hide nutrition and details' : 'Show nutrition and details'}
+              accessibilityState={{ expanded: open }}
+              style={styles.detailsToggle}
+            >
+              <Text style={[theme.text.caption, styles.detailsToggleText]}>
+                {open ? 'Hide details' : 'Nutrition & details'}
+              </Text>
+              <View style={{ transform: [{ rotate: open ? '180deg' : '0deg' }] }}>
+                <ChevronDown size={14} color={theme.colors.text.brand} strokeWidth={2.6} />
+              </View>
+            </Pressable>
+            {open ? (
+              <View style={styles.detailsBody}>
+                <NutritionBadgeRow calories={meal.nutrition.calories} proteinG={meal.nutrition.proteinG} />
+                {meal.goalTags.length || meal.prepTimeMins ? (
+                  <View style={styles.tagRow}>
+                    {meal.goalTags.slice(0, 3).map((tag) => (
+                      <Badge key={tag} label={GOAL_TAG_LABELS[tag] ?? tag} tone="accent" />
+                    ))}
+                    {meal.prepTimeMins ? (
+                      <Badge
+                        label={`${meal.prepTimeMins} min`}
+                        tone="neutral"
+                        icon={<Clock size={11} color={theme.colors.neutral[600]} strokeWidth={2.4} />}
+                      />
+                    ) : null}
+                  </View>
+                ) : null}
+              </View>
+            ) : null}
+          </>
+        ) : null}
+      </PressableScale>
+    );
+  }
 
   return (
     <PressableScale
@@ -175,6 +300,48 @@ const MealCard: React.FC<MealCardProps> = ({
 export default MealCard;
 
 const createStyles = (theme: ReturnType<typeof useTheme>) => StyleSheet.create({
+  // Compact list row: small thumbnail + info; nutrition lives in a dropdown.
+  rowCard: {
+    backgroundColor: theme.colors.surface.raised,
+    borderRadius: theme.radius.xl,
+    padding: 10,
+    ...theme.elevation.sm,
+  },
+  rowTop: { flexDirection: 'row', gap: 12 },
+  thumbWrap: {
+    width: 92,
+    height: 92,
+    borderRadius: theme.radius.lg,
+    overflow: 'hidden',
+    backgroundColor: theme.colors.neutral[100],
+  },
+  thumbTag: {
+    position: 'absolute',
+    left: 0,
+    bottom: 0,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 3,
+    paddingHorizontal: 6,
+    paddingVertical: 2,
+    borderTopRightRadius: theme.radius.md,
+  },
+  thumbTagText: { fontSize: 9, lineHeight: 12, fontWeight: '700', letterSpacing: 0.3, color: theme.colors.text.inverse },
+  rowInfo: { flex: 1, minWidth: 0, justifyContent: 'space-between' },
+  rowFooter: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 6 },
+  detailsToggle: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    alignSelf: 'flex-start',
+    gap: 4,
+    marginTop: 8,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: theme.radius.pill,
+    backgroundColor: theme.colors.surface.brandWash,
+  },
+  detailsToggleText: { color: theme.colors.text.brand, fontWeight: '700' },
+  detailsBody: { marginTop: 8, gap: 8 },
   // Photo-first: the picture runs edge to edge and leads the card.
   card: {
     backgroundColor: theme.colors.surface.raised,

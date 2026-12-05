@@ -1,4 +1,4 @@
-import React, { useRef, useMemo } from 'react';
+import React, { useRef, useMemo, useState } from 'react';
 import { Pressable, ScrollView, Share, StyleSheet, Text, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { useNavigation, useRoute, type RouteProp } from '@react-navigation/native';
@@ -57,6 +57,7 @@ type MealDetailRoute = RouteProp<PrivateStackParamList, 'MealDetail'>;
  */
 const MealDetailScreen = () => {
     const theme = useTheme();
+    const [stuck, setStuck] = useState(false);
     const styles = useMemo(() => createStyles(theme), [theme]);
     const heroHeight = useMealHeroHeight();
   const navigation = useNavigation<PrivateNavigation>();
@@ -127,35 +128,14 @@ const MealDetailScreen = () => {
       <ScrollView
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.scroll}
+        scrollEventThrottle={16}
+        onScroll={(e) => {
+          const past = e.nativeEvent.contentOffset.y > 200;
+          if (past !== stuck) setStuck(past);
+        }}
       >
         <MealHero images={meal.images} />
 
-        <View style={styles.floatingBar} pointerEvents="box-none">
-          <AppBar
-            variant="transparent"
-            onBack={navigation.goBack}
-            centerTitle={false}
-            right={
-              <>
-                <AppBarAction
-                  floating
-                  accessibilityLabel={meal.isFavorite ? 'Remove favourite' : 'Add favourite'}
-                  onPress={() => toggleFavorite.mutate(meal.id)}
-                >
-                  <Heart
-                    size={18}
-                    color={meal.isFavorite ? theme.colors.primary[600] : theme.colors.text.primary}
-                    fill={meal.isFavorite ? theme.colors.primary[600] : 'transparent'}
-                    strokeWidth={2.2}
-                  />
-                </AppBarAction>
-                <AppBarAction floating accessibilityLabel="Share" onPress={handleShare}>
-                  <Share2 size={18} color={theme.colors.text.primary} strokeWidth={2.2} />
-                </AppBarAction>
-              </>
-            }
-          />
-        </View>
 
         <View style={styles.sheet}>
           <View style={styles.titleBlock}>
@@ -324,6 +304,34 @@ const MealDetailScreen = () => {
           ) : null}
         </View>
       </ScrollView>
+      {/* Pinned: stays on screen while the page scrolls */}
+      <View style={[styles.floatingBar, stuck ? styles.barStuck : null]} pointerEvents="box-none">
+        <AppBar
+          variant="transparent"
+          title={stuck ? meal.name : undefined}
+          onBack={navigation.goBack}
+          centerTitle={false}
+          right={
+            <>
+              <AppBarAction
+                floating
+                accessibilityLabel={meal.isFavorite ? 'Remove favourite' : 'Add favourite'}
+                onPress={() => toggleFavorite.mutate(meal.id)}
+              >
+                <Heart
+                  size={18}
+                  color={meal.isFavorite ? theme.colors.primary[600] : theme.colors.text.primary}
+                  fill={meal.isFavorite ? theme.colors.primary[600] : 'transparent'}
+                  strokeWidth={2.2}
+                />
+              </AppBarAction>
+              <AppBarAction floating accessibilityLabel="Share" onPress={handleShare}>
+                <Share2 size={18} color={theme.colors.text.primary} strokeWidth={2.2} />
+              </AppBarAction>
+            </>
+          }
+        />
+      </View>
 
       <StickyBar>
         <View style={styles.stickyRow}>
@@ -401,6 +409,10 @@ const createStyles = (theme: ReturnType<typeof useTheme>) => StyleSheet.create({
   errorBody: {
     color: theme.colors.text.secondary,
     textAlign: 'center',
+  },
+  barStuck: {
+    backgroundColor: theme.colors.surface.base,
+    ...theme.elevation.sm,
   },
   floatingBar: {
     position: 'absolute',

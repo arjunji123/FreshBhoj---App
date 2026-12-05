@@ -3,7 +3,7 @@ import { Image, Pressable, ScrollView, Share, StyleSheet, Text, View } from 'rea
 import Animated from 'react-native-reanimated';
 import { useNavigation, useRoute, type RouteProp } from '@react-navigation/native';
 import LinearGradient from 'react-native-linear-gradient';
-import { AlertCircle, CalendarCheck, Clock, Heart, MapPin, Share2, ShieldCheck } from 'lucide-react-native';
+import { AlertCircle, CalendarCheck, Check, Clock, Heart, MapPin, Share2, ShieldCheck } from 'lucide-react-native';
 import PressableScale from '@animations/PressableScale';
 import { enterRise } from '@animations/motion';
 import { formatCompact } from '@utils/format';
@@ -22,6 +22,7 @@ import {
 } from '@components/ui';
 import { RatingPill } from '@components/ui/Rating';
 import MealCard from '@components/MealCard';
+import GradientBorder from '@components/ui/GradientBorder';
 import ReviewCard from '@features/meals/components/ReviewCard';
 import { useMarkReviewHelpful } from '@features/reviews/hooks/useReviews';
 import { useAddToCartFlow } from '@features/cart/hooks/useAddToCartFlow';
@@ -75,6 +76,7 @@ const KitchenProfile = () => {
   const [tab, setTab] = useState<Tab>('menu');
   const [vegFilter, setVegFilter] = useState<VegFilter>('ALL');
   const [descExpanded, setDescExpanded] = useState(false);
+  const [stuck, setStuck] = useState(false);
 
   const { data: kitchen, isLoading, isError, refetch: refetchKitchen } = useKitchen(params.kitchenId);
   const { data: media, isLoading: isMediaLoading } = useKitchenMedia(params.kitchenId);
@@ -150,7 +152,15 @@ const KitchenProfile = () => {
 
   return (
     <View style={styles.screen}>
-      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scroll}>
+      <ScrollView
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={styles.scroll}
+        scrollEventThrottle={16}
+        onScroll={(e) => {
+          const past = e.nativeEvent.contentOffset.y > 150;
+          if (past !== stuck) setStuck(past);
+        }}
+      >
         {/* ── Cover ─────────────────────────────────────────────────── */}
         <View style={styles.cover}>
           {kitchen.coverImage ? (
@@ -165,34 +175,6 @@ const KitchenProfile = () => {
             style={StyleSheet.absoluteFillObject}
           />
 
-          <View style={styles.coverBar} pointerEvents="box-none">
-            <AppBar
-              variant="transparent"
-              onBack={navigation.goBack}
-              centerTitle={false}
-              right={
-                <>
-                  <AppBarAction
-                    floating
-                    accessibilityLabel={kitchen.isFollowing ? 'Unfollow' : 'Follow'}
-                    onPress={() => toggleFollow.mutate()}
-                  >
-                    <Heart
-                      size={18}
-                      color={
-                        kitchen.isFollowing ? theme.colors.primary[600] : theme.colors.text.primary
-                      }
-                      fill={kitchen.isFollowing ? theme.colors.primary[600] : 'transparent'}
-                      strokeWidth={2.2}
-                    />
-                  </AppBarAction>
-                  <AppBarAction floating accessibilityLabel="Share kitchen" onPress={handleShare}>
-                    <Share2 size={18} color={theme.colors.text.primary} strokeWidth={2.2} />
-                  </AppBarAction>
-                </>
-              }
-            />
-          </View>
         </View>
 
         {/* ── Identity ──────────────────────────────────────────────── */}
@@ -246,15 +228,24 @@ const KitchenProfile = () => {
 
         {/* ── Trust strip ───────────────────────────────────────────── */}
         {kitchen.isVerified ? (
-          <Card padding="md" elevation="xs" style={styles.trustCard} bordered>
-            <View style={styles.trustRow}>
-              <VerifiedBadge />
-              <Text style={[theme.text.bodySmall, styles.trustText]}>
-                Inspected in person, FSSAI licence checked
-                {kitchen.hygieneScore ? `, hygiene score ${kitchen.hygieneScore}/5` : ''}.
-              </Text>
+          <GradientBorder radius={20} width={1.5} style={styles.trustCard} innerStyle={styles.trustInner}>
+            <View style={styles.trustBadge}>
+              <ShieldCheck size={22} color={theme.colors.text.inverse} strokeWidth={2.4} />
             </View>
-          </Card>
+            <View style={styles.trustBody}>
+              <Text style={[theme.text.label, styles.trustTitle]}>Verified kitchen</Text>
+              <View style={styles.trustChips}>
+                {['FSSAI licence checked', 'Inspected in person']
+                  .concat(kitchen.hygieneScore ? [`Hygiene ${kitchen.hygieneScore}/5`] : [])
+                  .map((t) => (
+                    <View key={t} style={styles.trustChip}>
+                      <Check size={11} color={theme.colors.text.brand} strokeWidth={3} />
+                      <Text style={[theme.text.caption, styles.trustChipText]}>{t}</Text>
+                    </View>
+                  ))}
+              </View>
+            </View>
+          </GradientBorder>
         ) : null}
 
         {kitchen.description ? (
@@ -459,6 +450,36 @@ const KitchenProfile = () => {
           )
         ) : null}
       </ScrollView>
+      {/* Pinned: stays on screen while the page scrolls */}
+      <View style={[styles.coverBar, stuck ? styles.barStuck : null]} pointerEvents="box-none">
+        <AppBar
+          variant="transparent"
+          title={stuck ? kitchen.name : undefined}
+          onBack={navigation.goBack}
+          centerTitle={false}
+          right={
+            <>
+              <AppBarAction
+                floating
+                accessibilityLabel={kitchen.isFollowing ? 'Unfollow' : 'Follow'}
+                onPress={() => toggleFollow.mutate()}
+              >
+                <Heart
+                  size={18}
+                  color={
+                    kitchen.isFollowing ? theme.colors.primary[600] : theme.colors.text.primary
+                  }
+                  fill={kitchen.isFollowing ? theme.colors.primary[600] : 'transparent'}
+                  strokeWidth={2.2}
+                />
+              </AppBarAction>
+              <AppBarAction floating accessibilityLabel="Share kitchen" onPress={handleShare}>
+                <Share2 size={18} color={theme.colors.text.primary} strokeWidth={2.2} />
+              </AppBarAction>
+            </>
+          }
+        />
+      </View>
 
       {conflictDialog}
     </View>
@@ -495,6 +516,10 @@ const createStyles = (theme: ReturnType<typeof useTheme>) => StyleSheet.create({
   cover: {
     height: 200,
     backgroundColor: theme.colors.neutral[200],
+  },
+  barStuck: {
+    backgroundColor: theme.colors.surface.base,
+    ...theme.elevation.sm,
   },
   coverBar: {
     position: 'absolute',
@@ -571,17 +596,35 @@ const createStyles = (theme: ReturnType<typeof useTheme>) => StyleSheet.create({
   trustCard: {
     marginHorizontal: theme.layout.screenPadding,
     marginTop: theme.spacing.lg,
-    backgroundColor: theme.colors.surface.accentWash,
   },
-  trustRow: {
+  trustInner: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: theme.spacing.md,
+    gap: 12,
+    padding: 14,
+    backgroundColor: theme.colors.surface.base,
   },
-  trustText: {
-    flex: 1,
-    color: theme.colors.text.accent,
+  trustBadge: {
+    width: 42,
+    height: 42,
+    borderRadius: 21,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: theme.colors.primary[600],
   },
+  trustBody: { flex: 1, gap: 6 },
+  trustTitle: { color: theme.colors.text.primary, fontWeight: '800' },
+  trustChips: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
+  trustChip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderRadius: 999,
+    backgroundColor: theme.colors.surface.brandWash,
+  },
+  trustChipText: { color: theme.colors.text.brand, fontWeight: '600' },
   description: {
     color: theme.colors.text.secondary,
     paddingHorizontal: theme.layout.screenPadding,

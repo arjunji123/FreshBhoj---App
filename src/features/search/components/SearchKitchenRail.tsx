@@ -11,7 +11,7 @@ interface Props {
   onPressKitchen: (kitchen: KitchenCard) => void;
 }
 
-const CARD_WIDTH = 210;
+const CARD_WIDTH = 270;
 
 /** Horizontal rail of kitchen results; renders skeletons while loading. */
 const SearchKitchenRail: React.FC<Props> = ({ kitchens, loading, onPressKitchen }) => {
@@ -43,33 +43,35 @@ const SearchKitchenRail: React.FC<Props> = ({ kitchens, loading, onPressKitchen 
           accessibilityLabel={`${item.name} kitchen`}
         >
           <View style={styles.coverWrap}>
-            {item.coverImage || item.logoUrl ? (
+            {item.logoUrl || item.coverImage ? (
               <Image
-                source={{ uri: (item.coverImage ?? item.logoUrl) as string }}
+                source={{ uri: (item.logoUrl ?? item.coverImage) as string }}
                 style={styles.cover}
                 resizeMode="cover"
               />
             ) : null}
           </View>
-          <View style={styles.nameRow}>
-            <Text style={[theme.text.h4, styles.name]} numberOfLines={1}>
-              {item.name}
+          <View style={styles.info}>
+            <View style={styles.nameRow}>
+              <Text style={[theme.text.h4, styles.name]} numberOfLines={1}>
+                {item.name}
+              </Text>
+              {item.isVerified ? (
+                <BadgeCheck size={15} color={theme.colors.primary[600]} strokeWidth={2.2} />
+              ) : null}
+            </View>
+            <View style={styles.metaRow}>
+              <Star size={12} color={theme.colors.primary[600]} strokeWidth={2.4} />
+              <Text style={[theme.text.caption, styles.meta]}>
+                {item.ratingCount > 0 ? item.rating.toFixed(1) : 'New'}
+              </Text>
+              <Clock size={12} color={theme.colors.text.tertiary} strokeWidth={2.2} />
+              <Text style={[theme.text.caption, styles.meta]}>{item.prepTimeMins} min</Text>
+            </View>
+            <Text style={[theme.text.caption, styles.meta]} numberOfLines={1}>
+              {item.locality ?? item.city}
             </Text>
-            {item.isVerified ? (
-              <BadgeCheck size={15} color={theme.colors.primary[600]} strokeWidth={2.2} />
-            ) : null}
           </View>
-          <View style={styles.metaRow}>
-            <Star size={12} color={theme.colors.primary[600]} strokeWidth={2.4} />
-            <Text style={[theme.text.caption, styles.meta]}>
-              {item.ratingCount > 0 ? item.rating.toFixed(1) : 'New'}
-            </Text>
-            <Clock size={12} color={theme.colors.text.tertiary} strokeWidth={2.2} />
-            <Text style={[theme.text.caption, styles.meta]}>{item.prepTimeMins} min</Text>
-          </View>
-          <Text style={[theme.text.caption, styles.meta]} numberOfLines={1}>
-            {item.locality ? `${item.locality}, ${item.city}` : item.city}
-          </Text>
         </Pressable>
       )}
     />
@@ -88,19 +90,22 @@ const createStyles = (theme: ReturnType<typeof useTheme>) =>
     skeletonRow: { flexDirection: 'row', gap: theme.spacing.md },
     card: {
       width: CARD_WIDTH,
-      padding: theme.spacing.md,
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: theme.spacing.md,
+      padding: theme.spacing.sm,
       borderRadius: theme.radius.card,
       backgroundColor: theme.colors.surface.raised,
       borderWidth: 1,
       borderColor: theme.colors.borders.subtle,
-      gap: theme.spacing.xs,
     },
+    info: { flex: 1, minWidth: 0, gap: 2 },
     coverWrap: {
-      height: 100,
+      width: 64,
+      height: 64,
       borderRadius: theme.radius.lg,
       overflow: 'hidden',
       backgroundColor: theme.colors.surface.brandWash,
-      marginBottom: theme.spacing.xs,
     },
     cover: { width: '100%', height: '100%' },
     nameRow: { flexDirection: 'row', alignItems: 'center', gap: theme.spacing.xs },

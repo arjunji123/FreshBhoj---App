@@ -20,12 +20,13 @@ const BhojuMealCards = ({ meals }: Props) => {
   const { width } = useWindowDimensions();
   const pad = theme.layout.screenPadding;
   const gap = theme.spacing.sm;
-  // One meal spans the chat width; several leave a ~24px peek of the next card.
-  const cardWidth = meals.length > 1 ? width - pad * 2 - 24 : width - pad * 2;
+  // Compact horizontal cards: wide enough to read, narrow enough to peek the next one.
+  const cardWidth = Math.min(300, Math.round(width * 0.78));
 
   return (
     <ScrollView
       horizontal
+      contentOffset={{ x: 0, y: 0 }}
       showsHorizontalScrollIndicator={false}
       contentContainerStyle={[styles.rail, { paddingHorizontal: pad, gap }]}
       snapToInterval={cardWidth + gap}
@@ -47,11 +48,11 @@ const BhojuMealCards = ({ meals }: Props) => {
               <Image source={{ uri: m.imageUrl }} style={styles.image} />
             ) : (
               <View style={[styles.image, styles.placeholder]}>
-                <Utensils size={26} color={theme.colors.brand.primary} strokeWidth={2} />
+                <Utensils size={26} color={theme.colors.primary[600]} strokeWidth={2} />
               </View>
             )}
             <View style={styles.dotWrap}>
-              <FoodTypeDot type={m.isVeg ? 'VEG' : 'NON_VEG'} size={14} />
+              <FoodTypeDot type={m.isVeg ? 'VEG' : 'NON_VEG'} size={11} />
             </View>
           </View>
           <View style={styles.body}>
@@ -89,6 +90,10 @@ const createStyles = (theme: ReturnType<typeof useTheme>) =>
   StyleSheet.create({
     rail: { paddingVertical: 4 },
     card: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 10,
+      padding: 8,
       borderRadius: 16,
       overflow: 'hidden',
       backgroundColor: theme.colors.surface.base,
@@ -96,8 +101,8 @@ const createStyles = (theme: ReturnType<typeof useTheme>) =>
       borderColor: theme.colors.borders.subtle,
       ...theme.elevation.sm,
     },
-    imageWrap: { height: 140 },
-    image: { width: '100%', height: 140 },
+    imageWrap: { width: 72, height: 72, borderRadius: 12, overflow: 'hidden' },
+    image: { width: '100%', height: '100%' },
     placeholder: {
       alignItems: 'center',
       justifyContent: 'center',
@@ -105,16 +110,16 @@ const createStyles = (theme: ReturnType<typeof useTheme>) =>
     },
     dotWrap: {
       position: 'absolute',
-      top: 8,
-      left: 8,
+      top: 4,
+      left: 4,
       padding: 2,
       borderRadius: 4,
       backgroundColor: theme.colors.surface.base,
     },
-    body: { padding: theme.spacing.sm, gap: 2 },
+    body: { flex: 1, minWidth: 0, gap: 2 },
     name: { ...theme.text.label, color: theme.colors.text.primary },
     kitchen: { ...theme.text.caption, color: theme.colors.text.secondary },
-    metaRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 6 },
+    metaRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 4, flexWrap: 'wrap' },
     price: { ...theme.text.label, color: theme.colors.text.primary, marginRight: 2 },
     chip: {
       flexDirection: 'row',

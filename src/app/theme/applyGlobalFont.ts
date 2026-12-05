@@ -73,13 +73,15 @@ const brandify = (children: unknown, flat: Record<string, unknown>): unknown => 
   return one(children, 0);
 };
 
-const fixProps = (props: any) => {
+const fixProps = (props: any, nested = false) => {
   const { __brand, ...rest } = props;
   const clean = rest.maxFontSizeMultiplier == null ? { ...rest, maxFontSizeMultiplier: 1.2 } : rest;
   const flat = (StyleSheet.flatten(clean.style) || {}) as Record<string, unknown>;
   let next = clean;
   if (!__brand && clean.children != null) next = { ...clean, children: brandify(clean.children, flat) };
   if (flat.fontFamily) return next;
+  // Nested <Text> with no weight/style of its own inherits the parent's font.
+  if (nested && flat.fontWeight == null && flat.fontStyle == null) return next;
   const w = NAMES[weightOf(flat.fontWeight)];
   const italic = flat.fontStyle === 'italic';
   const family = italic ? (w === 'Regular' ? 'Figtree-Italic' : `Figtree-${w}Italic`) : `Figtree-${w}`;
@@ -93,8 +95,11 @@ const RN = require('react-native');
 const OrigText = RN.Text;
 const OrigTextInput = RN.TextInput;
 
-const GlobalText = React.forwardRef<any, any>((props, ref) =>
-  React.createElement(OrigText, { ...fixProps(props), ref }));
+const AncestorContext = RN.unstable_TextAncestorContext as React.Context<boolean>;
+const GlobalText = React.forwardRef<any, any>((props, ref) => {
+  const nested = React.useContext(AncestorContext);
+  return React.createElement(OrigText, { ...fixProps(props, nested), ref });
+});
 GlobalText.displayName = 'Text';
 
 const GlobalTextInput = React.forwardRef<any, any>((props, ref) =>

@@ -2,6 +2,9 @@ export const fontFamilies = {
     medievalSharp: 'MedievalSharp',
     paytoneOne: 'PaytoneOne-Regular',
     mochiyPopOne: 'MochiyPopOne-Regular',
+    // "Bhoj Fit" wordmark: a solid geometric "Bhoj" + a slanted, sporty "Fit".
+    bhojFitBhoj: 'Poppins-ExtraBold',
+    bhojFitFit: 'BarlowCondensed-ExtraBoldItalic',
     // Legacy key: screens built earlier reference `aBeeZee` for titles. It now
     // resolves to Plus Jakarta Sans so the whole app reads as one simple,
     // highly legible family (ABeeZee files stay bundled but are unused).

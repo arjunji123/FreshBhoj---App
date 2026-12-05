@@ -1,22 +1,10 @@
 import React from 'react';
 import { Text, TextProps } from 'react-native';
-import { theme as staticTheme } from '@app/theme/index';
 
-const BHOJU = /(Bhoju)/g;
-
-/** Renders a string with every "Bhoju" in the Mochiy Pop One display font. */
+/** Brand names ("Bhoju", "Bhoj Fit") get their display fonts automatically via
+ * applyGlobalFont, so this is just a plain Text kept for existing call sites. */
 const BrandText: React.FC<TextProps & { children: string }> = ({ children, ...rest }) => (
-  <Text {...rest}>
-    {children.split(BHOJU).map((part, i) =>
-      part === 'Bhoju' ? (
-        <Text key={i} style={{ fontFamily: staticTheme.typography.fontFamilies.mochiyPopOne, fontWeight: 'normal' }}>
-          {part}
-        </Text>
-      ) : (
-        part
-      ),
-    )}
-  </Text>
+  <Text {...rest}>{children}</Text>
 );
 
 export default BrandText;

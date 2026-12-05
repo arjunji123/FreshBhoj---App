@@ -11,9 +11,7 @@ const FitHeader: React.FC<{ streak: number }> = ({ streak }) => {
   return (
     <View style={styles.row}>
       <FitBadge size={42} />
-      <Text style={styles.title}>
-        Bhoj<Text style={styles.accent}> Fit</Text>
-      </Text>
+      <Text style={styles.title}>Bhoj Fit</Text>
       <View style={styles.chip} accessibilityLabel={`${streak} day streak`}>
         <FitStreakIcon size={18} color={theme.colors.text.brand} />
         <Text style={styles.chipText}>{streak}</Text>
@@ -34,7 +32,6 @@ const createStyles = (theme: ReturnType<typeof useTheme>) =>
       paddingBottom: theme.spacing.md,
     },
     title: { flex: 1, ...theme.text.h2, color: theme.colors.text.primary },
-    accent: { color: theme.colors.text.brand, fontStyle: 'italic' },
     chip: {
       flexDirection: 'row',
       alignItems: 'center',

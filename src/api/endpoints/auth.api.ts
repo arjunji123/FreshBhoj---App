@@ -16,6 +16,14 @@ export const authApi = {
       { skipAuth: true },
     ),
 
+  /** Unified lookup: which accounts exist for this phone (a number can be both a customer and a kitchen). */
+  identify: (phone: string) =>
+    apiClient.post<{ isUser: boolean; isKitchen: boolean; isBlocked: boolean; kitchenStatus?: string }>(
+      '/auth/identify',
+      { phone: toE164(phone) },
+      { skipAuth: true },
+    ),
+
   sendOtp: (phone: string) =>
     apiClient.post<{ expiresInMinutes: number; devOtp?: string }>(
       '/auth/otp/send',

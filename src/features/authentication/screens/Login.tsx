@@ -23,6 +23,7 @@ import { useSendOtp } from '../hooks/useAuth';
 import { useSendKitchenOtp } from '@features/kitchenPartner/hooks/useKitchenAuth';
 import { authApi, ApiError } from '@api';
 import { useTheme } from "@app/theme/useTheme";
+import { AppAlert } from '@components/AppAlert';
 
 const Login = () => {
     const theme = useTheme();
@@ -77,15 +78,36 @@ const Login = () => {
 
     setIsDetecting(true);
 
-    try {
-      const { accountType } = await authApi.accountType(phoneNumber);
+    const sendFor = (accountType: 'KITCHEN' | 'CUSTOMER') => {
       const otpMutation = accountType === 'KITCHEN' ? sendKitchenOtp : sendOtp;
-
       otpMutation.mutate(phoneNumber, {
         onSuccess: () => navigation.navigate('OTP', { phoneNumber, accountType }),
         onError: (error) =>
           setErrorMessage(friendlyApiError(error, 'We could not send the code. Please try again.')),
       });
+    };
+
+    try {
+      // A number can be both a customer and a kitchen — ask which one to sign in as.
+      // Neither registered yet → continue as a new customer (same as before).
+      let isUser = false;
+      let isKitchen = false;
+      try {
+        ({ isUser, isKitchen } = await authApi.identify(phoneNumber));
+      } catch (identifyError) {
+        // Older backend without /auth/identify: fall back to the single-account lookup.
+        if (!(identifyError instanceof ApiError) || identifyError.statusCode !== 404) throw identifyError;
+        isKitchen = (await authApi.accountType(phoneNumber)).accountType === 'KITCHEN';
+      }
+      if (isUser && isKitchen) {
+        AppAlert.alert('Sign in as', 'This number has both a customer and a kitchen account.', [
+          { text: 'Customer', onPress: () => sendFor('CUSTOMER') },
+          { text: 'Kitchen', onPress: () => sendFor('KITCHEN') },
+          { text: 'Cancel', style: 'cancel' },
+        ]);
+      } else {
+        sendFor(isKitchen ? 'KITCHEN' : 'CUSTOMER');
+      }
     } catch (error) {
       setErrorMessage(friendlyApiError(error, 'We could not send the code. Please try again.'));
     } finally {

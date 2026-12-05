@@ -36,13 +36,8 @@ interface LogoProps {
 // Roughly the width the old Paytone wordmark took at these font sizes (5.05em per char run).
 const WIDTHS: Record<LogoSize, number> = { sm: 22 * 5.05, md: 28 * 5.05, lg: 38 * 5.05 };
 
-// Damped sine, ~2 s: angle(t) = -4 * sin(2.2 pi t) * e^(-1.6 t) degrees, sampled every 100 ms.
-const swaySteps = () =>
-  Array.from({ length: 23 }, (_, i) => {
-    const t = i * 0.1;
-    const deg = -4 * Math.sin(2.2 * Math.PI * t) * Math.exp(-1.6 * t);
-    return withTiming(deg, { duration: 100, easing: Easing.linear });
-  });
+// A gentle, endless sway: 0 -> -3.5deg -> +3.5deg -> 0, repeating (2.8 s per cycle).
+const SWAY_EASE = Easing.inOut(Easing.sin);
 
 /** The FreshBhoj logo (Paytone wordmark with the leaf). Vector, so it stays sharp at any size.
  * The leaf sways gently on its own; `intro` adds the grow-in for splash screens. */
@@ -73,10 +68,17 @@ const Logo: React.FC<LogoProps> = ({
       grow.value = withDelay(900, withSpring(1, { damping: 7, stiffness: 120, mass: 0.7 }));
     }
     if (animated) {
-      // Same motion as the logo GIF: a small damped wiggle, then a long rest, forever.
+      // Keeps swaying for as long as the logo is on screen.
       sway.value = withDelay(
         t0 + (intro ? 900 : 0),
-        withRepeat(withSequence(...swaySteps(), withTiming(0, { duration: 3000 })), -1),
+        withRepeat(
+          withSequence(
+            withTiming(-3.5, { duration: 700, easing: SWAY_EASE }),
+            withTiming(3.5, { duration: 1400, easing: SWAY_EASE }),
+            withTiming(0, { duration: 700, easing: SWAY_EASE }),
+          ),
+          -1,
+        ),
       );
     }
     return () => {

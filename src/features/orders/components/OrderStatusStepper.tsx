@@ -1,144 +1,155 @@
-import React, { useMemo } from 'react';
+import React, { useEffect, useMemo } from 'react';
 import { StyleSheet, View } from 'react-native';
+import Animated, {
+  Easing,
+  useAnimatedStyle,
+  useSharedValue,
+  withRepeat,
+  withTiming,
+} from 'react-native-reanimated';
 import { Text } from '@components/ui';
-import { Bike, Check, ChefHat, PartyPopper, Receipt } from 'lucide-react-native';
+import { Check } from 'lucide-react-native';
 import { formatTime } from '@utils/format';
-import type { OrderStatus, TrackingStep } from '@api/types';
-import { useTheme } from "@app/theme/useTheme";
+import type { TrackingStep } from '@api/types';
+import { useTheme } from '@app/theme/useTheme';
+import { getOrderStatusCopy } from '../orderStatusCopy';
 
 interface OrderStatusStepperProps {
   steps: TrackingStep[];
   isCancelled?: boolean;
+  kitchenName?: string | null;
 }
 
-const STEP_ICONS: Partial<
-  Record<OrderStatus, React.FC<{ size: number; color: string; strokeWidth: number }>>
-> = {
-  PLACED: Receipt,
-  ACCEPTED: Check,
-  PREPARING: ChefHat,
-  OUT_FOR_DELIVERY: Bike,
-  DELIVERED: PartyPopper,
+/** Soft expanding halo behind the current step. */
+const Pulse: React.FC<{ color: string }> = ({ color }) => {
+  const p = useSharedValue(0);
+  useEffect(() => {
+    p.value = withRepeat(withTiming(1, { duration: 1500, easing: Easing.out(Easing.quad) }), -1, false);
+  }, [p]);
+  const style = useAnimatedStyle(() => ({
+    transform: [{ scale: 1 + p.value * 0.9 }],
+    opacity: (1 - p.value) * 0.45,
+  }));
+  return (
+    <Animated.View
+      pointerEvents="none"
+      style={[StyleSheet.absoluteFill, { borderRadius: 14, backgroundColor: color }, style]}
+    />
+  );
 };
 
 /**
- * Vertical status stepper. Completed stages use the accent green, the current
- * one is brand red and pulsing-loud, and everything ahead stays grey — so the
- * order's position reads at a glance without any text.
+ * Vertical timeline. Finished stages are solid green dots joined by a green
+ * line, the current stage pulses, and upcoming stages stay quiet. Copy comes
+ * from the shared status copy so wording matches the rest of the app.
  */
-const OrderStatusStepper: React.FC<OrderStatusStepperProps> = ({ steps, isCancelled }) => {
-    const theme = useTheme();
-    const styles = useMemo(() => createStyles(theme), [theme]);
+const OrderStatusStepper: React.FC<OrderStatusStepperProps> = ({
+  steps,
+  isCancelled,
+  kitchenName,
+}) => {
+  const theme = useTheme();
+  const styles = useMemo(() => createStyles(theme), [theme]);
+
   return (
-(
-  <View style={styles.container}>
-    {steps.map((step, index) => {
-      const Icon = STEP_ICONS[step.status] ?? Check;
-      const isLast = index === steps.length - 1;
+    <View>
+      {steps.map((step, index) => {
+        const isLast = index === steps.length - 1;
+        const active = step.isCurrent && !isCancelled;
+        const copy = getOrderStatusCopy(step.status, kitchenName);
+        const description = step.description || copy.subtitle;
+        const muted = !step.isDone && !step.isCurrent;
 
-      const circleStyle = step.isDone
-        ? styles.circleDone
-        : step.isCurrent
-        ? styles.circleCurrent
-        : styles.circleIdle;
-
-      const iconColor = step.isDone
-        ? theme.colors.text.inverse
-        : step.isCurrent
-        ? theme.colors.text.inverse
-        : theme.colors.text.tertiary;
-
-      return (
-        <View key={step.status} style={styles.step}>
-          <View style={styles.rail}>
-            <View style={[styles.circle, circleStyle]}>
-              {step.isDone ? (
-                <Check size={15} color={iconColor} strokeWidth={3.2} />
-              ) : (
-                <Icon size={15} color={iconColor} strokeWidth={2.4} />
-              )}
+        return (
+          <View key={step.status} style={styles.step}>
+            <View style={styles.rail}>
+              <View style={styles.dotBox}>
+                {active ? <Pulse color={theme.colors.primary[400]} /> : null}
+                <View
+                  style={[
+                    styles.dot,
+                    step.isDone ? styles.dotDone : null,
+                    step.isCurrent ? styles.dotCurrent : null,
+                    isCancelled && step.isCurrent ? styles.dotCancelled : null,
+                  ]}
+                >
+                  {step.isDone ? (
+                    <Check size={14} color={theme.colors.text.inverse} strokeWidth={3.4} />
+                  ) : step.isCurrent ? (
+                    <View style={styles.dotInner} />
+                  ) : null}
+                </View>
+              </View>
+              {!isLast ? (
+                <View style={[styles.line, step.isDone ? styles.lineDone : null]} />
+              ) : null}
             </View>
-            {!isLast ? (
-              <View style={[styles.connector, step.isDone ? styles.connectorDone : null]} />
-            ) : null}
-          </View>
 
-          <View style={styles.content}>
-            <Text
-              style={[
-                theme.text.h4,
-                step.isCurrent ? styles.labelCurrent : null,
-                !step.isDone && !step.isCurrent ? styles.labelIdle : null,
-                isCancelled ? styles.labelIdle : null,
-              ]}
-            >
-              {step.label}
-            </Text>
-            <Text style={[theme.text.bodySmall, styles.description]}>
-              {step.at ? `${formatTime(step.at)} · ` : ''}
-              {step.description}
-            </Text>
+            <View style={styles.content}>
+              <View style={styles.titleRow}>
+                <Text
+                  style={[
+                    theme.text.h4,
+                    styles.flex,
+                    muted || isCancelled ? styles.textMuted : null,
+                    active ? styles.textActive : null,
+                  ]}
+                >
+                  {step.label}
+                </Text>
+                {step.at ? (
+                  <Text style={[theme.text.caption, styles.time]}>{formatTime(step.at)}</Text>
+                ) : null}
+              </View>
+              {!muted ? (
+                <Text style={[theme.text.bodySmall, styles.description]}>{description}</Text>
+              ) : null}
+            </View>
           </View>
-        </View>
-      );
-    })}
-  </View>
-)
+        );
+      })}
+    </View>
   );
 };
 
 export default OrderStatusStepper;
 
-const createStyles = (theme: ReturnType<typeof useTheme>) => StyleSheet.create({
-  container: {
-    paddingVertical: theme.spacing.xs,
-  },
-  step: {
-    flexDirection: 'row',
-    gap: theme.spacing.md,
-  },
-  rail: {
-    alignItems: 'center',
-    width: 30,
-  },
-  circle: {
-    width: 30,
-    height: 30,
-    borderRadius: 15,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  circleDone: {
-    backgroundColor: theme.colors.accent[600],
-  },
-  circleCurrent: {
-    backgroundColor: theme.colors.primary[600],
-  },
-  circleIdle: {
-    backgroundColor: theme.colors.neutral[100],
-  },
-  connector: {
-    flex: 1,
-    width: 2,
-    minHeight: 26,
-    marginVertical: 3,
-    backgroundColor: theme.colors.neutral[200],
-  },
-  connectorDone: {
-    backgroundColor: theme.colors.accent[400],
-  },
-  content: {
-    flex: 1,
-    paddingBottom: theme.spacing.xl,
-  },
-  labelCurrent: {
-    color: theme.colors.text.brand,
-  },
-  labelIdle: {
-    color: theme.colors.text.tertiary,
-  },
-  description: {
-    color: theme.colors.text.secondary,
-    marginTop: 2,
-  },
-});
+const createStyles = (theme: ReturnType<typeof useTheme>) =>
+  StyleSheet.create({
+    step: { flexDirection: 'row', gap: theme.spacing.md },
+    rail: { alignItems: 'center', width: 28 },
+    dotBox: { width: 28, height: 28, alignItems: 'center', justifyContent: 'center' },
+    dot: {
+      width: 28,
+      height: 28,
+      borderRadius: 14,
+      alignItems: 'center',
+      justifyContent: 'center',
+      backgroundColor: theme.colors.neutral[100],
+    },
+    dotDone: { backgroundColor: theme.colors.primary[600] },
+    dotCurrent: { backgroundColor: theme.colors.surface.brandWash },
+    dotCancelled: { backgroundColor: theme.colors.state.errorBg },
+    dotInner: {
+      width: 12,
+      height: 12,
+      borderRadius: 6,
+      backgroundColor: theme.colors.primary[600],
+    },
+    line: {
+      flex: 1,
+      width: 2,
+      borderRadius: 1,
+      minHeight: 24,
+      marginVertical: 4,
+      backgroundColor: theme.colors.neutral[200],
+    },
+    lineDone: { backgroundColor: theme.colors.primary[600] },
+    content: { flex: 1, paddingBottom: theme.spacing.xl },
+    titleRow: { flexDirection: 'row', alignItems: 'center', gap: theme.spacing.sm, minHeight: 28 },
+    flex: { flex: 1 },
+    textMuted: { color: theme.colors.text.tertiary },
+    textActive: { color: theme.colors.text.brand },
+    time: { color: theme.colors.text.tertiary },
+    description: { color: theme.colors.text.secondary, marginTop: 2 },
+  });

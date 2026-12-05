@@ -82,24 +82,24 @@ const HomeHeader = ({
   }));
 
   const containerStyle = useAnimatedStyle(() => {
-    const radius = interpolate(scrollY.value, [0, SCROLL_THRESHOLD], [32, 20], Extrapolation.CLAMP);
-    return {
-      borderBottomLeftRadius: radius,
-      borderBottomRightRadius: radius,
-      overflow: 'hidden' as const,
-    };
+    // Fades the lower, light part of the gradient into a hairline once the page scrolls.
+    const lift = interpolate(scrollY.value, [0, SCROLL_THRESHOLD], [0, 1], Extrapolation.CLAMP);
+    return { shadowOpacity: lift * 0.12, elevation: lift * 4 };
   });
 
   return (
     <Animated.View style={[styles.shadow, containerStyle]}>
       <AppGradient
-        colors={theme.colors.gradients.brand}
-        locations={theme.colors.gradients.brandLocations}
-        direction="diagonal"
+        colors={[
+          theme.colors.primary[900],
+          theme.colors.primary[700],
+          theme.colors.primary[400],
+          theme.colors.surface.page,
+        ]}
+        locations={[0, 0.38, 0.72, 1]}
+        direction="vertical"
         style={[styles.container, { paddingTop: insets.top + theme.spacing.md }]}
       >
-        <View pointerEvents="none" style={styles.orbLarge} />
-        <View pointerEvents="none" style={styles.orbSmall} />
 
         <Animated.View style={[styles.topRow, topRowStyle]}>
           <PressableScale
@@ -188,31 +188,14 @@ export default HomeHeader;
 const createStyles = (theme: ReturnType<typeof useTheme>) =>
   StyleSheet.create({
     shadow: {
-      backgroundColor: theme.colors.primary[900],
+      backgroundColor: theme.colors.surface.page,
+      shadowColor: theme.colors.primary[900],
+      shadowOffset: { width: 0, height: 4 },
+      shadowRadius: 8,
     },
     container: {
       paddingHorizontal: theme.layout.screenPadding,
-      paddingBottom: theme.spacing.lg,
-    },
-    orbLarge: {
-      position: 'absolute',
-      width: 220,
-      height: 220,
-      borderRadius: 110,
-      top: -90,
-      right: -70,
-      backgroundColor: theme.colors.overlay.glass,
-      opacity: 0.35,
-    },
-    orbSmall: {
-      position: 'absolute',
-      width: 120,
-      height: 120,
-      borderRadius: 60,
-      bottom: -50,
-      left: -30,
-      backgroundColor: theme.colors.overlay.glass,
-      opacity: 0.25,
+      paddingBottom: theme.spacing.md,
     },
     topRow: {
       flexDirection: 'row',
@@ -246,9 +229,7 @@ const createStyles = (theme: ReturnType<typeof useTheme>) =>
       width: 40,
       height: 40,
       borderRadius: 20,
-      backgroundColor: theme.colors.overlay.glass,
-      borderWidth: 1,
-      borderColor: theme.colors.overlay.glassStrong,
+      backgroundColor: 'rgba(255,255,255,0.16)',
       justifyContent: 'center',
       alignItems: 'center',
     },
@@ -288,7 +269,7 @@ const createStyles = (theme: ReturnType<typeof useTheme>) =>
       ...theme.elevation.md,
     },
     searchWrap: {
-      marginTop: theme.spacing.md,
+      marginTop: theme.spacing.lg,
     },
     searchInner: {
       flexDirection: 'row',

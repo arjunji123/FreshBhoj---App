@@ -27,6 +27,7 @@ import { useUnreadNotificationCount } from '@features/notifications/hooks/useNot
 import BhojuFab from '@features/bhoju/components/BhojuFab';
 import HomeSectionHeader from '../components/HomeSectionHeader';
 import HomeHeader from '../components/HomeHeader';
+import FocusAwareStatusBar from '@components/FocusAwareStatusBar';
 import GoalFilterRow from '../components/GoalFilterRow';
 import CategoryGrid from '../components/CategoryGrid';
 import CuisineCarousel from '../components/CuisineCarousel';
@@ -165,6 +166,7 @@ const Home = () => {
 
   return (
     <View style={styles.screen}>
+      <FocusAwareStatusBar barStyle="light-content" backgroundColor="transparent" translucent />
       <HomeHeader
         scrollY={scrollY}
         notificationCount={unreadNotifications ?? 0}

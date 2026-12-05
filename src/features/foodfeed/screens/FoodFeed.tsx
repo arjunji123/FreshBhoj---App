@@ -2,7 +2,7 @@ import React, { useCallback, useMemo, useRef, useState } from 'react';
 import { FlatList, Pressable, RefreshControl, Share, StyleSheet, Text, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { AlertCircle, ArrowLeft, Clapperboard, Search } from 'lucide-react-native';
+import { AlertCircle, ChevronLeft, Clapperboard, Search } from 'lucide-react-native';
 import AppGradient from '@components/AppGradient';
 import { Chip, ChipRow, EmptyState, Screen, Skeleton } from '@components/ui';
 import type { Reel } from '@api/types';
@@ -106,7 +106,7 @@ const FoodFeed = () => {
             hitSlop={theme.layout.hitSlop}
             style={styles.headerIconButton}
           >
-            <ArrowLeft size={19} color={theme.colors.text.inverse} strokeWidth={2.5} />
+            <ChevronLeft size={24} color={theme.colors.text.inverse} strokeWidth={2.4} />
           </Pressable>
 
           <View style={styles.headerTitleWrap}>

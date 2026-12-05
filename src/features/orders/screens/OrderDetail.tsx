@@ -105,15 +105,16 @@ const OrderDetail = () => {
           ) : null}
         </View>
 
-        <Card padding="lg" elevation="xs" style={styles.card}>
+        <Card padding="lg" elevation="sm" style={styles.card}>
           <OrderStatusStepper
             steps={order.tracking.steps}
             isCancelled={order.tracking.isCancelled}
+            kitchenName={order.kitchen.name}
           />
         </Card>
 
-        <Text style={[theme.text.overline, styles.sectionLabel]}>Items</Text>
-        <Card padding="md" elevation="xs">
+        <Text style={[theme.text.h4, styles.sectionLabel]}>Items</Text>
+        <Card padding="md" elevation="sm">
           {order.items.map((item, index) => (
             <View key={item.id}>
               {index > 0 ? <Divider spacing={theme.spacing.sm} /> : null}
@@ -144,8 +145,8 @@ const OrderDetail = () => {
           ))}
         </Card>
 
-        <Text style={[theme.text.overline, styles.sectionLabel]}>Bill</Text>
-        <Card padding="md" elevation="xs">
+        <Text style={[theme.text.h4, styles.sectionLabel]}>Bill</Text>
+        <Card padding="md" elevation="sm">
           <SummaryRow label="Item total" value={order.pricing.itemsTotal} />
           <SummaryRow
             label="Delivery fee"
@@ -174,10 +175,12 @@ const OrderDetail = () => {
           </Text>
         </Card>
 
-        <Text style={[theme.text.overline, styles.sectionLabel]}>Delivered to</Text>
-        <Card padding="md" elevation="xs">
+        <Text style={[theme.text.h4, styles.sectionLabel]}>Delivered to</Text>
+        <Card padding="md" elevation="sm">
           <View style={styles.addressRow}>
-            <MapPin size={16} color={theme.colors.text.brand} strokeWidth={2.4} />
+            <View style={styles.pinWrap}>
+              <MapPin size={16} color={theme.colors.text.brand} strokeWidth={2.4} />
+            </View>
             <Text style={[theme.text.body, styles.addressText]}>
               {[address?.line1, address?.line2, address?.locality, address?.city, address?.pincode]
                 .filter(Boolean)
@@ -240,7 +243,7 @@ const createStyles = (theme: ReturnType<typeof useTheme>) => StyleSheet.create({
   ratePrompt: {
     alignItems: 'center',
     marginTop: theme.spacing.md,
-    backgroundColor: theme.colors.brand.primarySubtle,
+    backgroundColor: theme.colors.surface.brandWash,
   },
   ratePromptBody: {
     color: theme.colors.text.secondary,
@@ -268,7 +271,7 @@ const createStyles = (theme: ReturnType<typeof useTheme>) => StyleSheet.create({
     marginTop: theme.spacing.md,
   },
   sectionLabel: {
-    color: theme.colors.text.tertiary,
+    color: theme.colors.text.primary,
     marginTop: theme.spacing.xl,
     marginBottom: theme.spacing.md,
   },
@@ -279,13 +282,13 @@ const createStyles = (theme: ReturnType<typeof useTheme>) => StyleSheet.create({
     paddingVertical: theme.spacing.xs,
   },
   itemImage: {
-    width: 46,
-    height: 46,
-    borderRadius: theme.radius.md,
+    width: 52,
+    height: 52,
+    borderRadius: theme.radius.lg,
     backgroundColor: theme.colors.neutral[100],
   },
   itemImageFallback: {
-    backgroundColor: theme.colors.brand.primarySubtle,
+    backgroundColor: theme.colors.surface.brandWash,
   },
   itemText: {
     flex: 1,
@@ -302,6 +305,14 @@ const createStyles = (theme: ReturnType<typeof useTheme>) => StyleSheet.create({
   addressRow: {
     flexDirection: 'row',
     gap: theme.spacing.md,
+  },
+  pinWrap: {
+    width: 34,
+    height: 34,
+    borderRadius: 17,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: theme.colors.surface.brandWash,
   },
   addressText: {
     flex: 1,

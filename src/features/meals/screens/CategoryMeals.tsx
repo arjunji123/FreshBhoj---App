@@ -2,7 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { FlatList, StyleSheet, View } from 'react-native';
 import { useNavigation, useRoute, type RouteProp } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { AlertCircle, ArrowLeft } from 'lucide-react-native';
+import { AlertCircle, ChevronLeft } from 'lucide-react-native';
 import AppGradient from '@components/AppGradient';
 import MealCard from '@components/MealCard';
 import EmptyPhoto from '@components/EmptyPhoto';
@@ -60,7 +60,7 @@ const CategoryMeals = () => {
           accessibilityLabel="Go back"
           style={styles.back}
         >
-          <ArrowLeft size={20} color={theme.colors.text.primary} strokeWidth={2.4} />
+          <ChevronLeft size={26} color={theme.colors.text.primary} strokeWidth={2.4} />
         </PressableScale>
         <Text style={styles.heroTitle} numberOfLines={1}>
           {params.name}
@@ -171,12 +171,11 @@ const createStyles = (theme: ReturnType<typeof useTheme>) =>
     },
     heroTitle: { ...theme.text.h2, flex: 1, color: theme.colors.palette.white },
     back: {
-      width: 40,
-      height: 40,
-      borderRadius: 20,
+      width: 34,
+      height: 34,
+      borderRadius: 17,
       alignItems: 'center',
       justifyContent: 'center',
-      backgroundColor: theme.colors.surface.raised,
     },
     sortRow: { paddingVertical: theme.spacing.md },
     loading: { paddingHorizontal: theme.layout.screenPadding, gap: theme.spacing.md },

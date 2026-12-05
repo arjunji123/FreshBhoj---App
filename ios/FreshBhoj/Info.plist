@@ -44,6 +44,10 @@
 		<key>NSAllowsLocalNetworking</key>
 		<true/>
 	</dict>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>FreshBhoj uses the microphone so you can talk to Bhoju instead of typing.</string>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>FreshBhoj uses speech recognition to turn your voice into a message for Bhoju.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>FreshBhoj uses your location to show kitchens near you and set your delivery address.</string>
 	<key>UILaunchStoryboardName</key>

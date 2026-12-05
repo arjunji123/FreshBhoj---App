@@ -10,7 +10,7 @@ import { useTheme } from '@app/theme/useTheme';
 import { useCart } from '@features/cart/hooks/useCart';
 import BhojuAvatar from './BhojuAvatar';
 
-const SIZE = 56;
+const SIZE = 72;
 
 /** Floating Bhoju button for Home. Sits above the tab bar and, when the cart has items, above the mini cart bar. */
 const BhojuFab = () => {
@@ -44,7 +44,7 @@ const BhojuFab = () => {
         accessibilityLabel="Ask Bhoju, your food buddy"
         style={styles.button}
       >
-        <BhojuAvatar size={SIZE - 8} />
+        <BhojuAvatar size={SIZE} />
       </PressableScale>
     </View>
   );
@@ -52,22 +52,13 @@ const BhojuFab = () => {
 
 export default BhojuFab;
 
-const createStyles = (theme: ReturnType<typeof useTheme>) =>
+const createStyles = (_theme: ReturnType<typeof useTheme>) =>
   StyleSheet.create({
     wrap: { position: 'absolute' },
     button: {
       width: SIZE,
       height: SIZE,
-      borderRadius: SIZE / 2,
-      backgroundColor: theme.colors.surface.base,
-      borderWidth: 2,
-      borderColor: theme.colors.brand.primary,
       alignItems: 'center',
       justifyContent: 'center',
-      shadowColor: '#000',
-      shadowOpacity: 0.18,
-      shadowRadius: 8,
-      shadowOffset: { width: 0, height: 3 },
-      elevation: 6,
     },
   });

@@ -2,7 +2,7 @@ import React, { useMemo } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet, Platform } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { ArrowLeft } from 'lucide-react-native';
+import { ChevronLeft } from 'lucide-react-native';
 import GradientText from '@components/GradientText';
 import { AUTH_COPY, AUTH_VALUES } from '../auth.constants';
 import { OTPHeaderProps } from '../auth.types';
@@ -21,7 +21,7 @@ const OTPHeader: React.FC<OTPHeaderProps> = ({ phoneNumber }) => {
                 onPress={() => navigation.goBack()}
                 activeOpacity={0.8}
             >
-                <ArrowLeft color={theme.colors.palette.white} size={20} />
+                <ChevronLeft color={theme.colors.palette.white} size={24} strokeWidth={2.4} />
             </TouchableOpacity>
 
             <View style={styles.titleContainer}>

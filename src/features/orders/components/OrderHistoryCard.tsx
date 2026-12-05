@@ -119,8 +119,8 @@ const createStyles = (theme: ReturnType<typeof useTheme>) => StyleSheet.create({
     gap: theme.spacing.md,
   },
   thumbnail: {
-    width: 80,
-    height: 80,
+    width: 72,
+    height: 72,
     borderRadius: theme.radius.lg,
     backgroundColor: theme.colors.neutral[100],
   },
@@ -134,7 +134,7 @@ const createStyles = (theme: ReturnType<typeof useTheme>) => StyleSheet.create({
   },
   moreText: { color: theme.colors.text.inverse },
   thumbnailFallback: {
-    backgroundColor: theme.colors.brand.primarySubtle,
+    backgroundColor: theme.colors.surface.brandWash,
   },
   headerText: {
     flex: 1,

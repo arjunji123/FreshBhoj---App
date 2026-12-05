@@ -1,7 +1,7 @@
 import React, { useState, useRef, useEffect, useMemo } from 'react';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 import { View, Text, StyleSheet, TouchableOpacity, Dimensions } from 'react-native';
-import { ArrowLeft } from 'lucide-react-native';
+import { ChevronLeft } from 'lucide-react-native';
 import RBSheet from 'react-native-raw-bottom-sheet';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import useAuthNavigation from '../hooks/useAuthNavigation';
@@ -102,7 +102,7 @@ const PersonalDetails = () => {
               onPress={handleBack}
               activeOpacity={0.7}
             >
-              <ArrowLeft size={16} color={theme.colors.text.primary} strokeWidth={2.5} />
+              <ChevronLeft size={26} color={theme.colors.text.primary} strokeWidth={2.4} />
             </TouchableOpacity>
             <Text style={styles.headerTitle}>{headerTitle}</Text>
           </View>
@@ -160,10 +160,9 @@ const createStyles = (theme: ReturnType<typeof useTheme>) => StyleSheet.create({
     gap: 12,
   },
   backButton: {
-    width: 40,
-    height: 40,
+    width: 34,
+    height: 34,
     borderRadius: 9999,
-    backgroundColor: theme.colors.surface.subtle,
     justifyContent: 'center',
     alignItems: 'center',
   },

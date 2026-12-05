@@ -1,6 +1,6 @@
 import React, { useMemo } from 'react';
 import { StyleProp, StyleSheet, Text, View, ViewStyle } from 'react-native';
-import { ArrowLeft } from 'lucide-react-native';
+import { ChevronLeft } from 'lucide-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import PressableScale from '@animations/PressableScale';
 import { useTheme } from "@app/theme/useTheme";
@@ -24,7 +24,7 @@ const AppBar: React.FC<AppBarProps> = ({
   onBack,
   right,
   variant = 'surface',
-  centerTitle = true,
+  centerTitle = false,
   style,
 }) => {
     const theme = useTheme();
@@ -42,7 +42,7 @@ const AppBar: React.FC<AppBarProps> = ({
       ]}
     >
       <View style={styles.row}>
-        <View style={styles.side}>
+        <View style={onBack ? styles.sideBack : styles.side}>
           {onBack ? (
             <PressableScale
               onPress={onBack}
@@ -53,7 +53,7 @@ const AppBar: React.FC<AppBarProps> = ({
               hitSlop={theme.layout.hitSlop}
               style={[styles.iconButton, isTransparent ? styles.iconButtonFloating : null]}
             >
-              <ArrowLeft size={20} color={theme.colors.text.primary} strokeWidth={2.5} />
+              <ChevronLeft size={26} color={theme.colors.text.primary} strokeWidth={2.4} />
             </PressableScale>
           ) : null}
         </View>
@@ -97,7 +97,7 @@ export const AppBarAction: React.FC<{
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
       hitSlop={theme.layout.hitSlop}
-      style={[styles.iconButton, floating ? styles.iconButtonFloating : null]}
+      style={[styles.actionButton, floating ? styles.iconButtonFloating : null]}
     >
       {children}
     </PressableScale>
@@ -122,8 +122,12 @@ const createStyles = (theme: ReturnType<typeof useTheme>) => StyleSheet.create({
     alignItems: 'center',
     minHeight: 44,
   },
+  sideBack: {
+    width: 34,
+    justifyContent: 'center',
+  },
   side: {
-    minWidth: 44,
+    minWidth: 8,
     justifyContent: 'center',
   },
   sideRight: {
@@ -143,20 +147,27 @@ const createStyles = (theme: ReturnType<typeof useTheme>) => StyleSheet.create({
   },
   titleLeft: {
     alignItems: 'flex-start',
-    paddingLeft: theme.spacing.sm,
+    paddingLeft: 2,
   },
+  // Back chevron: no border or fill, just a small touch target.
   iconButton: {
-    width: 40,
-    height: 40,
-    borderRadius: 14,
+    width: 34,
+    height: 34,
+    borderRadius: 17,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: theme.colors.surface.raised,
-    borderWidth: 1,
-    borderColor: theme.colors.borders.subtle,
+    marginLeft: -6,
+  },
+  actionButton: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: theme.colors.surface.brandWash,
   },
   iconButtonFloating: {
-    borderWidth: 0,
+    backgroundColor: theme.colors.surface.base,
     ...theme.elevation.sm,
   },
 });

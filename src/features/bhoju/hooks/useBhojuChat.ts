@@ -41,8 +41,16 @@ export function useBhojuChat() {
         const res = await bhojuApi.chat({ message: text, history: prior, city: city || undefined });
         const reply = typeof res?.reply === 'string' && res.reply.trim() ? res.reply : null;
         if (!reply) throw new Error('empty');
-        useBhojuStore.getState().setMessages((m) => [...m, { id: nextId(), role: 'bhoju', text: reply }]);
-        useBhojuStore.getState().setSuggestions(Array.isArray(res.suggestions) ? res.suggestions.slice(0, 4) : []);
+        useBhojuStore.getState().setMessages((m) => [
+          ...m,
+          {
+            id: nextId(),
+            role: 'bhoju',
+            text: reply,
+            meals: Array.isArray(res.meals) && res.meals.length ? res.meals.slice(0, 3) : undefined,
+          },
+        ]);
+        useBhojuStore.getState().setSuggestions(Array.isArray(res.suggestions) ? res.suggestions.slice(0, 3) : []);
       } catch (e) {
         useBhojuStore.getState().setMessages((m) => {
           const copy = [...m];
@@ -80,5 +88,9 @@ export function useBhojuChat() {
     void request(last.text);
   }, [request]);
 
-  return { messages, suggestions, error, isSending, send, retry };
+  const clear = useCallback(() => {
+    if (!inFlight.current) useBhojuStore.getState().clear();
+  }, []);
+
+  return { messages, suggestions, error, isSending, send, retry, clear };
 }

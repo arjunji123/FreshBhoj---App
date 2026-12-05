@@ -1,12 +1,12 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   FlatList,
+  Image,
   KeyboardAvoidingView,
   Platform,
   Pressable,
   StyleSheet,
   Text,
-  TextInput,
   View,
 } from 'react-native';
 import Animated, {
@@ -17,30 +17,29 @@ import Animated, {
   withRepeat,
   withSequence,
   withTiming,
+  Easing,
 } from 'react-native-reanimated';
-import { RotateCcw, Send } from 'lucide-react-native';
+import { ChevronLeft, RotateCcw, Trash2 } from 'lucide-react-native';
 import { useNavigation } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { AppBar } from '@components/ui';
 import type { PrivateNavigation } from '@app/navigation/navigation.types';
 import { useTheme } from '@app/theme/useTheme';
 import BhojuAvatar from '../components/BhojuAvatar';
-import { BHOJU_MAX_CHARS, useBhojuChat } from '../hooks/useBhojuChat';
+import BhojuMessageText from '../components/BhojuMessageText';
+import BhojuMealCards from '../components/BhojuMealCards';
+import BhojuComposer from '../components/BhojuComposer';
+import { QuickReplyRow, StarterGrid } from '../components/BhojuQuickReplies';
+import { useBhojuChat } from '../hooks/useBhojuChat';
 import type { BhojuMessage } from '../store/bhojuStore';
 
-const STARTERS = [
-  'Light dinner under 500 kcal',
-  'High protein lunch',
-  'How does delivery work?',
-  'What is Bhoj Fit?',
-];
+const BHOJU_IMG = require('../../../../assets/images/bhoju.png');
 
 const BhojuChat = () => {
   const theme = useTheme();
   const styles = useMemo(() => createStyles(theme), [theme]);
   const navigation = useNavigation<PrivateNavigation>();
   const insets = useSafeAreaInsets();
-  const { messages, suggestions, error, isSending, send, retry } = useBhojuChat();
+  const { messages, suggestions, error, isSending, send, retry, clear } = useBhojuChat();
   const [draft, setDraft] = useState('');
   const listRef = useRef<FlatList<BhojuMessage>>(null);
 
@@ -52,24 +51,48 @@ const BhojuChat = () => {
     scrollToEnd();
   }, [messages.length, isSending, error, scrollToEnd]);
 
-  const canSend = draft.trim().length > 0 && !isSending;
-
   const submit = (text: string) => {
     if (!text.trim() || isSending) return;
     send(text);
     setDraft('');
   };
 
-  const showSuggestions = !isSending && !error && suggestions.length > 0;
+  const showSuggestions = messages.length > 0 && !isSending && !error && suggestions.length > 0;
 
   return (
     <View style={styles.screen}>
-      <AppBar
-        onBack={navigation.goBack}
-        centerTitle={false}
-        title="Bhoju"
-        subtitle="Your food buddy"
-      />
+      <View style={[styles.header, { paddingTop: insets.top + theme.spacing.xs }]}>
+        <Pressable
+          onPress={navigation.goBack}
+          hitSlop={12}
+          accessibilityRole="button"
+          accessibilityLabel="Back"
+          style={({ pressed }) => [styles.headerIcon, pressed ? styles.pressed : null]}
+        >
+          <ChevronLeft size={26} color={theme.colors.text.primary} strokeWidth={2.2} />
+        </Pressable>
+        <View style={styles.avatarWrap}>
+          <BhojuAvatar size={40} />
+          <View style={styles.onlineDot} />
+        </View>
+        <View style={styles.headerText}>
+          <Text style={styles.title}>Bhoju</Text>
+          <Text style={styles.subtitle}>Your food buddy</Text>
+        </View>
+        {messages.length > 0 ? (
+          <Pressable
+            onPress={clear}
+            disabled={isSending}
+            hitSlop={12}
+            accessibilityRole="button"
+            accessibilityLabel="Clear chat"
+            style={({ pressed }) => [styles.headerIcon, isSending ? styles.dim : null, pressed ? styles.pressed : null]}
+          >
+            <Trash2 size={19} color={theme.colors.text.secondary} strokeWidth={2} />
+          </Pressable>
+        ) : null}
+      </View>
+
       <KeyboardAvoidingView
         style={styles.flex}
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
@@ -84,16 +107,12 @@ const BhojuChat = () => {
           onContentSizeChange={scrollToEnd}
           ListEmptyComponent={
             <View style={styles.empty}>
-              <BhojuAvatar size={96} />
+              <FloatingBhoju styles={styles} />
               <Text style={styles.emptyTitle}>Hi, I am Bhoju</Text>
               <Text style={styles.emptyBody}>
                 Ask me about meals, nutrition, delivery or Bhoj Fit.
               </Text>
-              <View style={styles.chipWrap}>
-                {STARTERS.map((s) => (
-                  <Chip key={s} label={s} onPress={() => submit(s)} styles={styles} />
-                ))}
-              </View>
+              <StarterGrid onPick={submit} />
             </View>
           }
           renderItem={({ item }) => <Bubble message={item} styles={styles} />}
@@ -114,47 +133,13 @@ const BhojuChat = () => {
                   </Pressable>
                 </View>
               ) : null}
-              {showSuggestions ? (
-                <View style={styles.chipWrapLeft}>
-                  {suggestions.map((s) => (
-                    <Chip key={s} label={s} onPress={() => submit(s)} styles={styles} />
-                  ))}
-                </View>
-              ) : null}
             </View>
           }
         />
 
-        <View style={[styles.composer, { paddingBottom: Math.max(insets.bottom, theme.spacing.sm) }]}>
-          <View style={styles.inputRow}>
-            <TextInput
-              value={draft}
-              onChangeText={setDraft}
-              placeholder="Ask Bhoju..."
-              placeholderTextColor={theme.colors.text.tertiary}
-              maxLength={BHOJU_MAX_CHARS}
-              multiline
-              style={styles.input}
-              returnKeyType="send"
-              blurOnSubmit
-              onSubmitEditing={() => submit(draft)}
-            />
-            <Pressable
-              onPress={() => submit(draft)}
-              disabled={!canSend}
-              accessibilityRole="button"
-              accessibilityLabel="Send message"
-              style={({ pressed }) => [
-                styles.sendBtn,
-                !canSend ? styles.sendDisabled : null,
-                pressed ? styles.pressed : null,
-              ]}
-            >
-              <Send size={18} color={theme.colors.palette.white} strokeWidth={2.5} />
-            </Pressable>
-          </View>
-          <Text style={styles.footnote}>AI can make mistakes. Check important details.</Text>
-        </View>
+        {showSuggestions ? <QuickReplyRow items={suggestions.slice(0, 3)} onPick={submit} /> : null}
+
+        <BhojuComposer value={draft} onChange={setDraft} onSubmit={submit} disabled={isSending} />
       </KeyboardAvoidingView>
     </View>
   );
@@ -162,15 +147,23 @@ const BhojuChat = () => {
 
 type Styles = ReturnType<typeof createStyles>;
 
-function Chip({ label, onPress, styles }: { label: string; onPress: () => void; styles: Styles }) {
+function FloatingBhoju({ styles }: { styles: Styles }) {
+  const y = useSharedValue(0);
+  useEffect(() => {
+    y.value = withRepeat(
+      withSequence(
+        withTiming(-8, { duration: 1400, easing: Easing.inOut(Easing.quad) }),
+        withTiming(0, { duration: 1400, easing: Easing.inOut(Easing.quad) }),
+      ),
+      -1,
+    );
+    return () => cancelAnimation(y);
+  }, [y]);
+  const style = useAnimatedStyle(() => ({ transform: [{ translateY: y.value }] }));
   return (
-    <Pressable
-      onPress={onPress}
-      accessibilityRole="button"
-      style={({ pressed }) => [styles.chip, pressed ? styles.pressed : null]}
-    >
-      <Text style={styles.chipText}>{label}</Text>
-    </Pressable>
+    <Animated.View style={style}>
+      <Image source={BHOJU_IMG} style={styles.hero} resizeMode="contain" />
+    </Animated.View>
   );
 }
 
@@ -186,27 +179,39 @@ function Bubble({ message, styles }: { message: BhojuMessage; styles: Styles }) 
     );
   }
   return (
-    <View style={[styles.row, styles.rowBhoju]}>
-      <View style={styles.avatarSlot}>
-        <BhojuAvatar size={28} />
+    <View>
+      <View style={[styles.row, styles.rowBhoju]}>
+        <View style={styles.avatarSlot}>
+          <BhojuAvatar size={30} />
+        </View>
+        <View style={styles.botCol}>
+          <View style={[styles.bubble, styles.bubbleBhoju]}>
+            <BhojuMessageText text={message.text} />
+          </View>
+        </View>
       </View>
-      <View style={[styles.bubble, styles.bubbleBhoju]}>
-        <Text style={styles.textBhoju}>{message.text}</Text>
-      </View>
+      {message.meals?.length ? (
+        <View style={styles.cards}>
+          <BhojuMealCards meals={message.meals} />
+        </View>
+      ) : null}
     </View>
   );
 }
 
 function Dot({ delay, styles }: { delay: number; styles: Styles }) {
-  const v = useSharedValue(0.3);
+  const v = useSharedValue(0);
   useEffect(() => {
     v.value = withDelay(
       delay,
-      withRepeat(withSequence(withTiming(1, { duration: 400 }), withTiming(0.3, { duration: 400 })), -1),
+      withRepeat(withSequence(withTiming(1, { duration: 350 }), withTiming(0, { duration: 350 })), -1),
     );
     return () => cancelAnimation(v);
   }, [delay, v]);
-  const style = useAnimatedStyle(() => ({ opacity: v.value }));
+  const style = useAnimatedStyle(() => ({
+    opacity: 0.35 + v.value * 0.65,
+    transform: [{ translateY: -3 * v.value }],
+  }));
   return <Animated.View style={[styles.dot, style]} />;
 }
 
@@ -214,12 +219,12 @@ function TypingIndicator({ styles }: { styles: Styles }) {
   return (
     <View style={[styles.row, styles.rowBhoju]} accessibilityLabel="Bhoju is typing">
       <View style={styles.avatarSlot}>
-        <BhojuAvatar size={28} />
+        <BhojuAvatar size={30} />
       </View>
       <View style={[styles.bubble, styles.bubbleBhoju, styles.typing]}>
         <Dot delay={0} styles={styles} />
-        <Dot delay={150} styles={styles} />
-        <Dot delay={300} styles={styles} />
+        <Dot delay={140} styles={styles} />
+        <Dot delay={280} styles={styles} />
       </View>
     </View>
   );
@@ -231,9 +236,34 @@ const createStyles = (theme: ReturnType<typeof useTheme>) =>
   StyleSheet.create({
     flex: { flex: 1 },
     screen: { flex: 1, backgroundColor: theme.colors.surface.page },
-    list: { flexGrow: 1, padding: theme.layout.screenPadding },
-    empty: { alignItems: 'center', paddingTop: theme.spacing.xl },
-    emptyTitle: { ...theme.text.h3, color: theme.colors.text.primary, marginTop: theme.spacing.md },
+    header: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      paddingHorizontal: theme.spacing.sm,
+      paddingBottom: theme.spacing.sm,
+      backgroundColor: theme.colors.surface.base,
+      ...theme.elevation.xs,
+    },
+    headerIcon: { width: 36, height: 40, alignItems: 'center', justifyContent: 'center' },
+    avatarWrap: { marginLeft: 2 },
+    onlineDot: {
+      position: 'absolute',
+      right: 0,
+      bottom: 2,
+      width: 11,
+      height: 11,
+      borderRadius: 6,
+      backgroundColor: theme.colors.brand.primary,
+      borderWidth: 2,
+      borderColor: theme.colors.surface.base,
+    },
+    headerText: { flex: 1, marginLeft: theme.spacing.sm },
+    title: { ...theme.text.h4, color: theme.colors.text.primary },
+    subtitle: { ...theme.text.caption, color: theme.colors.text.secondary },
+    list: { flexGrow: 1, padding: theme.layout.screenPadding, paddingBottom: theme.spacing.md },
+    empty: { alignItems: 'center', paddingTop: theme.spacing.lg },
+    hero: { width: 170, height: 170 },
+    emptyTitle: { ...theme.text.h3, color: theme.colors.text.primary, marginTop: theme.spacing.sm },
     emptyBody: {
       ...theme.text.bodySmall,
       color: theme.colors.text.secondary,
@@ -241,93 +271,50 @@ const createStyles = (theme: ReturnType<typeof useTheme>) =>
       marginTop: theme.spacing.xs,
       maxWidth: 280,
     },
-    chipWrap: {
-      flexDirection: 'row',
-      flexWrap: 'wrap',
-      justifyContent: 'center',
-      gap: theme.spacing.sm,
-      marginTop: theme.spacing.lg,
-    },
-    chipWrapLeft: {
-      flexDirection: 'row',
-      flexWrap: 'wrap',
-      gap: theme.spacing.sm,
-      marginTop: theme.spacing.xs,
-      paddingLeft: 36,
-    },
-    chip: {
-      borderWidth: 1.5,
-      borderColor: theme.colors.brand.primary,
-      borderRadius: 999,
-      paddingVertical: theme.spacing.sm,
-      paddingHorizontal: theme.spacing.md,
-      backgroundColor: theme.colors.surface.base,
-    },
-    chipText: { ...theme.text.label, color: theme.colors.brand.primary },
-    row: { flexDirection: 'row', marginBottom: theme.spacing.sm, alignItems: 'flex-end' },
+    row: { flexDirection: 'row', marginBottom: theme.spacing.md, alignItems: 'flex-end' },
     rowUser: { justifyContent: 'flex-end' },
-    rowBhoju: { justifyContent: 'flex-start' },
-    avatarSlot: { marginRight: theme.spacing.xs },
-    bubble: {
-      maxWidth: '80%',
-      borderRadius: 18,
-      paddingHorizontal: theme.spacing.md,
-      paddingVertical: theme.spacing.sm,
+    rowBhoju: { justifyContent: 'flex-start', alignItems: 'flex-start' },
+    avatarSlot: { marginRight: theme.spacing.xs, marginTop: 2 },
+    botCol: { flexShrink: 1, maxWidth: '88%' },
+    // Full-bleed: cancels the list padding so the rail runs edge to edge.
+    cards: {
+      marginHorizontal: -theme.layout.screenPadding,
+      marginTop: -theme.spacing.xs,
+      marginBottom: theme.spacing.md,
     },
-    bubbleUser: { backgroundColor: theme.colors.brand.primary, borderBottomRightRadius: 4 },
+    bubble: {
+      maxWidth: '100%',
+      borderRadius: 20,
+      paddingHorizontal: theme.spacing.md,
+      paddingVertical: theme.spacing.sm + 2,
+    },
+    bubbleUser: {
+      maxWidth: '82%',
+      backgroundColor: theme.colors.brand.primary,
+      borderBottomRightRadius: 6,
+    },
     bubbleFailed: { opacity: 0.6 },
-    bubbleBhoju: { backgroundColor: theme.colors.surface.base, borderBottomLeftRadius: 4, borderWidth: StyleSheet.hairlineWidth, borderColor: theme.colors.borders.subtle },
+    bubbleBhoju: {
+      alignSelf: 'flex-start',
+      backgroundColor: theme.colors.surface.base,
+      borderTopLeftRadius: 6,
+      ...theme.elevation.xs,
+    },
     textUser: { ...theme.text.body, color: theme.colors.palette.white },
-    textBhoju: { ...theme.text.body, color: theme.colors.text.primary },
-    typing: { flexDirection: 'row', gap: 5, paddingVertical: theme.spacing.md },
-    dot: { width: 7, height: 7, borderRadius: 4, backgroundColor: theme.colors.text.secondary },
+    typing: { flexDirection: 'row', alignItems: 'center', gap: 5, height: 40 },
+    dot: { width: 7, height: 7, borderRadius: 4, backgroundColor: theme.colors.brand.primary },
     errorBox: {
       alignSelf: 'flex-start',
-      marginLeft: 36,
+      marginLeft: 38,
       maxWidth: '80%',
-      borderRadius: 14,
+      borderRadius: 16,
       padding: theme.spacing.md,
       backgroundColor: theme.colors.surface.base,
-      borderWidth: StyleSheet.hairlineWidth,
-      borderColor: theme.colors.borders.subtle,
+      ...theme.elevation.xs,
     },
     errorText: { ...theme.text.bodySmall, color: theme.colors.text.secondary },
     retryBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: theme.spacing.sm },
     retryText: { ...theme.text.label, color: theme.colors.brand.primary },
-    composer: {
-      paddingHorizontal: theme.layout.screenPadding,
-      paddingTop: theme.spacing.sm,
-      backgroundColor: theme.colors.surface.base,
-      borderTopWidth: StyleSheet.hairlineWidth,
-      borderTopColor: theme.colors.borders.subtle,
-    },
-    inputRow: { flexDirection: 'row', alignItems: 'flex-end', gap: theme.spacing.sm },
-    input: {
-      ...theme.text.body,
-      flex: 1,
-      maxHeight: 110,
-      minHeight: 44,
-      borderRadius: 22,
-      paddingHorizontal: theme.spacing.md,
-      paddingTop: 11,
-      paddingBottom: 11,
-      color: theme.colors.text.primary,
-      backgroundColor: theme.colors.surface.page,
-    },
-    sendBtn: {
-      width: 44,
-      height: 44,
-      borderRadius: 22,
-      backgroundColor: theme.colors.brand.primary,
-      alignItems: 'center',
-      justifyContent: 'center',
-    },
-    sendDisabled: { opacity: 0.4 },
-    footnote: {
-      ...theme.text.caption,
-      color: theme.colors.text.tertiary,
-      textAlign: 'center',
-      marginTop: theme.spacing.xs,
-    },
+    dim: { opacity: 0.4 },
     pressed: { opacity: 0.75 },
   });

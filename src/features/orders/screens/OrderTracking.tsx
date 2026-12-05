@@ -1,5 +1,6 @@
 import React, { useMemo } from 'react';
-import { Alert, Image, Linking, Pressable, ScrollView, Share, StyleSheet, View } from 'react-native';
+import { Alert, Image, Linking, ScrollView, Share, StyleSheet, View } from 'react-native';
+import PressableScale from '@animations/PressableScale';
 import { useNavigation, useRoute, type RouteProp } from '@react-navigation/native';
 import {
   AlertCircle,
@@ -7,11 +8,13 @@ import {
   MessageSquare,
   Phone,
   Share2,
-  ShieldCheck,
+  Bike,
+  Store,
   XCircle,
 } from 'lucide-react-native';
 import { ApiError } from '@api';
-import { AppBar, AppBarAction, Button, Card, Divider, EmptyState, Skeleton, SummaryRow, Text } from '@components/ui';
+import AppGradient from '@components/AppGradient';
+import { AppBar, AppBarAction, Button, EmptyState, Skeleton, SummaryRow, Text } from '@components/ui';
 import type { PrivateNavigation, PrivateStackParamList } from '@app/navigation/navigation.types';
 import OrderStatusStepper from '../components/OrderStatusStepper';
 import { useCancelOrder, useOrder, useOrderTracking } from '../hooks/useOrders';
@@ -104,83 +107,93 @@ const OrderTracking = () => {
       <View style={styles.screen}>
         <AppBar title="Track Order" onBack={navigation.goBack} />
         <View style={styles.loading}>
-          <Skeleton height={92} radius={theme.radius.card} />
-          <Skeleton height={260} radius={theme.radius.card} />
+          <Skeleton height={120} radius={theme.radius.card} />
+          <Skeleton height={280} radius={theme.radius.card} />
         </View>
       </View>
     );
   }
 
   const isCancelled = tracking.tracking.isCancelled;
+  const etaColors = isCancelled
+    ? [theme.colors.neutral[600], theme.colors.neutral[800]]
+    : theme.colors.gradients.brand;
+  const statusText = tracking.statusLabel ?? tracking.status.replace(/_/g, ' ');
+  const kitchenMeta = [
+    tracking.kitchen.rating && tracking.kitchen.rating > 0
+      ? `★ ${tracking.kitchen.rating.toFixed(1)}`
+      : null,
+    tracking.kitchen.locality,
+  ]
+    .filter(Boolean)
+    .join(' · ');
 
   return (
     <View style={styles.screen}>
       <AppBar
-        title="Track Order"
+        title="Track order"
         subtitle={`Order #${tracking.orderNumber}`}
         onBack={navigation.goBack}
         right={
-          <AppBarAction onPress={openWhatsApp} accessibilityLabel="Get help">
-            <HelpCircle size={18} color={theme.colors.text.brand} strokeWidth={2.2} />
+          <AppBarAction onPress={handleShareTracking} accessibilityLabel="Share tracking">
+            <Share2 size={18} color={theme.colors.text.primary} strokeWidth={2.2} />
           </AppBarAction>
         }
       />
 
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scroll}>
-        {/* ── ETA banner ─────────────────────────────────────────────── */}
-        <Card
-          padding="lg"
-          elevation="sm"
-          style={[styles.etaCard, isCancelled ? styles.etaCardCancelled : null]}
-        >
-          <View>
-            <Text style={[theme.text.caption, styles.etaLabel]}>
-              {isCancelled ? 'Order status' : 'Estimated delivery'}
-            </Text>
-            <Text style={theme.text.h1}>
-              {isCancelled ? 'Cancelled' : tracking.eta.rangeLabel}
-            </Text>
+        {/* ETA header */}
+        <AppGradient colors={etaColors} direction="diagonal" style={styles.etaCard}>
+          <View style={styles.etaChip}>
+            <Text style={[theme.text.caption, styles.etaChipText]}>{statusText}</Text>
           </View>
-          <View style={styles.etaBadge}>
-            <Text style={[theme.text.caption, styles.etaBadgeText]}>
-              {tracking.statusLabel ?? tracking.status.replace(/_/g, ' ')}
-            </Text>
-          </View>
-        </Card>
+          <Text style={[theme.text.caption, styles.etaLabel]}>
+            {isCancelled ? 'Order status' : 'Estimated delivery'}
+          </Text>
+          <Text style={[theme.text.displaySmall, styles.etaValue]}>
+            {isCancelled ? 'Cancelled' : tracking.eta.rangeLabel}
+          </Text>
+        </AppGradient>
 
-        {/* ── Stepper ────────────────────────────────────────────────── */}
-        <Text style={[theme.text.overline, styles.sectionLabel]}>Delivery progress</Text>
-        <Card padding="lg" elevation="xs">
-          <OrderStatusStepper steps={tracking.tracking.steps} isCancelled={isCancelled} />
-        </Card>
+        {/* Timeline */}
+        <View style={styles.card}>
+          <Text style={[theme.text.h4, styles.cardTitle]}>Delivery progress</Text>
+          <OrderStatusStepper
+            steps={tracking.tracking.steps}
+            isCancelled={isCancelled}
+            kitchenName={tracking.kitchen.name}
+          />
+        </View>
 
-        {/* ── Kitchen + summary ──────────────────────────────────────── */}
-        <Card padding="lg" elevation="xs" style={styles.kitchenCard}>
-          <View style={styles.kitchenRow}>
+        {/* Kitchen */}
+        <View style={styles.card}>
+          <View style={styles.personRow}>
             {tracking.kitchen.logoUrl ? (
-              <Image source={{ uri: tracking.kitchen.logoUrl }} style={styles.kitchenLogo} />
+              <Image source={{ uri: tracking.kitchen.logoUrl }} style={styles.avatar} />
             ) : (
-              <View style={[styles.kitchenLogo, styles.kitchenLogoFallback]} />
+              <View style={[styles.avatar, styles.avatarFallback]}>
+                <Store size={20} color={theme.colors.text.brand} strokeWidth={2.2} />
+              </View>
             )}
-
-            <View style={styles.kitchenText}>
+            <View style={styles.flex}>
               <Text style={theme.text.h4} numberOfLines={1}>
                 {tracking.kitchen.name}
               </Text>
-              <Text style={[theme.text.caption, styles.kitchenMeta]}>
-                {[tracking.kitchen.rating && tracking.kitchen.rating > 0 ? `★ ${tracking.kitchen.rating.toFixed(1)}` : 'New', tracking.kitchen.locality].filter(Boolean).join(' · ')}
-              </Text>
+              {kitchenMeta ? (
+                <Text style={[theme.text.caption, styles.meta]} numberOfLines={1}>
+                  {kitchenMeta}
+                </Text>
+              ) : null}
             </View>
-
-            <Pressable
+            <PressableScale
               onPress={callKitchen}
-              style={styles.contactButton}
+              style={styles.roundBtn}
               accessibilityRole="button"
               accessibilityLabel="Call kitchen"
             >
-              <Phone size={16} color={theme.colors.text.brand} strokeWidth={2.4} />
-            </Pressable>
-            <Pressable
+              <Phone size={18} color={theme.colors.text.brand} strokeWidth={2.4} />
+            </PressableScale>
+            <PressableScale
               onPress={() =>
                 navigation.navigate('OrderChat', {
                   orderId: params.orderId,
@@ -188,7 +201,7 @@ const OrderTracking = () => {
                   kitchenName: tracking.kitchen.name,
                 })
               }
-              style={styles.contactButton}
+              style={styles.roundBtn}
               accessibilityRole="button"
               accessibilityLabel={
                 tracking.hasUnreadKitchenMessages ? 'Chat with kitchen, new message' : 'Chat with kitchen'
@@ -196,88 +209,72 @@ const OrderTracking = () => {
             >
               <MessageSquare size={18} color={theme.colors.text.brand} strokeWidth={2.4} />
               {tracking.hasUnreadKitchenMessages ? <View style={styles.unreadDot} /> : null}
-            </Pressable>
+            </PressableScale>
           </View>
 
-          {isOrderLoading ? (
-            <>
-              <Divider spacing={theme.spacing.md} />
-              <Skeleton height={64} radius={theme.radius.md} />
-            </>
-          ) : order ? (
-            <>
-              <Divider spacing={theme.spacing.md} />
-              <Text style={[theme.text.overline, styles.summaryLabel]}>Order summary</Text>
-              {order.items.map((item) => (
-                <SummaryRow
-                  key={item.id}
-                  label={`${item.quantity}× ${item.name}`}
-                  value={item.lineTotal}
-                  tone="muted"
-                />
-              ))}
-              <Divider dashed spacing={theme.spacing.sm} />
-              <SummaryRow label="Total" value={order.totalAmount} tone="total" />
-            </>
-          ) : null}
-        </Card>
-
-        {/* ── Delivery partner ───────────────────────────────────────── */}
-        {tracking.deliveryPartner ? (
-          <Card padding="lg" elevation="xs" style={styles.partnerCard}>
-            <View style={styles.kitchenRow}>
-              <View style={[styles.kitchenLogo, styles.kitchenLogoFallback]} />
-              <View style={styles.kitchenText}>
-                <Text style={[theme.text.overline, styles.kitchenMeta]}>Delivery partner</Text>
-                <Text style={theme.text.h4}>{tracking.deliveryPartner.name}</Text>
+          {tracking.deliveryPartner ? (
+            <View style={[styles.personRow, styles.partnerRow]}>
+              <View style={[styles.avatar, styles.avatarFallback]}>
+                <Bike size={20} color={theme.colors.text.brand} strokeWidth={2.2} />
+              </View>
+              <View style={styles.flex}>
+                <Text style={[theme.text.caption, styles.meta]}>Delivery partner</Text>
+                <Text style={theme.text.h4} numberOfLines={1}>
+                  {tracking.deliveryPartner.name}
+                </Text>
                 {tracking.deliveryPartner.vehicleNumber ? (
-                  <Text style={[theme.text.caption, styles.kitchenMeta]}>
+                  <Text style={[theme.text.caption, styles.meta]}>
                     {tracking.deliveryPartner.vehicleNumber}
                   </Text>
                 ) : null}
               </View>
-              <Pressable
+              <PressableScale
                 onPress={() => Linking.openURL(`tel:${tracking.deliveryPartner?.phone}`)}
-                style={styles.contactButton}
+                style={styles.roundBtn}
                 accessibilityRole="button"
                 accessibilityLabel="Call delivery partner"
               >
-                <Phone size={16} color={theme.colors.text.brand} strokeWidth={2.4} />
-              </Pressable>
+                <Phone size={18} color={theme.colors.text.brand} strokeWidth={2.4} />
+              </PressableScale>
             </View>
-          </Card>
-        ) : null}
-
-        <View style={styles.hygieneBanner}>
-          <ShieldCheck size={16} color={theme.colors.accent[600]} strokeWidth={2.2} />
-          <Text style={[theme.text.caption, styles.hygieneText]}>
-            Your food is handled following all safety and hygiene protocols.
-          </Text>
+          ) : null}
         </View>
+
+        {/* Items + bill */}
+        {isOrderLoading ? (
+          <Skeleton height={140} radius={theme.radius.card} style={styles.skeleton} />
+        ) : order ? (
+          <View style={styles.card}>
+            <Text style={[theme.text.h4, styles.cardTitle]}>Order summary</Text>
+            {order.items.map((item) => (
+              <SummaryRow
+                key={item.id}
+                label={`${item.quantity}× ${item.name}`}
+                value={item.lineTotal}
+                tone="muted"
+              />
+            ))}
+            <View style={styles.hairline} />
+            <SummaryRow label="Total" value={order.totalAmount} tone="total" />
+          </View>
+        ) : null}
 
         <View style={styles.actions}>
           {order?.canCancel ? (
             <Button
-              title="Cancel Order"
+              title="Cancel order"
               variant="outline"
               onPress={handleCancel}
               loading={cancelOrder.isPending}
-              leftIcon={
-                <XCircle size={16} color={theme.colors.state.error} strokeWidth={2.2} />
-              }
-              style={styles.actionButton}
-              fullWidth={false}
+              leftIcon={<XCircle size={16} color={theme.colors.state.error} strokeWidth={2.2} />}
             />
           ) : null}
-
-          <Button
-            title="Share Live Tracking"
-            onPress={handleShareTracking}
-            leftIcon={<Share2 size={16} color={theme.colors.text.inverse} strokeWidth={2.2} />}
-            style={styles.actionButton}
-            fullWidth={false}
-          />
         </View>
+
+        <PressableScale onPress={openWhatsApp} style={styles.helpLink} accessibilityRole="link">
+          <HelpCircle size={16} color={theme.colors.text.brand} strokeWidth={2.2} />
+          <Text style={[theme.text.label, styles.helpText]}>Need help with this order?</Text>
+        </PressableScale>
       </ScrollView>
     </View>
   );
@@ -285,115 +282,87 @@ const OrderTracking = () => {
 
 export default OrderTracking;
 
-const createStyles = (theme: ReturnType<typeof useTheme>) => StyleSheet.create({
-  screen: {
-    flex: 1,
-    backgroundColor: theme.colors.surface.page,
-  },
-  loading: {
-    padding: theme.layout.screenPadding,
-    gap: theme.spacing.md,
-  },
-  scroll: {
-    paddingHorizontal: theme.layout.screenPadding,
-    paddingBottom: theme.spacing.xxl,
-  },
-  etaCard: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    marginTop: theme.spacing.md,
-  },
-  etaCardCancelled: {
-    backgroundColor: theme.colors.state.errorBg,
-  },
-  etaLabel: {
-    color: theme.colors.text.tertiary,
-  },
-  etaBadge: {
-    paddingHorizontal: theme.spacing.md,
-    paddingVertical: 6,
-    borderRadius: theme.radius.pill,
-    backgroundColor: theme.colors.surface.brandWash,
-  },
-  etaBadgeText: {
-    color: theme.colors.text.brand,
-    textTransform: 'capitalize',
-  },
-  sectionLabel: {
-    color: theme.colors.text.tertiary,
-    marginTop: theme.spacing.xl,
-    marginBottom: theme.spacing.md,
-  },
-  kitchenCard: {
-    marginTop: theme.spacing.md,
-  },
-  partnerCard: {
-    marginTop: theme.spacing.md,
-  },
-  kitchenRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: theme.spacing.md,
-  },
-  kitchenLogo: {
-    width: 44,
-    height: 44,
-    borderRadius: theme.radius.md,
-    backgroundColor: theme.colors.neutral[100],
-  },
-  kitchenLogoFallback: {
-    backgroundColor: theme.colors.brand.primarySubtle,
-  },
-  kitchenText: {
-    flex: 1,
-  },
-  kitchenMeta: {
-    color: theme.colors.text.tertiary,
-    marginTop: 2,
-  },
-  contactButton: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
-    backgroundColor: theme.colors.brand.primarySubtle,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  unreadDot: {
-    position: 'absolute',
-    top: 8,
-    right: 8,
-    width: 10,
-    height: 10,
-    borderRadius: 5,
-    backgroundColor: theme.colors.state.error,
-    borderWidth: 1.5,
-    borderColor: theme.colors.surface.base,
-  },
-  summaryLabel: {
-    color: theme.colors.text.tertiary,
-    marginBottom: theme.spacing.xs,
-  },
-  hygieneBanner: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: theme.spacing.sm,
-    marginTop: theme.spacing.md,
-    padding: theme.spacing.md,
-    borderRadius: theme.radius.md,
-    backgroundColor: theme.colors.brand.accentSubtle,
-  },
-  hygieneText: {
-    flex: 1,
-    color: theme.colors.text.accent,
-  },
-  actions: {
-    flexDirection: 'row',
-    gap: theme.spacing.md,
-    marginTop: theme.spacing.xl,
-  },
-  actionButton: {
-    flex: 1,
-  },
-});
+const createStyles = (theme: ReturnType<typeof useTheme>) =>
+  StyleSheet.create({
+    screen: { flex: 1, backgroundColor: theme.colors.surface.page },
+    loading: { padding: theme.layout.screenPadding, gap: theme.spacing.md },
+    scroll: {
+      paddingHorizontal: theme.layout.screenPadding,
+      paddingBottom: theme.spacing.xxxl,
+      gap: theme.spacing.md,
+    },
+    etaCard: {
+      marginTop: theme.spacing.sm,
+      padding: theme.spacing.xl,
+      borderRadius: theme.radius.card,
+      overflow: 'hidden',
+      ...theme.elevation.md,
+    },
+    etaChip: {
+      alignSelf: 'flex-start',
+      paddingHorizontal: theme.spacing.md,
+      paddingVertical: 4,
+      borderRadius: theme.radius.pill,
+      backgroundColor: theme.colors.overlay.glassStrong,
+      marginBottom: theme.spacing.md,
+    },
+    etaChipText: { color: theme.colors.neutral[0], textTransform: 'capitalize' },
+    etaLabel: { color: theme.colors.neutral[0], opacity: 0.8 },
+    etaValue: { color: theme.colors.neutral[0], marginTop: 2 },
+    card: {
+      padding: theme.spacing.lg,
+      borderRadius: theme.radius.card,
+      backgroundColor: theme.colors.surface.raised,
+      ...theme.elevation.sm,
+    },
+    cardTitle: { marginBottom: theme.spacing.lg },
+    skeleton: { marginTop: 0 },
+    flex: { flex: 1 },
+    meta: { color: theme.colors.text.tertiary, marginTop: 2 },
+    personRow: { flexDirection: 'row', alignItems: 'center', gap: theme.spacing.md },
+    partnerRow: { marginTop: theme.spacing.lg },
+    avatar: {
+      width: 46,
+      height: 46,
+      borderRadius: 23,
+      backgroundColor: theme.colors.neutral[100],
+    },
+    avatarFallback: {
+      alignItems: 'center',
+      justifyContent: 'center',
+      backgroundColor: theme.colors.surface.brandWash,
+    },
+    roundBtn: {
+      width: 42,
+      height: 42,
+      borderRadius: 21,
+      backgroundColor: theme.colors.surface.brandWash,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    unreadDot: {
+      position: 'absolute',
+      top: 8,
+      right: 8,
+      width: 10,
+      height: 10,
+      borderRadius: 5,
+      backgroundColor: theme.colors.state.error,
+      borderWidth: 1.5,
+      borderColor: theme.colors.surface.base,
+    },
+    hairline: {
+      height: StyleSheet.hairlineWidth,
+      backgroundColor: theme.colors.borders.subtle,
+      marginVertical: theme.spacing.sm,
+    },
+    actions: { gap: theme.spacing.md },
+    helpLink: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'center',
+      gap: theme.spacing.sm,
+      paddingVertical: theme.spacing.md,
+    },
+    helpText: { color: theme.colors.text.brand },
+  });

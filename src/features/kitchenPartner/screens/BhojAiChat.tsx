@@ -1,6 +1,7 @@
+import Loader from '@components/ui/Loader';
 import { AppAlert } from '@components/AppAlert';
 import React, { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, FlatList, KeyboardAvoidingView, Platform, Pressable, StyleSheet, View } from 'react-native';
+import { FlatList, KeyboardAvoidingView, Platform, Pressable, StyleSheet, View } from 'react-native';
 import { CheckCircle2, Circle, Clock3, RotateCcw, Send, ShieldAlert, Sparkles } from 'lucide-react-native';
 import { useNavigation } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -130,7 +131,7 @@ const BhojAiChat = () => {
           />
         ) : history.isLoading ? (
           <View style={styles.center}>
-            <ActivityIndicator color={theme.colors.brand.primary} />
+            <Loader color={theme.colors.brand.primary} />
           </View>
         ) : (
           <FlatList
@@ -171,7 +172,7 @@ const BhojAiChat = () => {
               sendMessage.isPending ? (
                 <View style={[styles.bubbleRow, styles.bubbleRowAssistant]}>
                   <View style={[styles.bubble, styles.bubbleAssistant, styles.typingBubble]}>
-                    <ActivityIndicator size="small" color={theme.colors.text.secondary} />
+                    <Loader size="sm" color={theme.colors.text.secondary} />
                   </View>
                 </View>
               ) : null

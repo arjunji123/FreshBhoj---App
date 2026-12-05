@@ -1,6 +1,7 @@
+import Loader from '@components/ui/Loader';
 import { AppAlert } from '@components/AppAlert';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, FlatList, RefreshControl, StyleSheet, TouchableOpacity, View } from 'react-native';
+import { FlatList, RefreshControl, StyleSheet, TouchableOpacity, View } from 'react-native';
 import { ListChecks, Phone, Search, Users } from 'lucide-react-native';
 import { useNavigation } from '@react-navigation/native';
 import { theme } from '@app/theme/index';
@@ -183,7 +184,7 @@ const Subscribers = () => {
             query.data?.meta.hasNextPage ? (
               <View style={styles.loadMoreWrap}>
                 {query.isFetching && page > 1 ? (
-                  <ActivityIndicator color={theme.colors.brand.primary} />
+                  <Loader color={theme.colors.brand.primary} />
                 ) : (
                   <Button title="Load more" variant="outline" size="sm" fullWidth={false} onPress={() => setPage((p) => p + 1)} />
                 )}

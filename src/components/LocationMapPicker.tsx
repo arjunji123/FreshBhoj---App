@@ -1,6 +1,7 @@
+import Loader from '@components/ui/Loader';
 import { AppAlert } from '@components/AppAlert';
 import React, { useCallback, useEffect, useRef, useState, useMemo } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import MapView, { type Region } from 'react-native-maps';
 import { LocateFixed, MapPin } from 'lucide-react-native';
 import { getCurrentPosition, requestLocationPermission } from '@utils/deviceLocation';
@@ -152,7 +153,7 @@ const LocationMapPicker: React.FC<LocationMapPickerProps> = ({
         style={({ pressed }) => [styles.locateButton, pressed ? styles.pressed : null]}
       >
         {isLocating ? (
-          <ActivityIndicator size="small" color={theme.colors.text.brand} />
+          <Loader size="sm" color={theme.colors.text.brand} />
         ) : (
           <LocateFixed size={18} color={theme.colors.text.brand} strokeWidth={2.2} />
         )}
@@ -160,7 +161,7 @@ const LocationMapPicker: React.FC<LocationMapPickerProps> = ({
 
       <View style={styles.addressBar}>
         {isResolving ? (
-          <ActivityIndicator size="small" color={theme.colors.text.brand} />
+          <Loader size="sm" color={theme.colors.text.brand} />
         ) : (
           <MapPin size={15} color={theme.colors.text.brand} strokeWidth={2.2} />
         )}

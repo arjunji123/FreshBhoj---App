@@ -1,5 +1,6 @@
+import Loader from '@components/ui/Loader';
 import React, { useState } from 'react';
-import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import { theme } from '@app/theme/index';
 import { Button } from '@components/ui';
 import { useFssaiAssistanceStatus } from '../hooks/useKitchenPortal';
@@ -37,7 +38,7 @@ function FssaiAssistanceGate() {
   if (query.isLoading) {
     return (
       <View style={styles.center}>
-        <ActivityIndicator color={theme.colors.brand.primary} />
+        <Loader color={theme.colors.brand.primary} />
       </View>
     );
   }

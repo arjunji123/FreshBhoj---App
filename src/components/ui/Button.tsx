@@ -1,13 +1,6 @@
+import Loader from '@components/ui/Loader';
 import React, { useMemo } from 'react';
-import {
-  ActivityIndicator,
-  StyleProp,
-  StyleSheet,
-  Text,
-  TextStyle,
-  View,
-  ViewStyle,
-} from 'react-native';
+import { StyleProp, StyleSheet, Text, TextStyle, View, ViewStyle } from 'react-native';
 import { theme as staticTheme } from '@app/theme/index';
 import { useTheme } from '@app/theme/useTheme';
 import { useThemeStore } from '@app/theme/themeStore';
@@ -69,7 +62,7 @@ const Button: React.FC<ButtonProps> = ({
   const label = (
     <View style={styles.content}>
       {loading ? (
-        <ActivityIndicator size="small" color={contentColor[variant]} />
+        <Loader size="sm" color={contentColor[variant]} />
       ) : (
         <>
           {leftIcon ? <View style={styles.iconLeft}>{leftIcon}</View> : null}

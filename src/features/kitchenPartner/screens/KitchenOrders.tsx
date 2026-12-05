@@ -1,6 +1,7 @@
+import Loader from '@components/ui/Loader';
 import { AppAlert } from '@components/AppAlert';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, FlatList, RefreshControl, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { FlatList, RefreshControl, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { Clock, MessageCircle, Phone, StickyNote } from 'lucide-react-native';
 import { useNavigation } from '@react-navigation/native';
 import { theme } from '@app/theme/index';
@@ -416,7 +417,7 @@ function OrderHistoryList() {
             query.data?.meta.hasNextPage ? (
               <View style={styles.loadMoreWrap}>
                 {query.isFetching && page > 1 ? (
-                  <ActivityIndicator color={theme.colors.brand.primary} />
+                  <Loader color={theme.colors.brand.primary} />
                 ) : (
                   <Button title="Load more" variant="outline" size="sm" fullWidth={false} onPress={() => setPage((p) => p + 1)} />
                 )}

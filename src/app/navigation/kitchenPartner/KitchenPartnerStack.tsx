@@ -1,6 +1,7 @@
+import Loader from '@components/ui/Loader';
 import { ThemedScreenLayout } from '@components/DarkBackdrop';
 import React, { useMemo } from 'react';
-import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { useTheme } from '@app/theme/useTheme';
 import { Button } from '@components/ui';
@@ -57,7 +58,7 @@ function KitchenGate() {
   if (onboarding.isLoading) {
     return (
       <View style={styles.center}>
-        <ActivityIndicator color={theme.colors.brand.primary} />
+        <Loader color={theme.colors.brand.primary} />
       </View>
     );
   }

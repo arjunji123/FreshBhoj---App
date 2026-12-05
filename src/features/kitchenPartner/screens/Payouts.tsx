@@ -1,6 +1,7 @@
+import Loader from '@components/ui/Loader';
 import { AppAlert } from '@components/AppAlert';
 import React, { useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
+import { RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { Banknote, Building2, IndianRupee, Landmark, ShieldCheck, Wallet } from 'lucide-react-native';
 import { LineChart } from 'react-native-gifted-charts';
 import { useNavigation } from '@react-navigation/native';
@@ -259,7 +260,7 @@ const Payouts = () => {
             {transactions.data?.meta.hasNextPage ? (
               <View style={styles.loadMoreWrap}>
                 {transactions.isFetching && page > 1 ? (
-                  <ActivityIndicator color={theme.colors.brand.primary} />
+                  <Loader color={theme.colors.brand.primary} />
                 ) : (
                   <Button title="Load more" variant="outline" size="sm" fullWidth={false} onPress={() => setPage((p) => p + 1)} />
                 )}

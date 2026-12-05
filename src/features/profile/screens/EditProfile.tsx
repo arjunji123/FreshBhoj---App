@@ -1,6 +1,7 @@
+import Loader from '@components/ui/Loader';
 import { AppAlert } from '@components/AppAlert';
 import React, { useState, useMemo } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -105,7 +106,7 @@ const EditProfile = () => {
             </View>
             {updateProfileImage.isPending ? (
               <View style={styles.avatarOverlay}>
-                <ActivityIndicator color={theme.colors.palette.white} />
+                <Loader color={theme.colors.palette.white} />
               </View>
             ) : (
               <GreenView style={styles.cameraBadge}>

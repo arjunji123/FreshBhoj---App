@@ -1,6 +1,7 @@
+import Loader from '@components/ui/Loader';
 import { AppAlert } from '@components/AppAlert';
 import React, { useState, useMemo } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { ArrowRight, LocateFixed } from 'lucide-react-native';
 import LocationMapPicker, { type PickedLocation } from '@components/LocationMapPicker';
 import { Button } from '@components/ui';
@@ -103,7 +104,7 @@ const SelectLocationContent: React.FC<SelectLocationContentProps> = ({ onSaveAnd
         style={({ pressed }) => [styles.currentLocationRow, pressed ? styles.pressed : null]}
       >
         {isLocating ? (
-          <ActivityIndicator size="small" color={theme.colors.text.brand} />
+          <Loader size="sm" color={theme.colors.text.brand} />
         ) : (
           <LocateFixed size={18} color={theme.colors.text.brand} strokeWidth={2.2} />
         )}

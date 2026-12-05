@@ -48,3 +48,4 @@ export {
 } from './Skeleton';
 export { default as LikeHeart } from './LikeHeart';
 export { default as SaveBookmark } from './SaveBookmark';
+export { default as Loader } from './Loader';

@@ -1,5 +1,6 @@
+import Loader from '@components/ui/Loader';
 import React, { useEffect, useState, useMemo } from 'react';
-import { ActivityIndicator, FlatList, Image, Pressable, StyleSheet, View } from 'react-native';
+import { FlatList, Image, Pressable, StyleSheet, View } from 'react-native';
 import { Check } from 'lucide-react-native';
 import { ApiError } from '@api';
 import type { MealSortBy } from '@api/endpoints/meals.api';
@@ -114,7 +115,7 @@ const SwapMealSheet: React.FC<SwapMealSheetProps> = ({
           )}
           ListFooterComponent={
             query.isFetchingNextPage ? (
-              <ActivityIndicator color={theme.colors.text.brand} style={styles.footerLoader} />
+              <Loader color={theme.colors.text.brand} style={styles.footerLoader} />
             ) : null
           }
         />

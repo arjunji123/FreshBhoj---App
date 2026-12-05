@@ -1,5 +1,6 @@
+import Loader from '@components/ui/Loader';
 import React from 'react';
-import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import { Sparkles } from 'lucide-react-native';
 import { theme } from '@app/theme/index';
 import { Button } from '@components/ui';
@@ -35,7 +36,7 @@ export function AiDraftButton({ title = 'Generate with AI', loading, disabled, o
       />
       {loading ? (
         <View style={styles.loadingRow}>
-          <ActivityIndicator size="small" color={theme.colors.brand.primary} />
+          <Loader size="sm" color={theme.colors.brand.primary} />
           <Text style={styles.loadingText}>Writing a first draft for you</Text>
         </View>
       ) : null}

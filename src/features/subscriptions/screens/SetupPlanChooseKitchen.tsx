@@ -1,5 +1,6 @@
+import Loader from '@components/ui/Loader';
 import React, { useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, FlatList, Pressable, StyleSheet, View } from 'react-native';
+import { FlatList, Pressable, StyleSheet, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { ChefHat, Search as SearchIcon, X } from 'lucide-react-native';
 import { theme as staticTheme } from '@app/theme/index';
@@ -103,7 +104,7 @@ const SetupPlanChooseKitchen = () => {
           ListFooterComponent={
             isFetchingNextPage ? (
               <View style={styles.footerLoading}>
-                <ActivityIndicator color={theme.colors.text.brand} />
+                <Loader color={theme.colors.text.brand} />
               </View>
             ) : null
           }

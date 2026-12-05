@@ -1,6 +1,7 @@
+import Loader from '@components/ui/Loader';
 import { AppAlert } from '@components/AppAlert';
 import React, { useRef, useState } from 'react';
-import { ActivityIndicator, FlatList, KeyboardAvoidingView, Platform, Pressable, StyleSheet, View } from 'react-native';
+import { FlatList, KeyboardAvoidingView, Platform, Pressable, StyleSheet, View } from 'react-native';
 import { Phone, Send, ShieldAlert } from 'lucide-react-native';
 import { useNavigation, useRoute, type RouteProp } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -136,7 +137,7 @@ const OrderChat = () => {
           />
         ) : messagesQuery.isLoading ? (
           <View style={styles.center}>
-            <ActivityIndicator color={theme.colors.brand.primary} />
+            <Loader color={theme.colors.brand.primary} />
           </View>
         ) : (
           <FlatList

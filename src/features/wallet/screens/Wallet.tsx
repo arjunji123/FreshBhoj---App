@@ -1,6 +1,7 @@
+import Loader from '@components/ui/Loader';
 import { AppAlert } from '@components/AppAlert';
 import React, { useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
+import { Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { ArrowDownLeft, ArrowDownToLine, ArrowUpRight, CircleAlert, CircleCheckBig, Clock, Plus } from 'lucide-react-native';
 import Animated from 'react-native-reanimated';
@@ -230,7 +231,7 @@ const Wallet = () => {
             {transactions.hasNextPage ? (
               <View style={styles.loadMoreWrap}>
                 {transactions.isFetchingNextPage ? (
-                  <ActivityIndicator color={theme.colors.text.brand} />
+                  <Loader color={theme.colors.text.brand} />
                 ) : (
                   <Button
                     title="Load more"

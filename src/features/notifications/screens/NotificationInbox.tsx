@@ -1,5 +1,6 @@
+import Loader from '@components/ui/Loader';
 import React, { useCallback, useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, FlatList, Pressable, RefreshControl, StyleSheet, View } from 'react-native';
+import { FlatList, Pressable, RefreshControl, StyleSheet, View } from 'react-native';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import {
   AlertCircle,
@@ -173,7 +174,7 @@ const NotificationInbox = () => {
         }
         ListFooterComponent={
           query.isFetchingNextPage ? (
-            <ActivityIndicator style={styles.footer} color={theme.colors.text.brand} />
+            <Loader style={styles.footer} color={theme.colors.text.brand} />
           ) : null
         }
       />

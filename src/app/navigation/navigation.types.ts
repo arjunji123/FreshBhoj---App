@@ -75,6 +75,8 @@ export type PrivateStackParamList = {
   Addresses: { selectMode?: boolean } | undefined;
   AddressForm: { addressId?: string } | undefined;
   Support: undefined;
+  /** Bhoju, the customer food buddy chat. Open to guests too. */
+  BhojuChat: undefined;
   /** Notification preferences (what to be told about). */
   Notifications: undefined;
   /** The inbox itself — order updates, kitchen messages, wallet and subscription activity. */

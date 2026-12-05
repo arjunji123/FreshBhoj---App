@@ -40,6 +40,26 @@ const HIDDEN_ROUTES = new Set([
   'WriteReview',
   'Notifications',
   'NotificationInbox',
+  // Forms and account screens: the bar would sit on top of their Save button.
+  'Addresses',
+  'AddressForm',
+  'EditProfile',
+  'Referral',
+  'DeleteAccount',
+  'PaymentMethods',
+  'Preferences',
+  'PrivacyPolicy',
+  'TermsOfService',
+  'Support',
+  'BhojuChat',
+  'Wallet',
+  'ManageSubscription',
+  'SetupPlanChooseKitchen',
+  'SetupPlanDetails',
+  'SetupPlanDelivery',
+  'SetupPlanReview',
+  'Login',
+  'OTP',
 ]);
 
 /**

@@ -48,7 +48,7 @@ const SelectLocationContent: React.FC<SelectLocationContentProps> = ({ onSaveAnd
         latitude: position.latitude,
         longitude: position.longitude,
         formattedAddress:
-          result?.formattedAddress ?? `${position.latitude.toFixed(5)}, ${position.longitude.toFixed(5)}`,
+          result?.formattedAddress ?? 'Pinned location',
         locality: result?.locality,
         city: result?.city,
         state: result?.state,

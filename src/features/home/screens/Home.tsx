@@ -24,6 +24,7 @@ import { useTabBarFootprint, useTabBarScrollHandler } from '@app/navigation/priv
 import { useAuthStore } from '@features/authentication/store/authStore';
 import { useRequireAuth } from '@features/authentication/hooks/useRequireAuth';
 import { useUnreadNotificationCount } from '@features/notifications/hooks/useNotifications';
+import BhojuFab from '@features/bhoju/components/BhojuFab';
 import HomeSectionHeader from '../components/HomeSectionHeader';
 import HomeHeader from '../components/HomeHeader';
 import GoalFilterRow from '../components/GoalFilterRow';
@@ -338,6 +339,8 @@ const Home = () => {
           )}
         </View>
       </Animated.ScrollView>
+
+      <BhojuFab />
 
       {conflictDialog}
     </View>

@@ -13,6 +13,7 @@ import {
   Send,
 } from 'lucide-react-native';
 import { AppBar, Card, Divider, Skeleton, Text } from '@components/ui';
+import BhojuAvatar from '@features/bhoju/components/BhojuAvatar';
 import AppGradient from '@components/AppGradient';
 import type { PrivateNavigation } from '@app/navigation/navigation.types';
 import { useFaqs, useSupportContact } from '../hooks/useProfile';
@@ -71,6 +72,23 @@ const Support = () => {
             onPress={handleSubscription}
           />
         </View>
+
+        <Pressable
+          onPress={() => navigation.navigate('BhojuChat')}
+          accessibilityRole="button"
+          accessibilityLabel="Ask Bhoju, your food buddy"
+          style={({ pressed }) => [pressed ? styles.aiCardPressed : null]}
+        >
+          <Card padding="md" elevation="xs" style={{ flexDirection: 'row', alignItems: 'center', gap: theme.spacing.md, marginBottom: theme.spacing.md }}>
+            <BhojuAvatar size={44} />
+            <View style={{ flex: 1 }}>
+              <Text style={theme.text.label}>Ask Bhoju</Text>
+              <Text style={[theme.text.bodySmall, { color: theme.colors.text.secondary }]}>
+                Meal ideas, nutrition and how FreshBhoj works
+              </Text>
+            </View>
+          </Card>
+        </Pressable>
 
         {/*
          * There is no customer-facing AI chat today — BhojAI is a separate,

@@ -23,5 +23,6 @@ export * from './endpoints/notifications.api';
 export * from './endpoints/orderChat.api';
 export * from './endpoints/legal.api';
 export * from './endpoints/config.api';
+export * from './endpoints/bhoju.api';
 
 export type * from './types';

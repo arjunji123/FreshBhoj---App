@@ -36,8 +36,13 @@ export function AppNavigator() {
     };
   }, [isDark, theme]);
 
+  // The signed-out, signed-in and kitchen trees are different apps. Keying the
+  // container on the mode drops the previous tree's route state, otherwise the
+  // old Login/OTP routes carry over and strand the user on the OTP screen.
+  const stackMode = isKitchenAuthenticated ? 'kitchen' : isAuthenticated || isGuest ? 'private' : 'public';
+
   return (
-    <NavigationContainer ref={navigationRef} theme={navigationTheme}>
+    <NavigationContainer key={stackMode} ref={navigationRef} theme={navigationTheme}>
       {isKitchenAuthenticated ? (
         // A phone signed in as a kitchen partner never sees the customer app —
         // the two modes are mutually exclusive, kitchen takes priority.

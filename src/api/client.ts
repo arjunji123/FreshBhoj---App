@@ -196,7 +196,12 @@ async function executeRequest<T>(
   const json = text ? safeParse(text) : null;
 
   if (response.ok) {
-    return (json?.data ?? json) as T;
+    // An envelope with `data: null` (e.g. "no default address") must come back as
+    // null, not as the whole envelope object.
+    if (json && typeof json === 'object' && 'success' in json && 'data' in json) {
+      return json.data as T;
+    }
+    return json as T;
   }
 
   if (response.status === 401 && !skipAuth && !isRetry) {

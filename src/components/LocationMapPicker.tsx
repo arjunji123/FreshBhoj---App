@@ -78,7 +78,7 @@ const LocationMapPicker: React.FC<LocationMapPickerProps> = ({
       onLocationChange({
         latitude,
         longitude,
-        formattedAddress: result?.formattedAddress ?? `${latitude.toFixed(5)}, ${longitude.toFixed(5)}`,
+        formattedAddress: result?.formattedAddress ?? 'Pinned location',
         locality: result?.locality,
         city: result?.city,
         state: result?.state,

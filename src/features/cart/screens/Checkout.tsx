@@ -46,9 +46,7 @@ const Checkout = () => {
     [addresses, addressId, defaultAddress],
   );
 
-  const handlePlaceOrder = () => {
-    if (!requireAuth(handlePlaceOrder)) return;
-
+  const submitOrder = () => {
     if (!selectedAddress) {
       Alert.alert('Add a delivery address', 'We need somewhere to send your food.');
       return;
@@ -79,6 +77,13 @@ const Checkout = () => {
           ),
       },
     );
+  };
+
+  // Guests see the login sheet first; the order then re-runs on its own. The
+  // gated action must be the body above, not this wrapper, or it re-enters
+  // itself forever.
+  const handlePlaceOrder = () => {
+    requireAuth(submitOrder);
   };
 
   const isLoading = isCartLoading || isAddressesLoading || isDefaultAddressLoading;
@@ -236,7 +241,8 @@ const Checkout = () => {
   );
 };
 
-function titleCase(value: string): string {
+function titleCase(value?: string | null): string {
+  if (!value) return 'saved address';
   return value.charAt(0) + value.slice(1).toLowerCase();
 }
 

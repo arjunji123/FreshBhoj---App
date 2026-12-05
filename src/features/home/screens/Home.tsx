@@ -27,7 +27,6 @@ import { useUnreadNotificationCount } from '@features/notifications/hooks/useNot
 import BhojuFab from '@features/bhoju/components/BhojuFab';
 import HomeSectionHeader from '../components/HomeSectionHeader';
 import HomeHeader from '../components/HomeHeader';
-import FocusAwareStatusBar from '@components/FocusAwareStatusBar';
 import GoalFilterRow from '../components/GoalFilterRow';
 import CategoryGrid from '../components/CategoryGrid';
 import CuisineCarousel from '../components/CuisineCarousel';
@@ -59,6 +58,8 @@ const Home = () => {
   const tabBarFootprint = useTabBarFootprint();
   const requireAuth = useRequireAuth();
   const scrollY = useSharedValue(0);
+  // Header floats above the feed; the feed starts below its expanded height.
+  const [headerHeight, setHeaderHeight] = useState(230);
 
   const [goalTags, setGoalTags] = useState<GoalTag[]>([]);
   const [cuisine, setCuisine] = useState<string | undefined>();
@@ -166,7 +167,6 @@ const Home = () => {
 
   return (
     <View style={styles.screen}>
-      <FocusAwareStatusBar barStyle="light-content" backgroundColor="transparent" translucent />
       <HomeHeader
         scrollY={scrollY}
         notificationCount={unreadNotifications ?? 0}
@@ -174,11 +174,12 @@ const Home = () => {
         onPressNotifications={() => requireAuth(() => navigation.navigate('NotificationInbox'))}
         onPressReferral={() => requireAuth(() => navigation.navigate('Referral'))}
         onPressLocation={() => navigation.navigate('Addresses')}
+        onExpandedHeight={setHeaderHeight}
       />
 
       <Animated.ScrollView
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={[styles.scrollContent, { paddingBottom: theme.spacing.xxxl + MINI_CART_BAR_CLEARANCE + tabBarFootprint }]}
+        contentContainerStyle={[styles.scrollContent, { paddingTop: headerHeight, paddingBottom: theme.spacing.xxxl + MINI_CART_BAR_CLEARANCE + tabBarFootprint }]}
         onScroll={scrollHandler}
         scrollEventThrottle={16}
         refreshControl={

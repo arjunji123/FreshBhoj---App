@@ -136,11 +136,11 @@ const MiniCartBar = () => {
         <View style={styles.iconWrap}>
           <ShoppingBag size={16} color={theme.colors.text.inverse} strokeWidth={2.2} />
         </View>
-        <Text style={[theme.text.label, styles.text]} numberOfLines={1}>
+        <Text style={[theme.text.label, styles.text]} numberOfLines={1} maxFontSizeMultiplier={1.2}>
           {cart.itemCount} {cart.itemCount === 1 ? 'item' : 'items'} · {formatCurrency(cart.pricing.totalAmount)}
         </Text>
         <View style={styles.viewCartRow}>
-          <Text style={[theme.text.buttonSmall, styles.viewCartText]}>View Cart</Text>
+          <Text style={[theme.text.buttonSmall, styles.viewCartText]} numberOfLines={1} maxFontSizeMultiplier={1.2}>View Cart</Text>
           <ChevronRight size={16} color={theme.colors.text.inverse} strokeWidth={2.6} />
         </View>
       </AppGradient>

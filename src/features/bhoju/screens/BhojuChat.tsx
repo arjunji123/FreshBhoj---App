@@ -1,7 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   FlatList,
-  Image,
   KeyboardAvoidingView,
   Platform,
   Pressable,
@@ -17,7 +16,6 @@ import Animated, {
   withRepeat,
   withSequence,
   withTiming,
-  Easing,
 } from 'react-native-reanimated';
 import { ChevronLeft, RotateCcw, Trash2 } from 'lucide-react-native';
 import { useNavigation } from '@react-navigation/native';
@@ -25,14 +23,13 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { PrivateNavigation } from '@app/navigation/navigation.types';
 import { useTheme } from '@app/theme/useTheme';
 import BhojuAvatar from '../components/BhojuAvatar';
+import Bhoju3D, { type Bhoju3DMood } from '../components/Bhoju3D';
 import BhojuMessageText from '../components/BhojuMessageText';
 import BhojuMealCards from '../components/BhojuMealCards';
 import BhojuComposer from '../components/BhojuComposer';
 import { QuickReplyRow, StarterGrid } from '../components/BhojuQuickReplies';
 import { useBhojuChat } from '../hooks/useBhojuChat';
 import type { BhojuMessage } from '../store/bhojuStore';
-
-const BHOJU_IMG = require('../../../../assets/images/bhoju.png');
 
 const BhojuChat = () => {
   const theme = useTheme();
@@ -41,6 +38,8 @@ const BhojuChat = () => {
   const insets = useSafeAreaInsets();
   const { messages, suggestions, error, isSending, send, retry, clear } = useBhojuChat();
   const [draft, setDraft] = useState('');
+  const [mood, setMood] = useState<{ mood: Bhoju3DMood; seq: number }>({ mood: 'idle', seq: 0 });
+  const wasSending = useRef(false);
   const listRef = useRef<FlatList<BhojuMessage>>(null);
 
   const scrollToEnd = useCallback(() => {
@@ -50,6 +49,16 @@ const BhojuChat = () => {
   useEffect(() => {
     scrollToEnd();
   }, [messages.length, isSending, error, scrollToEnd]);
+
+  // Curious while a request is in flight, happy when the reply lands (seq re-triggers the same mood).
+  useEffect(() => {
+    if (isSending) {
+      setMood((m) => ({ mood: 'curious', seq: m.seq + 1 }));
+    } else if (wasSending.current && !error) {
+      setMood((m) => ({ mood: 'happy', seq: m.seq + 1 }));
+    }
+    wasSending.current = isSending;
+  }, [isSending, error]);
 
   const submit = (text: string) => {
     if (!text.trim() || isSending) return;
@@ -107,7 +116,7 @@ const BhojuChat = () => {
           onContentSizeChange={scrollToEnd}
           ListEmptyComponent={
             <View style={styles.empty}>
-              <FloatingBhoju styles={styles} />
+              <Bhoju3D mood={mood.mood} moodSeq={mood.seq} />
               <Text style={styles.emptyTitle}>Hi, I am Bhoju</Text>
               <Text style={styles.emptyBody}>
                 Ask me about meals, nutrition, delivery or Bhoj Fit.
@@ -146,26 +155,6 @@ const BhojuChat = () => {
 };
 
 type Styles = ReturnType<typeof createStyles>;
-
-function FloatingBhoju({ styles }: { styles: Styles }) {
-  const y = useSharedValue(0);
-  useEffect(() => {
-    y.value = withRepeat(
-      withSequence(
-        withTiming(-8, { duration: 1400, easing: Easing.inOut(Easing.quad) }),
-        withTiming(0, { duration: 1400, easing: Easing.inOut(Easing.quad) }),
-      ),
-      -1,
-    );
-    return () => cancelAnimation(y);
-  }, [y]);
-  const style = useAnimatedStyle(() => ({ transform: [{ translateY: y.value }] }));
-  return (
-    <Animated.View style={style}>
-      <Image source={BHOJU_IMG} style={styles.hero} resizeMode="contain" />
-    </Animated.View>
-  );
-}
 
 function Bubble({ message, styles }: { message: BhojuMessage; styles: Styles }) {
   const isUser = message.role === 'user';
@@ -262,7 +251,6 @@ const createStyles = (theme: ReturnType<typeof useTheme>) =>
     subtitle: { ...theme.text.caption, color: theme.colors.text.secondary },
     list: { flexGrow: 1, padding: theme.layout.screenPadding, paddingBottom: theme.spacing.md },
     empty: { alignItems: 'center', paddingTop: theme.spacing.lg },
-    hero: { width: 170, height: 170 },
     emptyTitle: { ...theme.text.h3, color: theme.colors.text.primary, marginTop: theme.spacing.sm },
     emptyBody: {
       ...theme.text.bodySmall,

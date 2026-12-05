@@ -1,6 +1,7 @@
 import React, { useCallback, useState, useMemo } from 'react';
 import { friendlyApiError } from '@utils/apiErrors';
 import { Dimensions, StyleSheet, View } from 'react-native';
+import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 import { useFocusEffect, useNavigation, useRoute } from '@react-navigation/native';
 import { StatusBar } from 'react-native';
 import OTPHeader from '../components/OTPHeader';
@@ -104,6 +105,11 @@ const OTPScreen = () => {
 
   return (
     <View style={styles.container}>
+      <KeyboardAwareScrollView
+        keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={{ flexGrow: 1 }}
+      >
       <OTPHeader phoneNumber={phoneNumber} />
 
       <OTPInputSection
@@ -112,6 +118,7 @@ const OTPScreen = () => {
         errorMessage={errorMessage}
         isSubmitting={isKitchen ? verifyKitchenOtp.isPending : verifyOtp.isPending}
       />
+      </KeyboardAwareScrollView>
 
       <View style={styles.imageContainer} pointerEvents="none">
         <View style={styles.image}>

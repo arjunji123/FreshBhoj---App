@@ -7,9 +7,13 @@ import Animated, {
   FadeIn,
   FadeOut,
   interpolate,
+  runOnJS,
+  useAnimatedReaction,
   useAnimatedStyle,
 } from 'react-native-reanimated';
+import FocusAwareStatusBar from '@components/FocusAwareStatusBar';
 import AppGradient from '@components/AppGradient';
+import GradientBorder from '@components/ui/GradientBorder';
 import Logo from '@components/Logo';
 import PressableScale from '@animations/PressableScale';
 import { theme as staticTheme } from '@app/theme/index';
@@ -39,6 +43,7 @@ const HomeHeader = ({
   onPressSearch,
   onPressNotifications,
   onPressReferral,
+  onExpandedHeight,
 }: HomeHeaderProps) => {
   const theme = useTheme();
   const styles = useMemo(() => createStyles(theme), [theme]);
@@ -46,6 +51,14 @@ const HomeHeader = ({
   const location = useAuthStore((s) => s.location);
   const searchRef = useRef<View>(null);
   const [hintIndex, setHintIndex] = useState(0);
+  // Status-bar icons are white over the green wash and dark once the wash fades away.
+  const [collapsed, setCollapsed] = useState(false);
+  useAnimatedReaction(
+    () => scrollY.value > SCROLL_THRESHOLD * 0.6,
+    (isCollapsed, prev) => {
+      if (isCollapsed !== prev) runOnJS(setCollapsed)(isCollapsed);
+    },
+  );
 
   useEffect(() => {
     const id = setInterval(
@@ -84,22 +97,40 @@ const HomeHeader = ({
   const containerStyle = useAnimatedStyle(() => {
     // Fades the lower, light part of the gradient into a hairline once the page scrolls.
     const lift = interpolate(scrollY.value, [0, SCROLL_THRESHOLD], [0, 1], Extrapolation.CLAMP);
-    return { shadowOpacity: lift * 0.12, elevation: lift * 4 };
+    return { opacity: 1 - lift * 0 };
   });
 
+  // The green wash only belongs to the expanded header; once scrolled, just the search bar stays.
+  const washStyle = useAnimatedStyle(() => ({
+    opacity: interpolate(scrollY.value, [0, SCROLL_THRESHOLD], [1, 0], Extrapolation.CLAMP),
+  }));
+
   return (
-    <Animated.View style={[styles.shadow, containerStyle]}>
-      <AppGradient
-        colors={[
-          theme.colors.primary[900],
-          theme.colors.primary[700],
-          theme.colors.primary[400],
-          theme.colors.surface.page,
-        ]}
-        locations={[0, 0.38, 0.72, 1]}
-        direction="vertical"
-        style={[styles.container, { paddingTop: insets.top + theme.spacing.md }]}
-      >
+    <Animated.View
+      style={[styles.shadow, containerStyle]}
+      onLayout={(e) => {
+        if (scrollY.value < 1) onExpandedHeight?.(e.nativeEvent.layout.height);
+      }}
+    >
+      <FocusAwareStatusBar
+        barStyle={collapsed ? 'dark-content' : 'light-content'}
+        backgroundColor="transparent"
+        translucent
+      />
+      <View style={[styles.container, { paddingTop: insets.top + theme.spacing.md }]}>
+        <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, washStyle]}>
+          <AppGradient
+            colors={[
+              theme.colors.primary[900],
+              theme.colors.primary[700],
+              theme.colors.primary[400],
+              theme.colors.surface.page,
+            ]}
+            locations={[0, 0.38, 0.72, 1]}
+            direction="vertical"
+            style={StyleSheet.absoluteFill}
+          />
+        </Animated.View>
 
         <Animated.View style={[styles.topRow, topRowStyle]}>
           <PressableScale
@@ -152,6 +183,7 @@ const HomeHeader = ({
         </Animated.View>
 
         <View ref={searchRef} collapsable={false} style={styles.searchWrap}>
+        <GradientBorder radius={theme.radius.pill} glow innerStyle={{ overflow: 'visible' }}>
         <PressableScale
           onPress={handlePressSearch}
           scaleTo={0.985}
@@ -177,8 +209,9 @@ const HomeHeader = ({
             </View>
           </View>
         </PressableScale>
+        </GradientBorder>
         </View>
-      </AppGradient>
+      </View>
     </Animated.View>
   );
 };
@@ -188,10 +221,12 @@ export default HomeHeader;
 const createStyles = (theme: ReturnType<typeof useTheme>) =>
   StyleSheet.create({
     shadow: {
-      backgroundColor: theme.colors.surface.page,
-      shadowColor: theme.colors.primary[900],
-      shadowOffset: { width: 0, height: 4 },
-      shadowRadius: 8,
+      // Floats over the feed: no band of its own, the page scrolls underneath.
+      position: 'absolute',
+      top: 0,
+      left: 0,
+      right: 0,
+      zIndex: 10,
     },
     container: {
       paddingHorizontal: theme.layout.screenPadding,
@@ -266,7 +301,6 @@ const createStyles = (theme: ReturnType<typeof useTheme>) =>
       borderRadius: theme.radius.pill,
       paddingHorizontal: theme.spacing.sm,
       justifyContent: 'center',
-      ...theme.elevation.md,
     },
     searchWrap: {
       marginTop: theme.spacing.lg,

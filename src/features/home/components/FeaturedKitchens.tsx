@@ -1,5 +1,5 @@
 import React from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { Dimensions, ScrollView, StyleSheet, View } from 'react-native';
 import { theme as staticTheme } from '@app/theme/index';
 import KitchenCard from '@components/KitchenCard';
 import HomeSectionHeader from './HomeSectionHeader';
@@ -65,7 +65,7 @@ const styles = StyleSheet.create({
     marginTop: staticTheme.spacing.xl,
   },
   skeleton: {
-    width: 248,
+    width: Math.min(248, Dimensions.get('window').width * 0.72),
     gap: staticTheme.spacing.sm,
   },
   scroll: {

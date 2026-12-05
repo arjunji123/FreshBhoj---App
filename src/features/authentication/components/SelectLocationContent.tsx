@@ -1,5 +1,5 @@
 import React, { useState, useMemo } from 'react';
-import { ActivityIndicator, Alert, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Alert, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { ArrowRight, LocateFixed } from 'lucide-react-native';
 import LocationMapPicker, { type PickedLocation } from '@components/LocationMapPicker';
 import { Button } from '@components/ui';
@@ -22,6 +22,7 @@ interface SelectLocationContentProps {
  */
 const SelectLocationContent: React.FC<SelectLocationContentProps> = ({ onSaveAndContinue }) => {
     const theme = useTheme();
+    const { height: winH } = useWindowDimensions();
     const styles = useMemo(() => createStyles(theme), [theme]);
   const [picked, setPicked] = useState<PickedLocation | null>(null);
   const [isLocating, setIsLocating] = useState(false);
@@ -114,7 +115,7 @@ const SelectLocationContent: React.FC<SelectLocationContentProps> = ({ onSaveAnd
         initialLatitude={recenterTo?.latitude ?? picked?.latitude}
         initialLongitude={recenterTo?.longitude ?? picked?.longitude}
         onLocationChange={setPicked}
-        height={320}
+        height={Math.max(220, Math.min(320, Math.round(winH * 0.38)))}
       />
 
       <View style={styles.footer}>

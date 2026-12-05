@@ -14,6 +14,7 @@ import { ArrowUp, Mic, Square } from 'lucide-react-native';
 import { useNavigation } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '@app/theme/useTheme';
+import GradientBorder from '@components/ui/GradientBorder';
 import { BHOJU_MAX_CHARS } from '../hooks/useBhojuChat';
 import { useVoiceInput } from '../hooks/useVoiceInput';
 
@@ -91,7 +92,13 @@ const BhojuComposer = ({ value, onChange, onSubmit, disabled }: Props) => {
           <Text style={styles.notice}>{voice.message}</Text>
         </Pressable>
       ) : null}
-      <View style={styles.inputRow}>
+      <GradientBorder
+        radius={26}
+        width={listening ? 2 : 0}
+        glow={listening}
+        style={styles.composerShadow}
+        innerStyle={[styles.inputRow, { overflow: 'visible' }]}
+      >
         <View style={styles.inputWrap}>
           <TextInput
             value={value}
@@ -145,7 +152,7 @@ const BhojuComposer = ({ value, onChange, onSubmit, disabled }: Props) => {
         >
           <ArrowUp size={20} color={theme.colors.palette.white} strokeWidth={2.8} />
         </Pressable>
-      </View>
+      </GradientBorder>
     </View>
   );
 };
@@ -168,10 +175,8 @@ const createStyles = (theme: ReturnType<typeof useTheme>) =>
       paddingLeft: theme.spacing.md,
       paddingRight: 6,
       paddingVertical: 6,
-      borderRadius: 26,
-      backgroundColor: theme.colors.surface.base,
-      ...theme.elevation.md,
     },
+    composerShadow: { ...theme.elevation.md },
     inputWrap: { flex: 1, flexDirection: 'row', alignItems: 'center' },
     input: {
       ...theme.text.body,

@@ -1,5 +1,5 @@
 import React, { useMemo } from 'react';
-import { Image, StyleProp, StyleSheet, Text, View, ViewStyle } from 'react-native';
+import { Image, StyleProp, StyleSheet, Text, View, ViewStyle, Dimensions } from 'react-native';
 import { Clock, Heart, Leaf } from 'lucide-react-native';
 import { formatCurrency } from '@utils/format';
 import type { MealCard as MealCardType } from '@api/types';
@@ -182,7 +182,7 @@ const createStyles = (theme: ReturnType<typeof useTheme>) => StyleSheet.create({
     ...theme.elevation.sm,
   },
   cardCompact: {
-    width: 220,
+    width: Math.min(220, Dimensions.get('window').width * 0.62),
   },
   pressed: {
     opacity: 0.94,

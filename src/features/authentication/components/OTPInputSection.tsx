@@ -7,6 +7,7 @@ import { AUTH_COPY, AUTH_VALUES } from '../auth.constants';
 import { OTPInputSectionProps } from '../auth.types';
 import { useResendCooldown } from '../hooks/useResendCooldown';
 import { useTheme } from "@app/theme/useTheme";
+import { useResponsive } from '@utils/responsive';
 
 const OTPInputSection: React.FC<OTPInputSectionProps> = ({
   onSubmit,
@@ -15,7 +16,9 @@ const OTPInputSection: React.FC<OTPInputSectionProps> = ({
   isSubmitting = false,
 }) => {
     const theme = useTheme();
-    const styles = useMemo(() => createStyles(theme), [theme]);
+    const { width } = useResponsive();
+    const boxW = Math.max(36, Math.min(48, Math.floor((width - theme.layout.screenPadding * 2 - 6 * (AUTH_VALUES.otpDigits - 1)) / AUTH_VALUES.otpDigits)));
+    const styles = useMemo(() => createStyles(theme, boxW), [theme, boxW]);
   const [otpValue, setOtpValue] = useState('');
   const { canResend, label, restart } = useResendCooldown();
 
@@ -76,7 +79,7 @@ const OTPInputSection: React.FC<OTPInputSectionProps> = ({
 
 export default OTPInputSection;
 
-const createStyles = (theme: ReturnType<typeof useTheme>) => StyleSheet.create({
+const createStyles = (theme: ReturnType<typeof useTheme>, boxW: number) => StyleSheet.create({
   container: {
     paddingHorizontal: theme.layout.screenPadding,
     alignItems: 'center',
@@ -88,8 +91,8 @@ const createStyles = (theme: ReturnType<typeof useTheme>) => StyleSheet.create({
     marginBottom: theme.spacing.lg,
   },
   pinCodeContainer: {
-    width: 48,
-    height: 58,
+    width: boxW,
+    height: Math.round(boxW * 1.2),
     borderRadius: theme.radius.control,
     borderColor: theme.colors.borders.subtle,
     borderWidth: 1.5,

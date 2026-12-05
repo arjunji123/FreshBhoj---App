@@ -30,6 +30,7 @@ export const Chip: React.FC<ChipProps> = ({ label, selected = false, onPress, ic
           { color: selected ? theme.colors.text.inverse : theme.colors.text.secondary },
         ]}
         numberOfLines={1}
+        maxFontSizeMultiplier={1.2}
       >
         {label}
       </Text>

@@ -8,9 +8,10 @@ import { useTabBarFootprint } from '@app/navigation/private/tabBarVisibility';
 import type { PrivateNavigation } from '@app/navigation/navigation.types';
 import { useTheme } from '@app/theme/useTheme';
 import { useCart } from '@features/cart/hooks/useCart';
+import GradientBorder from '@components/ui/GradientBorder';
 import BhojuAvatar from './BhojuAvatar';
 
-const SIZE = 72;
+const SIZE = 46;
 
 /** Floating Bhoju button for Home. Sits above the tab bar and, when the cart has items, above the mini cart bar. */
 const BhojuFab = () => {
@@ -44,7 +45,9 @@ const BhojuFab = () => {
         accessibilityLabel="Ask Bhoju, your food buddy"
         style={styles.button}
       >
-        <BhojuAvatar size={SIZE} />
+        <GradientBorder radius={SIZE / 2} width={2} style={{ width: SIZE, height: SIZE }} innerStyle={styles.inner}>
+          <BhojuAvatar size={SIZE - 10} />
+        </GradientBorder>
       </PressableScale>
     </View>
   );
@@ -52,13 +55,18 @@ const BhojuFab = () => {
 
 export default BhojuFab;
 
-const createStyles = (_theme: ReturnType<typeof useTheme>) =>
+const createStyles = (theme: ReturnType<typeof useTheme>) =>
   StyleSheet.create({
     wrap: { position: 'absolute' },
     button: {
       width: SIZE,
       height: SIZE,
-      alignItems: 'center',
-      justifyContent: 'center',
+      borderRadius: SIZE / 2,
+      shadowColor: theme.colors.primary[900],
+      shadowOpacity: 0.22,
+      shadowRadius: 8,
+      shadowOffset: { width: 0, height: 3 },
+      elevation: 6,
     },
+    inner: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   });

@@ -17,6 +17,8 @@ export interface HomeHeaderProps {
   onPressSearch?: (origin: SearchOriginRect) => void;
   onPressNotifications?: () => void;
   onPressReferral?: () => void;
+  /** Reports the expanded header height so the feed can start below it. */
+  onExpandedHeight?: (height: number) => void;
 }
 
 export interface GoalFilterState {

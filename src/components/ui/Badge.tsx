@@ -137,6 +137,7 @@ const Badge: React.FC<BadgeProps> = ({
           { color: isSolid ? theme.colors.text.inverse : palette.text },
         ]}
         numberOfLines={1}
+        maxFontSizeMultiplier={1.2}
       >
         {label}
       </Text>

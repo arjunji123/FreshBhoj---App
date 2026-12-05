@@ -1,5 +1,5 @@
 import React, { useMemo } from 'react';
-import { Image, StyleProp, StyleSheet, Text, View, ViewStyle } from 'react-native';
+import { Image, StyleProp, StyleSheet, Text, View, ViewStyle, Dimensions } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import { Clock, MapPin } from 'lucide-react-native';
 import PressableScale from '@animations/PressableScale';
@@ -126,7 +126,7 @@ const createStyles = (theme: ReturnType<typeof useTheme>) => StyleSheet.create({
     ...theme.elevation.md,
   },
   cardRail: {
-    width: 272,
+    width: Math.min(272, Dimensions.get('window').width * 0.78),
   },
   cardFull: {
     width: '100%',

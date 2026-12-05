@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Image, StyleSheet, Text, View } from 'react-native';
 import { CalendarCheck, Heart, Play, Salad, ShieldCheck, ShoppingBag } from 'lucide-react-native';
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withRepeat, withSequence, withTiming } from 'react-native-reanimated';
@@ -126,14 +126,27 @@ const HeroPlans = () => (
     </View>
 );
 
-const OnboardingHero = ({ kind }: { kind: OnboardingHeroKind }) => (
-    <View style={styles.root}>
+const STAGE_W = 300;
+const STAGE_H = 320;
+
+const OnboardingHero = ({ kind }: { kind: OnboardingHeroKind }) => {
+    const [box, setBox] = useState({ w: 0, h: 0 });
+    // Shrink the fixed-size illustration to whatever space the hero has (short / narrow phones).
+    const k = box.h > 0 ? Math.max(0.45, Math.min(1.1, (box.h - 56) / STAGE_H, (box.w - 8) / STAGE_W)) : 1;
+    return (
+    <View
+        style={styles.root}
+        onLayout={(e) => setBox({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })}
+    >
         <AppGradient colors={[primary[400], primary[600], primary[900]]} direction="vertical" style={StyleSheet.absoluteFill} />
         <View style={[styles.glow, { width: 360, height: 360, top: -120, right: -120 }]} />
         <View style={[styles.glow, { width: 260, height: 260, bottom: -60, left: -90 }]} />
-        {kind === 'bhoju' ? <HeroBhoju /> : kind === 'feed' ? <HeroFeed /> : <HeroPlans />}
+        <View style={{ transform: [{ scale: k }] }}>
+            {kind === 'bhoju' ? <HeroBhoju /> : kind === 'feed' ? <HeroFeed /> : <HeroPlans />}
+        </View>
     </View>
-);
+    );
+};
 
 const SHADOW = { shadowColor: '#06120C', shadowOffset: { width: 0, height: 10 }, shadowOpacity: 0.28, shadowRadius: 16, elevation: 10 };
 

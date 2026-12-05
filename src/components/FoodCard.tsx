@@ -105,7 +105,7 @@ export default FoodCard;
 const createStyles = (theme: ReturnType<typeof useTheme>) => StyleSheet.create({
   card: {
     width: CARD_WIDTH,
-    height: 250,
+    minHeight: 250,
     backgroundColor: theme.colors.surface.raised,
     borderRadius: theme.spacing.borderRadius.xxl,
     overflow: 'hidden',

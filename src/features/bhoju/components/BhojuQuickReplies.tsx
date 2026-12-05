@@ -7,36 +7,24 @@ import {
   MessageCircle,
   Moon,
   Salad,
-  Sparkles,
-  Truck,
+  HeartPulse,
   type LucideIcon,
 } from 'lucide-react-native';
-import AppGradient from '@components/AppGradient';
+import GradientBorder from '@components/ui/GradientBorder';
 import { useTheme } from '@app/theme/useTheme';
-import { primary } from '@app/theme/palette';
 
-const BORDER_COLORS = [primary[600], primary[400]];
-const BORDER = 1.5;
-
-/** 1.5px brand-gradient border around a surface-coloured inner pill. */
 const GradientFrame = ({
   radius,
-  outerStyle,
   innerStyle,
   children,
 }: {
   radius: number;
-  outerStyle?: object;
   innerStyle: object;
   children: React.ReactNode;
 }) => (
-  <AppGradient
-    colors={BORDER_COLORS}
-    direction="horizontal"
-    style={[{ borderRadius: radius, padding: BORDER }, outerStyle]}
-  >
-    <View style={[innerStyle, { borderRadius: radius - BORDER }]}>{children}</View>
-  </AppGradient>
+  <GradientBorder radius={radius} innerStyle={innerStyle}>
+    {children}
+  </GradientBorder>
 );
 
 /** Picks a small icon from the chip wording. */
@@ -44,8 +32,7 @@ export function iconFor(label: string): LucideIcon {
   const l = label.toLowerCase();
   if (/protein|gym|muscle/.test(l)) return Dumbbell;
   if (/dinner|night|raat/.test(l)) return Moon;
-  if (/deliver|fee|pay/.test(l)) return Truck;
-  if (/fit|kcal|calorie/.test(l)) return Sparkles;
+  if (/fit|kcal|calorie/.test(l)) return HeartPulse;
   if (/veg/.test(l)) return Leaf;
   if (/light|salad|health/.test(l)) return Salad;
   if (/support|contact|help/.test(l)) return Headphones;
@@ -55,7 +42,7 @@ export function iconFor(label: string): LucideIcon {
 export const STARTER_CARDS = [
   { title: 'Light dinner', query: 'Light dinner under 500 kcal' },
   { title: 'High protein', query: 'High protein lunch' },
-  { title: 'Delivery', query: 'How does delivery work?' },
+  { title: 'Veg meals', query: 'Veg dishes' },
   { title: 'Bhoj Fit', query: 'What is Bhoj Fit?' },
 ];
 
@@ -76,7 +63,7 @@ export const QuickReplyRow = ({ items, onPick }: RowProps) => {
       contentContainerStyle={styles.row}
       style={styles.rowScroll}
     >
-      {items.map((s) => {
+      {items.filter((s) => !/deliver|fee|pay/i.test(s)).map((s) => {
         const Icon = iconFor(s);
         return (
           <Pressable
@@ -115,9 +102,9 @@ export const StarterGrid = ({ onPick }: { onPick: (query: string) => void }) => 
             accessibilityLabel={c.title}
             style={({ pressed }) => [styles.gridCell, pressed ? styles.pressed : null]}
           >
-            <GradientFrame radius={18} innerStyle={styles.gridCard}>
+            <GradientFrame radius={19} innerStyle={styles.gridCard}>
               <View style={styles.gridIcon}>
-                <Icon size={18} color={theme.colors.brand.primary} strokeWidth={2.2} />
+                <Icon size={14} color={theme.colors.brand.primary} strokeWidth={2.2} />
               </View>
               <Text style={styles.gridTitle} numberOfLines={1}>
                 {c.title}
@@ -150,22 +137,24 @@ const createStyles = (theme: ReturnType<typeof useTheme>) =>
     grid: {
       flexDirection: 'row',
       flexWrap: 'wrap',
+      justifyContent: 'center',
       gap: theme.spacing.sm,
-      marginTop: theme.spacing.lg,
+      marginTop: theme.spacing.md,
       alignSelf: 'stretch',
     },
-    gridCell: { width: '48%', flexGrow: 1 },
+    gridCell: {},
     gridCard: {
-      height: 60,
+      height: 38,
       flexDirection: 'row',
       alignItems: 'center',
-      gap: theme.spacing.sm,
-      paddingHorizontal: theme.spacing.md,
+      gap: 6,
+      paddingLeft: 8,
+      paddingRight: 14,
       backgroundColor: theme.colors.surface.base,
     },
     gridIcon: {
-      width: 36,
-      height: 36,
+      width: 24,
+      height: 24,
       borderRadius: 12,
       alignItems: 'center',
       justifyContent: 'center',

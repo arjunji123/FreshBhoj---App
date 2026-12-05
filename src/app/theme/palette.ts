@@ -105,6 +105,8 @@ export const gradients = {
   brandLocations: [0.09, 0.77, 1] as [number, number, number],
   /** Flatter two-stop version for small surfaces (chips, pills, icons). */
   brandSoft: [primary[500], primary[600]] as string[],
+  /** Border ring used on chat chips, search and the mic. Same stops as the website's Bhoju chips. */
+  ring: ['#34C98A', '#12865F', '#C6F432'] as string[],
   /** Tinted background wash for hero/highlight sections. */
   blush: [primary[50], neutral[0]] as string[],
   accent: [accent[400], accent[600]] as string[],

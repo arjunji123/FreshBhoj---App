@@ -3,6 +3,7 @@ import { StyleSheet, View } from 'react-native';
 import { Text } from '@components/ui';
 import PressableScale from '@animations/PressableScale';
 import { useTheme } from '@app/theme/useTheme';
+import { useThemeStore } from '@app/theme/themeStore';
 import { ChevronRightIcon, IconProps } from '@components/icons';
 
 type Theme = ReturnType<typeof useTheme>;
@@ -12,27 +13,32 @@ export type Tone = 'brand' | 'marigold' | 'danger';
 /** Resolves the badge background, icon stroke and icon fill for a tone. */
 export const useTone = (tone: Tone) => {
   const theme = useTheme();
+  const isDark = useThemeStore((st) => st.resolvedScheme) === 'dark';
   return useMemo(() => {
+    let base;
     if (tone === 'marigold') {
-      return {
+      base = {
         bg: `${theme.colors.amber[500]}29`,
         ink: theme.colors.amber[500],
         tint: `${theme.colors.amber[500]}55`,
       };
-    }
-    if (tone === 'danger') {
-      return {
+    } else if (tone === 'danger') {
+      base = {
         bg: `${theme.colors.state.error}1A`,
         ink: theme.colors.state.error,
         tint: `${theme.colors.state.error}33`,
       };
+    } else {
+      base = {
+        bg: theme.colors.brand.primarySubtle,
+        ink: theme.colors.text.brand,
+        tint: theme.colors.brand.primarySubtle,
+      };
     }
-    return {
-      bg: theme.colors.brand.primarySubtle,
-      ink: theme.colors.text.brand,
-      tint: theme.colors.brand.primarySubtle,
-    };
-  }, [theme, tone]);
+    // On the dark surface the icon's own fill layer stacks on top of the tinted badge and shows up as a
+    // second, blotchy shape. Drop it there so the icon reads as a clean line icon on its badge.
+    return isDark ? { ...base, tint: 'transparent' } : base;
+  }, [theme, tone, isDark]);
 };
 
 /** Icon sitting in a soft tinted rounded square. */

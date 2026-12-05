@@ -189,7 +189,7 @@ const createStyles = (theme: ReturnType<typeof useTheme>, bottomGap: number) => 
   },
   bar: {
     width: '100%',
-    marginHorizontal: 14,
+    marginHorizontal: 40,
     borderRadius: 32,
     backgroundColor: theme.colors.surface.raised,
     borderWidth: StyleSheet.hairlineWidth,

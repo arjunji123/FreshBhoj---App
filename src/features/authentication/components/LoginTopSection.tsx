@@ -3,6 +3,7 @@ import { View, Text, StyleSheet, Dimensions, Image } from 'react-native';
 import AppGradient from '@components/AppGradient';
 import { AUTH_COPY, AUTH_VALUES } from '../auth.constants';
 import { scale } from '@utils/responsive';
+import Logo from '@components/Logo';
 import { useTheme } from "@app/theme/useTheme";
 
 const { height } = Dimensions.get('window');
@@ -25,15 +26,7 @@ const LoginTopSection = () => {
             />
             {/* Fixed distance from the bottom so it always clears the sheet's overlap. */}
             <View style={styles.brandBlock}>
-                <Text
-                    style={styles.brandTitle}
-                    numberOfLines={1}
-                    adjustsFontSizeToFit
-                    minimumFontScale={0.5}
-                    maxFontSizeMultiplier={1}
-                >
-                    {AUTH_COPY.brandTitle}
-                </Text>
+                <Logo variant="inverse" width={scale(46) * 5.05} />
                 <Text style={styles.tagline}>Real food from real kitchens</Text>
             </View>
         </View>

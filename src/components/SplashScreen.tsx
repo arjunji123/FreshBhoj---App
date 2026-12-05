@@ -10,6 +10,7 @@ import Animated, {
 // components
 import AppGradient from './AppGradient';
 import { scale } from '@utils/responsive';
+import Logo from './Logo';
 import { useTheme } from "@app/theme/useTheme";
 import { SplashPlate } from '@components/illustrations';
 
@@ -59,15 +60,7 @@ const SplashScreen = () => {
         </View>
 
         {/* Main Title */}
-        <Text
-          style={styles.title}
-          numberOfLines={1}
-          adjustsFontSizeToFit
-          minimumFontScale={0.5}
-          maxFontSizeMultiplier={1}
-        >
-          FreshBhoj
-        </Text>
+        <Logo variant="inverse" width={Math.min(scale(54) * 5.05, width * 0.8)} />
 
         {/* Tagline */}
         <Text

@@ -3,6 +3,7 @@ import { View, Text, StyleSheet, Dimensions } from 'react-native';
 import { AUTH_COPY } from '../auth.constants';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { scale } from '@utils/responsive';
+import Logo from '@components/Logo';
 import { useTheme } from "@app/theme/useTheme";
 
 const { height } = Dimensions.get('window');
@@ -19,7 +20,7 @@ const PersonalDetailsHeader = () => {
             // direction="diagonal"
             style={[styles.container, { paddingTop: insets.top }]}
         >
-            <Text style={styles.brandTitle}>{AUTH_COPY.brandTitle}</Text>
+            <Logo variant="inverse" width={scale(36) * 5.05} />
         </View>
     );
 };

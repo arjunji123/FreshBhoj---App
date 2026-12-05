@@ -1,68 +1,41 @@
 import React from 'react';
-import { StyleProp, Text, TextStyle } from 'react-native';
-import { theme as staticTheme } from '@app/theme/index';
+import { StyleProp, ViewStyle } from 'react-native';
+import { SvgXml } from 'react-native-svg';
 import { useThemeStore } from '@app/theme/themeStore';
-import GradientText from './GradientText';
 import { useResponsive } from '@utils/responsive';
+import { LOGO_RATIO, logoSvgs, type LogoSvgKey } from './logoSvgs';
 
 export type LogoSize = 'sm' | 'md' | 'lg';
 export type LogoVariant = 'gradient' | 'solid' | 'inverse';
 
 interface LogoProps {
   size?: LogoSize;
-  /** `gradient` (brand red, for light backgrounds) is the default; `inverse`
-   * is plain white for use over the brand-red header/gradient surfaces. */
+  /** `gradient` = the two-tone brand logo (swaps to the white+lime version in dark mode),
+   * `solid` = single brand green, `inverse` = all white for the green header / photos. */
   variant?: LogoVariant;
-  style?: StyleProp<TextStyle>;
+  /** Explicit width in dp; overrides `size`. */
+  width?: number;
+  style?: StyleProp<ViewStyle>;
 }
 
-const SIZES: Record<LogoSize, number> = { sm: 22, md: 28, lg: 38 };
+// Roughly the width the old Paytone wordmark took at these font sizes (5.05em per char run).
+const WIDTHS: Record<LogoSize, number> = { sm: 22 * 5.05, md: 28 * 5.05, lg: 38 * 5.05 };
 
-/** The FreshBhoj wordmark — the same Paytone One text wordmark (no image logo). Size is per-placement
- * (`sm`/`md`/`lg`) and scaled to the device width. */
-const Logo: React.FC<LogoProps> = ({ size = 'md', variant = 'gradient', style }) => {
+/** The FreshBhoj logo (Paytone wordmark with the leaf). Vector, so it stays sharp at any size. */
+const Logo: React.FC<LogoProps> = ({ size = 'md', variant = 'gradient', width, style }) => {
   const { scale } = useResponsive();
   const isDark = useThemeStore((s) => s.resolvedScheme) === 'dark';
-  const textStyle: TextStyle = {
-    fontFamily: staticTheme.typography.fontFamilies.paytoneOne,
-    fontSize: scale(SIZES[size]),
-    letterSpacing: 0.3,
-  };
-
-  if (variant === 'gradient') {
-    return (
-      <GradientText
-        colors={
-          isDark
-            ? [staticTheme.colors.primary[300], staticTheme.colors.primary[400], staticTheme.colors.primary[500]]
-            : staticTheme.colors.gradients.brand
-        }
-        direction="diagonal"
-        style={[textStyle, style]}
-        numberOfLines={1}
-        adjustsFontSizeToFit
-        minimumFontScale={0.5}
-        maxFontSizeMultiplier={1}
-      >
-        FreshBhoj
-      </GradientText>
-    );
-  }
-
+  const w = width ?? scale(WIDTHS[size]);
+  const key: LogoSvgKey =
+    variant === 'inverse' ? 'white' : isDark ? 'onDark' : variant === 'solid' ? 'green' : 'color';
   return (
-    <Text
-      style={[
-        textStyle,
-        { color: variant === 'inverse' ? staticTheme.colors.palette.white : isDark ? staticTheme.colors.primary[400] : staticTheme.colors.primary[600] },
-        style,
-      ]}
-      numberOfLines={1}
-      adjustsFontSizeToFit
-      minimumFontScale={0.5}
-      maxFontSizeMultiplier={1}
-    >
-      FreshBhoj
-    </Text>
+    <SvgXml
+      xml={logoSvgs[key]}
+      width={w}
+      height={w / LOGO_RATIO}
+      style={style}
+      accessibilityLabel="FreshBhoj"
+    />
   );
 };
 

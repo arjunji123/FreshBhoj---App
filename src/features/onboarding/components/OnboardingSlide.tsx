@@ -9,6 +9,7 @@ import { scale, useResponsive } from '@utils/responsive';
 import OnboardingHero, { OnboardingHeroKind } from './OnboardingHero';
 import BrandText from '@components/BrandText';
 import BrandFill from '@components/BrandFill';
+import Logo from '@components/Logo';
 import GreenView from '@components/GreenView';
 
 export interface OnboardingItem {
@@ -48,7 +49,7 @@ const OnboardingSlide = ({ item, itemIndex, totalSlides, onPrimaryPress, onBackP
             </Animated.View>
 
             <View style={[styles.topBar, { paddingTop: insets.top + 12 }]} pointerEvents="box-none">
-                <Text style={styles.logo} maxFontSizeMultiplier={1.1}>FreshBhoj</Text>
+                <Logo variant="inverse" width={scale(compact ? 24 : 28) * 5.05} />
                 {!isLast ? (
                     <Pressable onPress={onSkipPress} hitSlop={12} accessibilityRole="button" accessibilityLabel="Skip">
                         <Text style={styles.skip}>Skip</Text>

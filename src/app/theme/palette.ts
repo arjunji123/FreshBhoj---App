@@ -15,7 +15,7 @@ export const primary = {
   100: '#D5F5E4',
   200: '#AAEACB',
   300: '#72DAAA',
-  400: '#34C98A', // brand gradient stop 1
+  400: '#2BBE82', // brand gradient stop 1 — same as the website hero's top stop
   500: '#17A672',
   600: '#12865F', // primary CTA fill (white text passes AA)
   700: '#0F6F50',
@@ -101,10 +101,10 @@ export const overlay = {
 /** Named gradients. Every gradient in the app comes from here. */
 export const gradients = {
   /** The brand gradient — splash, headers, primary CTAs. */
-  brand: [primary[500], primary[600], primary[900]] as string[],
-  brandLocations: [0.09, 0.77, 1] as [number, number, number],
+  brand: [primary[400], primary[600], primary[900]] as string[],
+  brandLocations: [0, 0.42, 1] as [number, number, number],
   /** Flatter two-stop version for small surfaces (chips, pills, icons). */
-  brandSoft: [primary[500], primary[600]] as string[],
+  brandSoft: [primary[400], primary[600]] as string[],
   /** Border ring used on chat chips, search and the mic. Same stops as the website's Bhoju chips. */
   ring: ['#34C98A', '#12865F', '#C6F432'] as string[],
   /** Tinted background wash for hero/highlight sections. */

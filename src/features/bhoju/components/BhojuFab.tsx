@@ -14,7 +14,7 @@ import BhojuAvatar from './BhojuAvatar';
 const SIZE = 46;
 
 /** Floating Bhoju button for Home. Sits above the tab bar and, when the cart has items, above the mini cart bar. */
-const BhojuFab = () => {
+const BhojuFab = ({ extraBottom = 0 }: { extraBottom?: number }) => {
   const theme = useTheme();
   const styles = useMemo(() => createStyles(theme), [theme]);
   const navigation = useNavigation<PrivateNavigation>();
@@ -35,7 +35,7 @@ const BhojuFab = () => {
   if (keyboardOpen) return null;
 
   const cartVisible = Boolean(cart && !cart.isEmpty);
-  const bottom = tabBarFootprint + theme.spacing.md + (cartVisible ? MINI_CART_BAR_CLEARANCE - theme.spacing.lg : 0);
+  const bottom = tabBarFootprint + theme.spacing.md + (cartVisible ? MINI_CART_BAR_CLEARANCE - theme.spacing.lg : 0) + extraBottom;
 
   return (
     <View pointerEvents="box-none" style={[styles.wrap, { bottom, right: Math.max(insets.right, 0) + theme.layout.screenPadding }]}>

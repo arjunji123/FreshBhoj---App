@@ -122,7 +122,7 @@ const HomeHeader = ({
           <AppGradient
             colors={[
               theme.colors.primary[900],
-              theme.colors.primary[700],
+              theme.colors.primary[600],
               theme.colors.primary[400],
               theme.colors.surface.page,
             ]}

@@ -66,22 +66,21 @@ export default ActiveOrderStrip;
 
 const createStyles = (theme: ReturnType<typeof useTheme>) => StyleSheet.create({
   wrapper: {
-    marginTop: theme.spacing.lg,
-    marginHorizontal: theme.layout.screenPadding,
     borderRadius: theme.radius.xxl,
-    overflow: 'hidden',
     ...theme.elevation.primary,
   },
   card: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: theme.spacing.md,
-    padding: theme.spacing.lg,
+    paddingVertical: theme.spacing.sm + 2,
+    paddingHorizontal: theme.spacing.md,
+    borderRadius: theme.radius.xxl,
   },
   iconWrap: {
-    width: 42,
-    height: 42,
-    borderRadius: 21,
+    width: 38,
+    height: 38,
+    borderRadius: 19,
     backgroundColor: theme.colors.overlay.glassStrong,
     alignItems: 'center',
     justifyContent: 'center',

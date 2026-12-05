@@ -17,12 +17,12 @@ import {
 import AppGradient from './AppGradient';
 import { useTheme } from "@app/theme/useTheme";
 
-const GAP_ABOVE_BAR = staticTheme.spacing.md;
-const BAR_HEIGHT = 52;
+export const GAP_ABOVE_BAR = staticTheme.spacing.md;
+export const BAR_HEIGHT = 52;
 /** Height of the My Orders / Meal Plans tab bar pinned to the bottom of the Orders screen. */
 const ORDERS_TAB_HEIGHT = 64;
 // Clears the raised Feed button that overhangs the top of the tab pill.
-const TAB_BAR_ABOVE_GAP = 40;
+export const TAB_BAR_ABOVE_GAP = 40;
 
 /** Extra bottom padding a scrollable screen should add so its own content
  * never sits behind the floating cart bar when the cart has items. */

@@ -100,12 +100,14 @@ const KitchenStoriesRail: React.FC<KitchenStoriesRailProps> = ({ groups, onPress
           >
             {group.hasUnseen ? (
               <AppGradient
-                colors={theme.colors.gradients.brand}
-                locations={theme.colors.gradients.brandLocations}
+                colors={theme.colors.gradients.ring}
                 direction="diagonal"
                 style={styles.unseenRing}
               >
+                {/* gap between the gradient ring and the photo, like a story ring */}
+                <View style={styles.ringGap}>
                 {card}
+                </View>
               </AppGradient>
             ) : (
               <View style={styles.seenRing}>{card}</View>
@@ -126,6 +128,7 @@ const ON_PHOTO = staticTheme.colors.palette.white;
 const CARD_WIDTH = 124;
 const CARD_HEIGHT = 176;
 const RING_PADDING = 2.5;
+const RING_GAP = 2;
 
 const createStyles = (theme: ReturnType<typeof useTheme>) => StyleSheet.create({
   container: {
@@ -138,15 +141,22 @@ const createStyles = (theme: ReturnType<typeof useTheme>) => StyleSheet.create({
   skeletonRow: {
     flexDirection: 'row',
   },
+  // Unseen: the brand gradient ring. Seen: a thin, faint outline.
   unseenRing: {
     ...theme.elevation.sm,
     padding: RING_PADDING,
-    borderRadius: theme.radius.xl + RING_PADDING,
+    borderRadius: theme.radius.xl + RING_PADDING + RING_GAP,
+  },
+  ringGap: {
+    padding: RING_GAP,
+    borderRadius: theme.radius.xl + RING_GAP,
+    backgroundColor: theme.colors.surface.page,
   },
   seenRing: {
-    padding: RING_PADDING,
-    borderRadius: theme.radius.xl + RING_PADDING,
-    borderWidth: 1.5,
+    padding: RING_GAP,
+    margin: RING_PADDING - 1,
+    borderRadius: theme.radius.xl + RING_GAP,
+    borderWidth: 1,
     borderColor: theme.colors.borders.subtle,
   },
   storyCard: {

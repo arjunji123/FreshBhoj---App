@@ -36,7 +36,7 @@ import FeaturedKitchens from '../components/FeaturedKitchens';
 import ReelsRail from '../components/ReelsRail';
 import FitAdBanner from '../components/FitAdBanner';
 import HealthyPicks from '../components/HealthyPicks';
-import ActiveOrderStrip from '../components/ActiveOrderStrip';
+import ActiveOrderOverlay, { ACTIVE_ORDER_CLEARANCE } from '../components/ActiveOrderOverlay';
 import { HOME_COPY } from '../home.constants';
 import { useHealthyPicks } from '../hooks/useHealthyPicks';
 import { useCuisines, useHomeFeed, useKitchenStories } from '../hooks/useHomeFeed';
@@ -179,7 +179,7 @@ const Home = () => {
 
       <Animated.ScrollView
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={[styles.scrollContent, { paddingTop: headerHeight, paddingBottom: theme.spacing.xxxl + MINI_CART_BAR_CLEARANCE + tabBarFootprint }]}
+        contentContainerStyle={[styles.scrollContent, { paddingTop: headerHeight, paddingBottom: theme.spacing.xxxl + MINI_CART_BAR_CLEARANCE + tabBarFootprint + (activeOrder ? ACTIVE_ORDER_CLEARANCE : 0) }]}
         onScroll={scrollHandler}
         scrollEventThrottle={16}
         refreshControl={
@@ -208,12 +208,6 @@ const Home = () => {
         />
         </Animated.View>
 
-        {activeOrder ? (
-          <ActiveOrderStrip
-            order={activeOrder}
-            onPress={() => navigation.navigate('OrderTracking', { orderId: activeOrder.id })}
-          />
-        ) : null}
 
         <Animated.View entering={enterRise(1)} style={styles.categorySection}>
           <HomeSectionHeader title={HOME_COPY.categories} />
@@ -342,8 +336,14 @@ const Home = () => {
           )}
         </View>
       </Animated.ScrollView>
+      {activeOrder ? (
+        <ActiveOrderOverlay
+          order={activeOrder}
+          onPress={() => navigation.navigate('OrderTracking', { orderId: activeOrder.id })}
+        />
+      ) : null}
 
-      <BhojuFab />
+      <BhojuFab extraBottom={activeOrder ? ACTIVE_ORDER_CLEARANCE - 12 : 0} />
 
       {conflictDialog}
     </View>

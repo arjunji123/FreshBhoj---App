@@ -2,6 +2,7 @@ import React, { useMemo } from 'react';
 import { View, Text, StyleSheet, Dimensions } from 'react-native';
 import { AUTH_COPY } from '../auth.constants';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { scale } from '@utils/responsive';
 import { useTheme } from "@app/theme/useTheme";
 
 const { height } = Dimensions.get('window');
@@ -31,8 +32,8 @@ const createStyles = (theme: ReturnType<typeof useTheme>) => StyleSheet.create({
         justifyContent: 'center',
     },
     brandTitle: {
-        fontFamily: theme.typography.fontFamilies.medievalSharp,
-        fontSize: theme.typography.fontSizes.display3,
+        fontFamily: theme.typography.fontFamilies.paytoneOne,
+        fontSize: scale(36),
         color: theme.colors.palette.white,
         textShadowColor: 'rgba(0, 0, 0, 0.15)',
         textShadowOffset: { width: 2, height: 4 },

@@ -9,6 +9,7 @@ import Animated, {
 } from 'react-native-reanimated';
 // components
 import AppGradient from './AppGradient';
+import { scale } from '@utils/responsive';
 import { useTheme } from "@app/theme/useTheme";
 import { SplashPlate } from '@components/illustrations';
 
@@ -132,8 +133,8 @@ const createStyles = (theme: ReturnType<typeof useTheme>) => StyleSheet.create({
     zIndex: 1,
   },
   title: {
-    fontFamily: theme.typography.fontFamilies.medievalSharp,
-    fontSize: theme.typography.fontSizes.display4,
+    fontFamily: theme.typography.fontFamilies.paytoneOne,
+    fontSize: scale(54),
     color: theme.colors.palette.white,
     textAlign: 'center',
     alignSelf: 'stretch',
@@ -162,7 +163,7 @@ const createStyles = (theme: ReturnType<typeof useTheme>) => StyleSheet.create({
     color: theme.colors.palette.white,
     marginHorizontal: 10,
     fontSize: theme.typography.fontSizes.xl,
-    fontFamily: theme.typography.fontFamilies.medievalSharp,
+    fontFamily: theme.typography.fontFamilies.plusJakartaSans.bold,
   },
 });
 

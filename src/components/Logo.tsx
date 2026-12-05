@@ -3,6 +3,7 @@ import { StyleProp, Text, TextStyle } from 'react-native';
 import { theme as staticTheme } from '@app/theme/index';
 import { useThemeStore } from '@app/theme/themeStore';
 import GradientText from './GradientText';
+import { useResponsive } from '@utils/responsive';
 
 export type LogoSize = 'sm' | 'md' | 'lg';
 export type LogoVariant = 'gradient' | 'solid' | 'inverse';
@@ -15,19 +16,17 @@ interface LogoProps {
   style?: StyleProp<TextStyle>;
 }
 
-const SIZES: Record<LogoSize, number> = {
-  sm: staticTheme.typography.fontSizes.xxl,
-  md: staticTheme.typography.fontSizes.display2,
-  lg: staticTheme.typography.fontSizes.display3,
-};
+const SIZES: Record<LogoSize, number> = { sm: 22, md: 28, lg: 38 };
 
-/** The FreshBhoj wordmark — the same medievalSharp treatment used on the
- * splash and login screens, reused wherever the brand mark belongs post-login. */
+/** The FreshBhoj wordmark — the same Paytone One text wordmark (no image logo). Size is per-placement
+ * (`sm`/`md`/`lg`) and scaled to the device width. */
 const Logo: React.FC<LogoProps> = ({ size = 'md', variant = 'gradient', style }) => {
+  const { scale } = useResponsive();
   const isDark = useThemeStore((s) => s.resolvedScheme) === 'dark';
   const textStyle: TextStyle = {
-    fontFamily: staticTheme.typography.fontFamilies.medievalSharp,
-    fontSize: SIZES[size],
+    fontFamily: staticTheme.typography.fontFamilies.paytoneOne,
+    fontSize: scale(SIZES[size]),
+    letterSpacing: 0.3,
   };
 
   if (variant === 'gradient') {

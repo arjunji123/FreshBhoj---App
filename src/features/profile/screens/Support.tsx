@@ -18,6 +18,7 @@ import AppGradient from '@components/AppGradient';
 import type { PrivateNavigation } from '@app/navigation/navigation.types';
 import { useFaqs, useSupportContact } from '../hooks/useProfile';
 import { useTheme } from "@app/theme/useTheme";
+import BrandText from '@components/BrandText';
 
 /** Support hub: quick-action tiles, a WhatsApp-backed "instant help" card, one-tap WhatsApp/call/email, and an FAQ accordion. */
 const Support = () => {
@@ -82,7 +83,7 @@ const Support = () => {
           <Card padding="md" elevation="xs" style={{ flexDirection: 'row', alignItems: 'center', gap: theme.spacing.md, marginBottom: theme.spacing.md }}>
             <BhojuAvatar size={44} />
             <View style={{ flex: 1 }}>
-              <Text style={theme.text.label}>Ask Bhoju</Text>
+              <BrandText style={theme.text.label}>Ask Bhoju</BrandText>
               <Text style={[theme.text.bodySmall, { color: theme.colors.text.secondary }]}>
                 Meal ideas, nutrition and how FreshBhoj works
               </Text>

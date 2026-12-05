@@ -30,6 +30,7 @@ import BhojuComposer from '../components/BhojuComposer';
 import { QuickReplyRow, StarterGrid } from '../components/BhojuQuickReplies';
 import { useBhojuChat } from '../hooks/useBhojuChat';
 import type { BhojuMessage } from '../store/bhojuStore';
+import BrandText from '@components/BrandText';
 
 const BhojuChat = () => {
   const theme = useTheme();
@@ -85,7 +86,7 @@ const BhojuChat = () => {
           <View style={styles.onlineDot} />
         </View>
         <View style={styles.headerText}>
-          <Text style={styles.title}>Bhoju</Text>
+          <BrandText style={styles.title}>Bhoju</BrandText>
           <Text style={styles.subtitle}>Your food buddy</Text>
         </View>
         {messages.length > 0 ? (
@@ -117,7 +118,7 @@ const BhojuChat = () => {
           ListEmptyComponent={
             <View style={styles.empty}>
               <Bhoju3D mood={mood.mood} moodSeq={mood.seq} />
-              <Text style={styles.emptyTitle}>Hi, I am Bhoju</Text>
+              <BrandText style={styles.emptyTitle}>Hi, I am Bhoju</BrandText>
               <Text style={styles.emptyBody}>
                 Ask me about meals, nutrition, delivery or Bhoj Fit.
               </Text>

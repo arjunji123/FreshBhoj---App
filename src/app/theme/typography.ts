@@ -1,27 +1,32 @@
 export const fontFamilies = {
     medievalSharp: 'MedievalSharp',
+    paytoneOne: 'PaytoneOne-Regular',
+    mochiyPopOne: 'MochiyPopOne-Regular',
     // Legacy key: screens built earlier reference `aBeeZee` for titles. It now
     // resolves to Plus Jakarta Sans so the whole app reads as one simple,
     // highly legible family (ABeeZee files stay bundled but are unused).
+    // Legacy keys (`aBeeZee`, `plusJakartaSans`) now resolve to Figtree, the one
+    // body/UI family for the whole app. Only the FreshBhoj (Paytone One) and
+    // Bhoju (Mochiy Pop One) names use display fonts.
     aBeeZee: {
-        regular: 'PlusJakartaSans-SemiBold',
-        italic: 'PlusJakartaSans-SemiBoldItalic',
+        regular: 'Figtree-SemiBold',
+        italic: 'Figtree-SemiBoldItalic',
     },
     plusJakartaSans: {
-        regular: 'PlusJakartaSans-Regular',
-        medium: 'PlusJakartaSans-Medium',
-        mediumItalic: 'PlusJakartaSans-MediumItalic',
-        semibold: 'PlusJakartaSans-SemiBold',
-        semiboldItalic: 'PlusJakartaSans-SemiBoldItalic',
-        bold: 'PlusJakartaSans-Bold',
-        boldItalic: 'PlusJakartaSans-BoldItalic',
-        extrabold: 'PlusJakartaSans-ExtraBold',
-        extraBoldItalic: 'PlusJakartaSans-ExtraBoldItalic',
-        italic: 'PlusJakartaSans-Italic',
-        light: 'PlusJakartaSans-Light',
-        extraLight: 'PlusJakartaSans-ExtraLight',
-        extraLightItalic: 'PlusJakartaSans-ExtraLightItalic',
-        lightItalic: 'PlusJakartaSans-LightItalic',
+        regular: 'Figtree-Regular',
+        medium: 'Figtree-Medium',
+        mediumItalic: 'Figtree-MediumItalic',
+        semibold: 'Figtree-SemiBold',
+        semiboldItalic: 'Figtree-SemiBoldItalic',
+        bold: 'Figtree-Bold',
+        boldItalic: 'Figtree-BoldItalic',
+        extrabold: 'Figtree-ExtraBold',
+        extraBoldItalic: 'Figtree-ExtraBoldItalic',
+        italic: 'Figtree-Italic',
+        light: 'Figtree-Light',
+        extraLight: 'Figtree-Light',
+        extraLightItalic: 'Figtree-LightItalic',
+        lightItalic: 'Figtree-LightItalic',
     },
 };
 
@@ -68,7 +73,7 @@ export const lineHeights = {
 };
 
 export const fontRoles = {
-    appName: fontFamilies.medievalSharp,
+    appName: fontFamilies.paytoneOne,
     heading: fontFamilies.aBeeZee.regular,
     headingItalic: fontFamilies.aBeeZee.italic,
     body: fontFamilies.plusJakartaSans.regular,

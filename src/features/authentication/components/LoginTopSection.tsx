@@ -2,6 +2,7 @@ import React, { useMemo } from 'react';
 import { View, Text, StyleSheet, Dimensions, Image } from 'react-native';
 import AppGradient from '@components/AppGradient';
 import { AUTH_COPY, AUTH_VALUES } from '../auth.constants';
+import { scale } from '@utils/responsive';
 import { useTheme } from "@app/theme/useTheme";
 
 const { height } = Dimensions.get('window');
@@ -63,8 +64,8 @@ const createStyles = (theme: ReturnType<typeof useTheme>) => StyleSheet.create({
         gap: 4,
     },
     brandTitle: {
-        fontFamily: theme.typography.fontFamilies.medievalSharp,
-        fontSize: theme.typography.fontSizes.display4,
+        fontFamily: theme.typography.fontFamilies.paytoneOne,
+        fontSize: scale(46),
         color: theme.colors.palette.white,
         textAlign: 'center',
         textShadowColor: 'rgba(0,0,0,0.4)',

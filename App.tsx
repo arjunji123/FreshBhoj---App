@@ -1,4 +1,5 @@
 import { Text, TextInput } from 'react-native';
+import './src/app/theme/applyGlobalFont';
 import MainApp from './src/app/MainApp'
 
 // The whole design system (spacing, type scale, layouts) is tuned against

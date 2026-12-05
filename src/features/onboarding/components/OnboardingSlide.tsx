@@ -5,8 +5,9 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Animated, { FadeIn, FadeInDown } from 'react-native-reanimated';
 import PressableScale from '@animations/PressableScale';
 import { useTheme } from '@app/theme/useTheme';
-import { useResponsive } from '@utils/responsive';
+import { scale, useResponsive } from '@utils/responsive';
 import OnboardingHero, { OnboardingHeroKind } from './OnboardingHero';
+import BrandText from '@components/BrandText';
 
 export interface OnboardingItem {
     id: string;
@@ -56,7 +57,7 @@ const OnboardingSlide = ({ item, itemIndex, totalSlides, onPrimaryPress, onBackP
             <View style={[styles.sheet, { paddingBottom: Math.max(insets.bottom, 16) + 12 }]}>
                 <Animated.View key={`${item.id}-copy`} entering={FadeInDown.duration(380)}>
                     <View style={styles.eyebrowPill}>
-                        <Text style={styles.eyebrowText}>{item.eyebrow}</Text>
+                        <BrandText style={styles.eyebrowText}>{item.eyebrow}</BrandText>
                     </View>
                     <Text style={styles.title} maxFontSizeMultiplier={1.15}>{item.title}</Text>
                     <Text style={styles.description} numberOfLines={compact ? 3 : 4} maxFontSizeMultiplier={1.15}>{item.description}</Text>
@@ -64,7 +65,7 @@ const OnboardingSlide = ({ item, itemIndex, totalSlides, onPrimaryPress, onBackP
                         {item.points.map((p) => (
                             <View key={p} style={styles.point}>
                                 <View style={styles.tick}><Check size={11} color="#FFFFFF" strokeWidth={3.4} /></View>
-                                <Text style={styles.pointText} numberOfLines={2} maxFontSizeMultiplier={1.15}>{p}</Text>
+                                <BrandText style={styles.pointText} numberOfLines={2} maxFontSizeMultiplier={1.15}>{p}</BrandText>
                             </View>
                         ))}
                     </View>
@@ -103,8 +104,8 @@ const createStyles = (theme: ReturnType<typeof useTheme>, compact: boolean) => S
         flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 24,
     },
     logo: {
-        fontFamily: theme.typography.fontFamilies.medievalSharp,
-        fontSize: compact ? 26 : 30, color: '#FFFFFF',
+        fontFamily: theme.typography.fontFamilies.paytoneOne,
+        fontSize: scale(compact ? 24 : 28), color: '#FFFFFF',
         textShadowColor: 'rgba(0,0,0,0.25)', textShadowOffset: { width: 0, height: 2 }, textShadowRadius: 8,
     },
     skip: { color: 'rgba(255,255,255,0.95)', fontSize: 15, fontWeight: '700' },

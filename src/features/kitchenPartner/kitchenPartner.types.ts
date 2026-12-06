@@ -40,6 +40,7 @@ export type FoodType = 'VEG' | 'EGG' | 'NON_VEG' | 'VEGAN';
 export type MediaType = 'IMAGE' | 'VIDEO';
 export type OrderStatus =
   | 'PENDING_PAYMENT'
+  | 'SCHEDULED'
   | 'PLACED'
   | 'ACCEPTED'
   | 'PREPARING'
@@ -109,8 +110,17 @@ export interface OnboardingStatus {
   kitchenType?: KitchenType | null;
 }
 
+export interface KitchenModeration {
+  status: 'PAUSED' | 'SUSPENDED';
+  reason: string | null;
+  at: string | null;
+  support: { phone?: string | null; email?: string | null };
+}
+
 export interface KitchenProfile {
   id: string;
+  /** Why admin paused/suspended the kitchen (only when PAUSED/SUSPENDED). */
+  moderation?: KitchenModeration | null;
   slug: string;
   /** Unique @handle shown under the kitchen name and stories. */
   username?: string | null;
@@ -136,6 +146,8 @@ export interface KitchenProfile {
   isAcceptingOrders: boolean;
   contactPhone: string | null;
   fssaiLicense: string | null;
+  /** Optional GSTIN printed on invoices (tax invoice when set, bill of supply when empty). */
+  gstin?: string | null;
   hygieneScore: number | null;
   cuisines: string[];
   createdAt: string;
@@ -273,6 +285,11 @@ export interface KitchenOrderCard {
   status: OrderStatus;
   paymentStatus: PaymentStatus;
   totalAmount: number;
+  /** Optional customer tip (rupees), passed to the kitchen in full. */
+  tipAmount?: number;
+  slotType?: 'NOW' | 'SCHEDULED';
+  /** ISO time a scheduled order is wanted. */
+  scheduledFor?: string | null;
   customer: { name: string; phone: string };
   items: KitchenOrderItem[];
   orderNotes: string | null;
@@ -471,6 +488,13 @@ export interface PayoutTransaction {
 
 // ── Operating Hours ───────────────────────────────────────────────────────
 
+export interface KitchenClosure {
+  /** `YYYY-MM-DD` inclusive range. */
+  from: string;
+  to: string;
+  message: string | null;
+}
+
 export interface OperatingHoursWeeklyRow {
   id: string;
   /** Backend enum string, MONDAY..SUNDAY (not a number). */
@@ -480,6 +504,8 @@ export interface OperatingHoursWeeklyRow {
   session1End: string | null;
   session2Start: string | null;
   session2End: string | null;
+  /** Session runs past midnight (end is on the next day). */
+  isOvernight?: boolean;
 }
 
 export interface OperatingHoursHoliday {
@@ -497,6 +523,7 @@ export interface OperatingHoursHoliday {
 export interface OperatingHoursResponse {
   weekly: OperatingHoursWeeklyRow[];
   holidays: OperatingHoursHoliday[];
+  closures?: KitchenClosure[];
 }
 
 // ── Order Chat ───────────────────────────────────────────────────────────
@@ -858,6 +885,8 @@ export interface KitchenReview {
   createdAt: string;
   meal: { id: string; name: string } | null;
   author: { name: string; initials: string; avatar: string | null };
+  /** The kitchen's public reply, if any. */
+  reply?: { text: string; at: string; updatedAt: string | null; kitchenName: string } | null;
 }
 
 export interface ReviewSummary {

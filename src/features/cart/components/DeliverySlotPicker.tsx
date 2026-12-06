@@ -1,9 +1,10 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { Text } from '@components/ui';
 import { CalendarClock, Zap } from 'lucide-react-native';
 import { useTheme } from "@app/theme/useTheme";
 import BrandFill from '@components/BrandFill';
+import { useScheduleSlots } from '../hooks/useCheckoutConfig';
 
 export type SlotChoice = { type: 'NOW' } | { type: 'SCHEDULED'; isoTime: string; label: string };
 
@@ -11,53 +12,42 @@ interface DeliverySlotPickerProps {
   value: SlotChoice;
   onChange: (choice: SlotChoice) => void;
   prepTimeMins: number;
-}
-
-/** Builds the next few half-hour slots from now, skipping any already passed. */
-function buildSlots(prepTimeMins: number) {
-  const earliest = new Date(Date.now() + (prepTimeMins + 15) * 60_000);
-  earliest.setMinutes(earliest.getMinutes() > 30 ? 60 : 30, 0, 0);
-
-  return Array.from({ length: 4 }).map((_, index) => {
-    const slot = new Date(earliest.getTime() + index * 30 * 60_000);
-    return {
-      isoTime: slot.toISOString(),
-      label: slot.toLocaleTimeString('en-IN', {
-        hour: 'numeric',
-        minute: '2-digit',
-        hour12: true,
-      }),
-    };
-  });
+  kitchenId?: string;
+  /** The kitchen is closed right now, so "Now" is not offered. */
+  kitchenClosed?: boolean;
 }
 
 const DeliverySlotPicker: React.FC<DeliverySlotPickerProps> = ({
   value,
   onChange,
   prepTimeMins,
+  kitchenId,
+  kitchenClosed = false,
 }) => {
     const theme = useTheme();
     const styles = useMemo(() => createStyles(theme), [theme]);
-  const slots = buildSlots(prepTimeMins);
-
   const isNow = value.type === 'NOW';
+  const { data, isLoading, isError, refetch } = useScheduleSlots(kitchenId, !isNow);
+  const [dayKey, setDayKey] = useState<string | null>(null);
+  const activeDay = data?.days.find((d) => d.date === dayKey) ?? data?.days[0] ?? null;
   const options = [
     {
       key: 'NOW' as const,
       title: 'Now',
-      hint: `About ${prepTimeMins + 15} min`,
+      hint: kitchenClosed ? 'Kitchen is closed right now' : `About ${prepTimeMins + 15} min`,
       Icon: Zap,
       selected: isNow,
-      onPress: () => onChange({ type: 'NOW' }),
+      onPress: () => (kitchenClosed ? undefined : onChange({ type: 'NOW' })),
     },
     {
       key: 'SCHEDULED' as const,
       title: 'Schedule',
-      hint: value.type === 'SCHEDULED' ? `At ${value.label}` : 'Pick a time',
+      hint: value.type === 'SCHEDULED' && value.isoTime ? `${activeDay ? activeDay.label + ', ' : ''}${value.label}` : 'Pick a day and time',
       Icon: CalendarClock,
       selected: !isNow,
       onPress: () => {
-        if (isNow && slots[0]) onChange({ type: 'SCHEDULED', ...slots[0] });
+        // Nothing is picked yet: the time pills below choose the slot.
+        if (isNow) onChange({ type: 'SCHEDULED', isoTime: '', label: '' });
       },
     },
   ];
@@ -70,7 +60,7 @@ const DeliverySlotPicker: React.FC<DeliverySlotPickerProps> = ({
             key={key}
             onPress={onPress}
             accessibilityRole="radio"
-            accessibilityState={{ selected }}
+            accessibilityState={{ selected, disabled: key === 'NOW' && kitchenClosed }}
             style={[styles.option, selected ? styles.optionSelected : null]}
           >
             <Icon
@@ -91,30 +81,59 @@ const DeliverySlotPicker: React.FC<DeliverySlotPickerProps> = ({
       </View>
 
       {!isNow ? (
-        <View style={styles.slotRow}>
-          {slots.map((slot) => {
-            const isSelected = value.type === 'SCHEDULED' && value.isoTime === slot.isoTime;
-            return (
-              <Pressable
-                key={slot.isoTime}
-                onPress={() => onChange({ type: 'SCHEDULED', ...slot })}
-                accessibilityRole="radio"
-                accessibilityState={{ selected: isSelected }}
-                style={[styles.slot, isSelected ? styles.slotSelected : null]}
-              >
-                {isSelected ? <BrandFill /> : null}
-                <Text
-                  style={[
-                    theme.text.caption,
-                    { color: isSelected ? theme.colors.text.inverse : theme.colors.text.secondary },
-                  ]}
-                >
-                  {slot.label}
-                </Text>
-              </Pressable>
-            );
-          })}
-        </View>
+        isLoading ? (
+          <Text style={[theme.text.caption, styles.hint]}>Loading delivery times...</Text>
+        ) : isError ? (
+          <Pressable onPress={() => refetch()} accessibilityRole="button" accessibilityLabel="Retry loading delivery times">
+            <Text style={[theme.text.caption, styles.error]}>Could not load delivery times. Tap to retry.</Text>
+          </Pressable>
+        ) : data && data.days.length === 0 ? (
+          <Text style={[theme.text.caption, styles.hint]}>
+            No delivery times are available for this kitchen in the next {data.maxDaysAhead} days.
+          </Text>
+        ) : data ? (
+          <View style={styles.container}>
+            <Text style={[theme.text.caption, styles.hint]}>
+              Up to {data.maxDaysAhead} days ahead. The kitchen needs at least {data.minLeadMins} min to prepare.
+            </Text>
+            <View style={styles.slotRow} accessibilityRole="radiogroup">
+              {data.days.map((day) => {
+                const on = activeDay?.date === day.date;
+                return (
+                  <Pressable
+                    key={day.date}
+                    onPress={() => {
+                      setDayKey(day.date);
+                      onChange({ type: 'SCHEDULED', isoTime: '', label: '' });
+                    }}
+                    accessibilityRole="radio"
+                    accessibilityState={{ selected: on }}
+                    style={[styles.slot, on ? styles.slotSelected : null]}
+                  >
+                    <Text style={[theme.text.caption, { color: on ? theme.colors.text.inverse : theme.colors.text.secondary }]}>{day.label}</Text>
+                  </Pressable>
+                );
+              })}
+            </View>
+            <View style={styles.slotRow} accessibilityRole="radiogroup">
+              {(activeDay?.slots ?? []).map((slot) => {
+                const isSelected = value.type === 'SCHEDULED' && value.isoTime === slot.at;
+                return (
+                  <Pressable
+                    key={slot.at}
+                    onPress={() => onChange({ type: 'SCHEDULED', isoTime: slot.at, label: slot.label })}
+                    accessibilityRole="radio"
+                    accessibilityState={{ selected: isSelected }}
+                    style={[styles.slot, isSelected ? styles.slotSelected : null]}
+                  >
+                    {isSelected ? <BrandFill /> : null}
+                    <Text style={[theme.text.caption, { color: isSelected ? theme.colors.text.inverse : theme.colors.text.secondary }]}>{slot.label}</Text>
+                  </Pressable>
+                );
+              })}
+            </View>
+          </View>
+        ) : null
       ) : null}
     </View>
   );
@@ -157,6 +176,9 @@ const createStyles = (theme: ReturnType<typeof useTheme>) => StyleSheet.create({
   },
   hint: {
     color: theme.colors.text.tertiary,
+  },
+  error: {
+    color: theme.colors.state.error,
   },
   slotRow: {
     flexDirection: 'row',

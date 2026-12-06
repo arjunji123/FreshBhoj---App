@@ -3,9 +3,11 @@ import { Image, RefreshControl, ScrollView, StyleSheet, View } from 'react-nativ
 import { Star } from 'lucide-react-native';
 import { useNavigation } from '@react-navigation/native';
 import { theme } from '@app/theme/index';
-import { AppBar, Button, Card, Chip, ChipRow, EmptyState, Screen, Skeleton, Text } from '@components/ui';
+import { AppBar, Button, Card, Chip, ChipRow, EmptyState, Input, Screen, Skeleton, Text } from '@components/ui';
+import { AppAlert } from '@components/AppAlert';
+import { KitchenApiError } from '../api/kitchenClient';
 import type { KitchenPartnerNavigation } from '@app/navigation/navigation.types';
-import { useKitchenProfile, useKitchenReviewSummary, useKitchenReviewsList } from '../hooks/useKitchenPortal';
+import { useDeleteReviewReply, useKitchenProfile, useKitchenReviewSummary, useKitchenReviewsList, useSaveReviewReply } from '../hooks/useKitchenPortal';
 import type { KitchenReview } from '../kitchenPartner.types';
 
 const SORTS = [
@@ -27,7 +29,78 @@ const Stars = ({ value }: { value: number }) => (
   </View>
 );
 
-/** Customer reviews of this kitchen. Read-only: the website dashboard has no reply feature either. */
+const REPLY_MIN = 2;
+const REPLY_MAX = 500;
+
+/** One public reply per review; the kitchen can edit or delete it. */
+function ReplyBox({ review, onChanged }: { review: KitchenReview; onChanged: () => void }) {
+  const save = useSaveReviewReply();
+  const remove = useDeleteReviewReply();
+  const [editing, setEditing] = useState(false);
+  const [text, setText] = useState(review.reply?.text ?? '');
+  const trimmed = text.trim();
+  const tooShort = trimmed.length < REPLY_MIN;
+  const fail = (title: string) => (e: unknown) => AppAlert.alert(title, e instanceof KitchenApiError ? e.message : 'Please try again.');
+
+  if (!editing) {
+    return review.reply ? (
+      <View style={styles.reply}>
+        <Text variant="caption" color="tertiary">Your reply</Text>
+        <Text variant="bodySmall">{review.reply.text}</Text>
+        <View style={styles.replyActions}>
+          <Button title="Edit" size="sm" variant="ghost" fullWidth={false} onPress={() => { setText(review.reply?.text ?? ''); setEditing(true); }} />
+          <Button
+            title="Delete"
+            size="sm"
+            variant="ghost"
+            fullWidth={false}
+            loading={remove.isPending}
+            onPress={() =>
+              AppAlert.alert('Delete your reply?', 'Customers will no longer see it.', [
+                { text: 'Cancel', style: 'cancel' },
+                { text: 'Delete', style: 'destructive', onPress: () => remove.mutate(review.id, { onSuccess: onChanged, onError: fail('Could not delete reply') }) },
+              ])
+            }
+          />
+        </View>
+      </View>
+    ) : (
+      <Button title="Reply" size="sm" variant="outline" fullWidth={false} onPress={() => setEditing(true)} style={styles.replyButton} />
+    );
+  }
+
+  return (
+    <View style={styles.reply}>
+      <Input
+        value={text}
+        onChangeText={setText}
+        placeholder="Write a polite public reply"
+        multiline
+        maxLength={REPLY_MAX}
+        accessibilityLabel="Reply to this review"
+      />
+      <Text variant="caption" color="tertiary">{`${trimmed.length}/${REPLY_MAX}`}</Text>
+      <View style={styles.replyActions}>
+        <Button title="Cancel" size="sm" variant="ghost" fullWidth={false} onPress={() => setEditing(false)} />
+        <Button
+          title={save.isPending ? 'Posting…' : 'Post reply'}
+          size="sm"
+          fullWidth={false}
+          loading={save.isPending}
+          disabled={tooShort || save.isPending}
+          onPress={() =>
+            save.mutate(
+              { id: review.id, text: trimmed },
+              { onSuccess: () => { setEditing(false); onChanged(); }, onError: fail('Could not post reply') },
+            )
+          }
+        />
+      </View>
+    </View>
+  );
+}
+
+/** Customer reviews of this kitchen, with a public reply the kitchen can write, edit or delete. */
 const KitchenReviews = () => {
   const navigation = useNavigation<KitchenPartnerNavigation>();
   const profile = useKitchenProfile();
@@ -174,6 +247,7 @@ const KitchenReviews = () => {
                     ))}
                   </View>
                 ) : null}
+                <ReplyBox review={r} onChanged={refresh} />
               </Card>
             ))}
 
@@ -221,6 +295,9 @@ const styles = StyleSheet.create({
   starsDate: { flexDirection: 'row', alignItems: 'center', gap: theme.spacing.paddings.sm, marginTop: 2 },
   mealLine: { marginTop: theme.spacing.paddings.xs },
   comment: { marginTop: theme.spacing.paddings.sm },
+  reply: { marginTop: theme.spacing.paddings.sm, gap: 4, paddingLeft: theme.spacing.paddings.sm, borderLeftWidth: 2, borderLeftColor: theme.colors.brand.primary },
+  replyActions: { flexDirection: 'row', gap: theme.spacing.paddings.sm },
+  replyButton: { marginTop: theme.spacing.paddings.sm, alignSelf: 'flex-start' },
   tags: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: theme.spacing.paddings.sm },
   tag: { borderRadius: 12, paddingHorizontal: 10, paddingVertical: 4, backgroundColor: theme.colors.borders.subtle },
 });

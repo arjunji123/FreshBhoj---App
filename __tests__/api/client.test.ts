@@ -18,6 +18,8 @@ describe('ApiError', () => {
     expect(new ApiError('x', 409, { code: 'CART_KITCHEN_CONFLICT' }).isKitchenConflict).toBe(true);
     expect(new ApiError('x', 400, { code: 'CART_KITCHEN_CONFLICT' }).isKitchenConflict).toBe(true);
     expect(new ApiError('x', 400, { code: 'PAYMENTS_DISABLED' }).isPaymentsDisabled).toBe(true);
+    expect(new ApiError('x', 409, { code: 'COUPON_UNAVAILABLE' }).isCouponUnavailable).toBe(true);
+    expect(new ApiError('x', 409, { code: 'CART_KITCHEN_CONFLICT' }).isCouponUnavailable).toBe(false);
     expect(new ApiError('x', 429).isRateLimited).toBe(true);
     expect(new ApiError('x', 429, { retryAfterSeconds: 42 }).retryAfterSeconds).toBe(42);
     expect(new ApiError('x', 429, { retryAfterSeconds: -1 }).retryAfterSeconds).toBeUndefined();

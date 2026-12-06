@@ -13,6 +13,10 @@ export const ORDER_STATUS_COPY: Record<OrderStatus, StatusCopy> = {
     title: 'Order received',
     subtitle: () => 'We are waiting for your payment to confirm this order.',
   },
+  SCHEDULED: {
+    title: 'Order scheduled',
+    subtitle: (k) => `${who(k)} will get it shortly before your delivery time. You can cancel for free until then.`,
+  },
   PLACED: {
     title: 'Order placed',
     subtitle: (k) => `${who(k)} will confirm your order shortly.`,

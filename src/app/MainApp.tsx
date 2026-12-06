@@ -12,6 +12,7 @@ import { useThemeStore } from '@app/theme/themeStore';
 import { AppNavigator } from './navigation/AppNavigator';
 import ThemeTransitionOverlay from '@components/ThemeTransitionOverlay';
 import { AppAlertHost } from '@components/AppAlert';
+import { AppStatusGate } from '@features/appStatus/AppStatusGate';
 
 // Long enough for the brand moment, short enough to feel instant: the app
 // underneath is already mounted (and, after the first launch, already filled
@@ -52,7 +53,9 @@ const MainApp = () => {
             backgroundColor="transparent"
             translucent
           />
-          <AppNavigator />
+          <AppStatusGate>
+            <AppNavigator />
+          </AppStatusGate>
           <ThemeTransitionOverlay />
           <AppAlertHost />
           {showSplashOverlay ? (

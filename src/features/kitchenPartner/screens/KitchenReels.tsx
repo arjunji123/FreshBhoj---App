@@ -33,6 +33,7 @@ const KitchenReels = () => {
 
   const [editingId, setEditingId] = useState<string | null>(null);
   const [draftCaption, setDraftCaption] = useState('');
+  const [uploadPct, setUploadPct] = useState<number | null>(null);
 
   const [videoUrl, setVideoUrl] = useState<string | null>(null);
   const [caption, setCaption] = useState('');
@@ -63,7 +64,7 @@ const KitchenReels = () => {
     const picked = asset.duration ? Math.max(3, Math.round(asset.duration)) : undefined;
 
     upload.mutate(
-      { asset: { uri: asset.uri!, type: asset.type, fileName: asset.fileName, fileSize: asset.fileSize }, purpose: 'REEL_VIDEO', fallbackType: 'video/mp4' },
+      { asset: { uri: asset.uri!, type: asset.type, fileName: asset.fileName, fileSize: asset.fileSize }, purpose: 'REEL_VIDEO', fallbackType: 'video/mp4', onProgress: setUploadPct },
       {
         onSuccess: (res) => {
           setVideoUrl(res.url);
@@ -71,6 +72,7 @@ const KitchenReels = () => {
         },
         onError: (error) =>
           AppAlert.alert('Could not upload', error instanceof KitchenApiError ? error.message : 'Please try again.'),
+        onSettled: () => setUploadPct(null),
       },
     );
   };
@@ -146,7 +148,7 @@ const KitchenReels = () => {
       <View style={styles.header}>
         <Text style={[{ color: theme.colors.text.primary }, theme.text.h1]}>Reels</Text>
         <Button
-          title={upload.isPending ? 'Uploading…' : 'New reel'}
+          title={upload.isPending ? (uploadPct !== null && uploadPct < 100 ? `Uploading… ${uploadPct}%` : 'Uploading…') : 'New reel'}
           leftIcon={<Clapperboard size={16} color={theme.colors.palette.white} />}
           size="sm"
           fullWidth={false}

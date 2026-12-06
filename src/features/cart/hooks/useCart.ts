@@ -102,7 +102,7 @@ export function useAddToCart() {
       if (isGuest) {
         useGuestCartStore
           .getState()
-          .addItem(input.mealSnapshot ?? { id: input.mealId, name: '' }, input.quantity ?? 1, input.sourceStoryId);
+          .addItem(input.mealSnapshot ?? { id: input.mealId, name: '' }, input.quantity ?? 1, input.sourceStoryId, input.sourceReelId);
         return Promise.resolve(buildGuestCart(useGuestCartStore.getState().lines));
       }
       // `mealSnapshot` only feeds the local guest cart; the API's DTO rejects
@@ -114,6 +114,7 @@ export function useAddToCart() {
         specialInstructions: input.specialInstructions,
         replaceCart: input.replaceCart,
         sourceStoryId: input.sourceStoryId,
+        sourceReelId: input.sourceReelId,
       });
     },
     ...options,

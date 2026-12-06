@@ -7,6 +7,8 @@
  */
 export const qk = {
   config: ['config'] as const,
+  pricingConfig: ['config', 'pricing'] as const,
+  scheduleSlots: (kitchenId: string) => ['orders', 'schedule-slots', kitchenId] as const,
   home: {
     feed: ['home', 'feed'] as const,
     suggestions: ['home', 'suggestions'] as const,
@@ -60,6 +62,7 @@ export const qk = {
     fitStreak: ['orders', 'fitStreak'] as const,
     detail: (id: string) => ['orders', 'detail', id] as const,
     tracking: (id: string) => ['orders', 'tracking', id] as const,
+    support: (id: string) => ['orders', 'support', id] as const,
   },
   reels: {
     all: ['reels'] as const,

@@ -93,7 +93,7 @@ const MealDetailScreen = () => {
       sheetRef.current?.open();
       return;
     }
-    addToCart(meal, { quantity: 1 });
+    addToCart(meal, { quantity: 1, sourceReelId: params.sourceReelId });
   };
 
   if (isLoading) {
@@ -381,7 +381,7 @@ const MealDetailScreen = () => {
           meal={meal}
           isSubmitting={isAdding}
           onConfirm={(input) => {
-            addToCart(meal, input, { onSuccess: () => sheetRef.current?.close() });
+            addToCart(meal, { ...input, sourceReelId: params.sourceReelId }, { onSuccess: () => sheetRef.current?.close() });
           }}
         />
       </Sheet>

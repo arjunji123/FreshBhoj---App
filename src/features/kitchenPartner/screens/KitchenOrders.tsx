@@ -1,19 +1,22 @@
 import Loader from '@components/ui/Loader';
 import { AppAlert } from '@components/AppAlert';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { FlatList, RefreshControl, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-import { Clock, MessageCircle, Phone, StickyNote } from 'lucide-react-native';
+import { FlatList, Linking, RefreshControl, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Clock, FileText, MessageCircle, Phone, StickyNote } from 'lucide-react-native';
 import { useNavigation } from '@react-navigation/native';
 import { theme } from '@app/theme/index';
 import { Badge, Button, Card, Chip, ChipRow, EmptyState, Input, Screen, Sheet, Skeleton } from '@components/ui';
 import type { SheetHandle } from '@components/ui';
 import type { KitchenPartnerNavigation } from '@app/navigation/navigation.types';
-import { KitchenApiError } from '../api/kitchenClient';
+import { KITCHEN_BASE_URL, KitchenApiError } from '../api/kitchenClient';
+import { kitchenOrdersApi } from '../api/kitchenPortal.api';
 import {
   useAdvanceOrderStatus,
   useKitchenIncomingOrders,
   useKitchenOrderHistory,
+  useKitchenScheduledOrders,
 } from '../hooks/useKitchenPortal';
+import NewOrderBanner from '../components/NewOrderBanner';
 import type { KitchenOrderCard, KitchenOrderItem, OrderStatus } from '../kitchenPartner.types';
 import { callPhone } from '../utils/contact';
 
@@ -46,6 +49,7 @@ const ACTION_LABEL: Partial<Record<OrderStatus, string>> = {
 };
 
 const STATUS_TONE: Record<string, 'accent' | 'brand' | 'neutral' | 'warning' | 'danger' | 'info'> = {
+  SCHEDULED: 'info',
   PLACED: 'warning',
   ACCEPTED: 'info',
   PREPARING: 'accent',
@@ -62,13 +66,14 @@ const STATUS_BUCKET: Partial<Record<OrderStatus, OrderTab>> = {
   OUT_FOR_DELIVERY: 'outForDelivery',
 };
 
-type OrderTab = 'new' | 'preparing' | 'outForDelivery' | 'completed';
+type OrderTab = 'new' | 'preparing' | 'outForDelivery' | 'scheduled' | 'completed';
 type Period = 'today' | 'month' | 'year' | 'custom';
 
 const TAB_LABEL: Record<OrderTab, string> = {
   new: 'New',
   preparing: 'Preparing',
   outForDelivery: 'Out for Delivery',
+  scheduled: 'Scheduled',
   completed: 'Completed',
 };
 
@@ -117,6 +122,7 @@ const KitchenOrders = () => {
 
   return (
     <Screen background="page">
+      <NewOrderBanner />
       <View style={styles.header}>
         <Text style={[{ color: theme.colors.text.primary }, theme.text.h1]}>Orders</Text>
         <ChipRow>
@@ -126,12 +132,68 @@ const KitchenOrders = () => {
         </ChipRow>
       </View>
 
-      {tab === 'completed' ? <OrderHistoryList /> : <LiveOrders bucket={tab} />}
+      {tab === 'completed' ? <OrderHistoryList /> : tab === 'scheduled' ? <ScheduledOrders /> : <LiveOrders bucket={tab} />}
     </Screen>
   );
 };
 
-function LiveOrders({ bucket }: { bucket: Exclude<OrderTab, 'completed'> }) {
+const formatSlot = (iso?: string | null) =>
+  iso
+    ? new Date(iso).toLocaleString('en-IN', { weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Kolkata' })
+    : 'Scheduled';
+
+/** Orders booked for later. Read-only: they join the New tab on their own shortly before the slot. */
+function ScheduledOrders() {
+  const query = useKitchenScheduledOrders();
+  if (query.isLoading) {
+    return (
+      <View style={styles.listPadding}>
+        {[0, 1].map((i) => (
+          <Skeleton key={i} height={110} radius={theme.radius.card} style={{ marginBottom: theme.spacing.paddings.sm }} />
+        ))}
+      </View>
+    );
+  }
+  if (query.isError) {
+    return (
+      <View style={styles.emptyPadding}>
+        <EmptyState title="Something went wrong" description="We couldn't load scheduled orders." actionLabel="Retry" onAction={() => query.refetch()} />
+      </View>
+    );
+  }
+  const orders = query.data ?? [];
+  return (
+    <FlatList
+      data={orders}
+      keyExtractor={(item) => item.id}
+      contentContainerStyle={orders.length ? styles.listPadding : styles.emptyPadding}
+      showsVerticalScrollIndicator={false}
+      refreshControl={<RefreshControl refreshing={query.isRefetching} onRefresh={query.refetch} tintColor={theme.colors.primary[600]} />}
+      ListEmptyComponent={<EmptyState title="No scheduled orders" description="Orders customers book for later show up here, and move to New shortly before their slot." />}
+      renderItem={({ item }) => (
+        <Card style={styles.orderCard}>
+          <View style={styles.orderTopRow}>
+            <Text style={styles.orderNumber}>#{item.orderNumber}</Text>
+            <Badge label={formatSlot(item.scheduledFor)} tone="info" size="sm" />
+          </View>
+          <Text style={styles.customerName}>{item.customer.name}</Text>
+          {item.items.map((i, n) => (
+            <Text key={n} style={styles.itemText}>
+              {i.quantity}× {i.name}
+            </Text>
+          ))}
+          <View style={styles.etaRow}>
+            <Clock size={11} color={theme.colors.text.tertiary} />
+            <Text style={styles.etaText}>{item.tipAmount ? `Includes ₹${item.tipAmount} tip` : 'Joins New before the slot'}</Text>
+            <Text style={styles.orderTotal}>{`₹${item.totalAmount}`}</Text>
+          </View>
+        </Card>
+      )}
+    />
+  );
+}
+
+function LiveOrders({ bucket }: { bucket: Exclude<OrderTab, 'completed' | 'scheduled'> }) {
   const query = useKitchenIncomingOrders();
   const advance = useAdvanceOrderStatus();
 
@@ -321,7 +383,7 @@ function OrderRow({
       ) : null}
       <View style={styles.etaRow}>
         <Clock size={11} color={theme.colors.text.tertiary} />
-        <Text style={styles.etaText}>ETA {order.etaMinutes} mins</Text>
+        <Text style={styles.etaText}>ETA {order.etaMinutes} mins{order.tipAmount ? `  ·  ₹${order.tipAmount} tip, yours in full` : ''}</Text>
         <Text style={styles.orderTotal}>{`₹${order.totalAmount}`}</Text>
       </View>
       {forwardAction ? (
@@ -344,6 +406,19 @@ function OrderRow({
 
 function OrderHistoryList() {
   const navigation = useNavigation<KitchenPartnerNavigation>();
+  const [invoiceBusy, setInvoiceBusy] = useState<string | null>(null);
+  const openInvoice = async (orderId: string) => {
+    if (invoiceBusy) return;
+    setInvoiceBusy(orderId);
+    try {
+      const { path } = await kitchenOrdersApi.invoiceLink(orderId);
+      await Linking.openURL(`${KITCHEN_BASE_URL}${path}`);
+    } catch (error) {
+      AppAlert.alert('Could not open the invoice', error instanceof KitchenApiError ? error.message : 'Please try again.');
+    } finally {
+      setInvoiceBusy(null);
+    }
+  };
   const [period, setPeriod] = useState<Period>('month');
   const [page, setPage] = useState(1);
   const [pagesMap, setPagesMap] = useState<Record<number, KitchenOrderCard[]>>({});
@@ -485,6 +560,18 @@ function OrderHistoryList() {
                 <Text style={styles.historyDate}>{new Date(item.placedAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}</Text>
                 <Text style={styles.orderTotal}>{`₹${item.totalAmount}`}</Text>
               </View>
+              {item.status === 'DELIVERED' ? (
+                <Button
+                  title="Invoice"
+                  variant="outline"
+                  size="sm"
+                  fullWidth={false}
+                  leftIcon={<FileText size={14} color={theme.colors.text.primary} strokeWidth={2.2} />}
+                  loading={invoiceBusy === item.id}
+                  onPress={() => openInvoice(item.id)}
+                  style={styles.actionButton}
+                />
+              ) : null}
             </Card>
           )}
         />

@@ -5,6 +5,7 @@ import { launchImageLibrary } from 'react-native-image-picker';
 import { useNavigation } from '@react-navigation/native';
 import { Camera, Clock, Crown, HelpCircle, LogOut, MessageSquare, Mail, MapPin, Phone, Plus, Share2, ShieldCheck, Star, Trash2, X } from 'lucide-react-native';
 import { theme } from '@app/theme/index';
+import { cleanGstin, gstinError } from '../utils/gstin';
 import { Badge, Button, Card, EmptyState, Input, Screen, Skeleton } from '@components/ui';
 import { usePaymentsEnabled } from '@features/profile/hooks/useAppConfig';
 import { KitchenApiError } from '../api/kitchenClient';
@@ -255,6 +256,7 @@ function KitchenDetailsCard({
     description: p.description ?? '',
     // Stored as +91XXXXXXXXXX; the field only edits the 10 digits.
     contactPhone: (p.contactPhone ?? '').replace(/^\+91/, ''),
+    gstin: p.gstin ?? '',
     prepTimeMins: String(p.prepTimeMins),
     opensAt: p.opensAt,
     closesAt: p.closesAt,
@@ -288,6 +290,8 @@ function KitchenDetailsCard({
     if (username.changed && !username.canSubmit) {
       return AppAlert.alert('Username', username.message ?? 'Wait for the availability check to finish.');
     }
+    const gstinProblem = gstinError(form.gstin);
+    if (gstinProblem) return AppAlert.alert('GSTIN', gstinProblem);
     const prep = Number(form.prepTimeMins);
     if (!Number.isInteger(prep) || prep < 5 || prep > 180) {
       return AppAlert.alert('Prep time', 'Prep time must be a whole number of minutes between 5 and 180.');
@@ -302,6 +306,7 @@ function KitchenDetailsCard({
     if (form.tagline.trim() !== baseline.tagline) patch.tagline = form.tagline.trim();
     if (form.description.trim() !== baseline.description) patch.description = form.description.trim();
     if (form.contactPhone !== baseline.contactPhone) patch.contactPhone = form.contactPhone ? `+91${form.contactPhone}` : null;
+    if (form.gstin !== baseline.gstin) patch.gstin = form.gstin || null;
     if (form.prepTimeMins !== baseline.prepTimeMins) patch.prepTimeMins = prep;
     if (form.opensAt !== baseline.opensAt) patch.opensAt = form.opensAt;
     if (form.closesAt !== baseline.closesAt) patch.closesAt = form.closesAt;
@@ -406,6 +411,18 @@ function KitchenDetailsCard({
         prefix="+91"
         keyboardType="number-pad"
         placeholder="98765 43210"
+        containerStyle={styles.detailField}
+      />
+ <Input
+        label="GSTIN (optional)"
+        value={form.gstin}
+        onChangeText={(value) => setField('gstin')(cleanGstin(value))}
+        autoCapitalize="characters"
+        autoCorrect={false}
+        maxLength={15}
+        placeholder="08AABCU9603R1ZX"
+        error={gstinError(form.gstin) ?? undefined}
+        helperText="If you are GST-registered, customers get a tax invoice with this number. Leave empty to issue a bill of supply."
         containerStyle={styles.detailField}
       />
       <Input label="Prep time (mins)" value={form.prepTimeMins} onChangeText={(v) => setField('prepTimeMins')(v.replace(/\D/g, ''))} keyboardType="number-pad" maxLength={3} containerStyle={styles.detailField} />

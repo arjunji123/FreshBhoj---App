@@ -25,6 +25,8 @@ export interface PricingConfig {
   /** False while the backend has no live payment gateway (COD-only). */
   paymentsEnabled?: boolean;
   paymentMethods?: ConfigPaymentMethod[];
+  tip?: { maxRs: number; chips: number[] };
+  scheduling?: { maxDaysAhead: number; bufferMins: number };
 }
 
 export interface FiltersConfig {

@@ -6,6 +6,7 @@ import {
   AlertCircle,
   Bell,
   CalendarClock,
+  Megaphone,
   Receipt,
   Settings,
   Wallet,
@@ -22,6 +23,7 @@ import {
 } from '../hooks/useNotifications';
 import BrandFill from '@components/BrandFill';
 import GreenView from '@components/GreenView';
+import { resolveCustomerTargetAsync } from '../push/pushLinks';
 
 type Filter = CustomerNotificationCategory | 'ALL';
 
@@ -39,6 +41,7 @@ const FILTERS: Array<{ key: Filter; label: string }> = [
   { key: 'ORDER', label: 'Orders' },
   { key: 'SUBSCRIPTION', label: 'Meal plans' },
   { key: 'WALLET', label: 'Wallet' },
+  { key: 'BROADCAST', label: 'Offers' },
 ];
 
 /**
@@ -87,6 +90,11 @@ const NotificationInbox = () => {
         navigation.navigate('ManageSubscription', { subscriptionId });
       } else if (item.category === 'WALLET') {
         navigation.navigate('Wallet');
+      } else if (item.category === 'BROADCAST') {
+        // Offers carry a whitelisted in-app path; anything unknown is ignored (the row just becomes read).
+        void resolveCustomerTargetAsync(item.data?.deepLink).then((target) => {
+          if (target) (navigation.navigate as (name: string, params?: unknown) => void)(target.name, target.params);
+        });
       }
     },
     [navigation, markOneRead],
@@ -96,6 +104,7 @@ const NotificationInbox = () => {
     const props = { size: 16, color: theme.colors.text.brand, strokeWidth: 2.2 };
     if (category === 'WALLET') return <Wallet {...props} />;
     if (category === 'SUBSCRIPTION') return <CalendarClock {...props} />;
+    if (category === 'BROADCAST') return <Megaphone {...props} />;
     return <Receipt {...props} />;
   };
 
@@ -179,7 +188,7 @@ const NotificationInbox = () => {
           <EmptyState
             icon={<Bell size={36} color={theme.colors.text.tertiary} strokeWidth={1.8} />}
             title="You are all caught up"
-            description="Order updates, kitchen messages and wallet activity will show up here."
+            description="Order updates, kitchen messages, wallet activity and offers will show up here."
           />
         }
         ListFooterComponent={
@@ -222,6 +231,8 @@ const NotificationInbox = () => {
               <Text
                 style={[theme.text.label, selected ? styles.tabTextActive : styles.tabText]}
                 numberOfLines={1}
+                adjustsFontSizeToFit
+                minimumFontScale={0.8}
               >
                 {label}
               </Text>

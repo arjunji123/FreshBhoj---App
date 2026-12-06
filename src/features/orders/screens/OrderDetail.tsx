@@ -1,10 +1,10 @@
 import { AppAlert } from '@components/AppAlert';
-import React, { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
 import { Image, Linking, ScrollView, StyleSheet, View } from 'react-native';
 import { useNavigation, useRoute, type RouteProp } from '@react-navigation/native';
-import { MapPin, MessageSquare, RotateCcw } from 'lucide-react-native';
+import { FileText, MapPin, MessageSquare, RotateCcw } from 'lucide-react-native';
 import { formatCurrency, formatDateTime } from '@utils/format';
-import { ApiError } from '@api';
+import { ApiError, apiClient, ordersApi } from '@api';
 import { AppBar, Badge, Button, Card, Divider, Skeleton, SummaryRow, Text } from '@components/ui';
 import { StarRow } from '@components/ui/Rating';
 import type { PrivateNavigation, PrivateStackParamList } from '@app/navigation/navigation.types';
@@ -26,6 +26,7 @@ const OrderDetail = () => {
 
   const { data: order, isLoading } = useOrder(params.orderId);
   const reorder = useReorder();
+  const [openingInvoice, setOpeningInvoice] = useState(false);
 
   if (isLoading || !order) {
     return (
@@ -41,6 +42,19 @@ const OrderDetail = () => {
 
   const address = order.address as Record<string, any>;
   const isDelivered = order.status === 'DELIVERED';
+
+  const handleInvoice = async () => {
+    if (openingInvoice) return;
+    setOpeningInvoice(true);
+    try {
+      const { path } = await ordersApi.invoiceLink(order.id);
+      await Linking.openURL(`${apiClient.baseUrl}${path}`);
+    } catch (error) {
+      AppAlert.alert('Could not open the invoice', error instanceof ApiError ? error.message : 'Please try again.');
+    } finally {
+      setOpeningInvoice(false);
+    }
+  };
 
   const handleReorder = () =>
     reorder.mutate(order.id, {
@@ -106,6 +120,13 @@ const OrderDetail = () => {
           ) : null}
         </View>
 
+        {order.status === 'SCHEDULED' && order.slot?.scheduledFor ? (
+          <Text style={[theme.text.bodyMedium, styles.deliveredAt]}>Scheduled for {formatDateTime(order.slot.scheduledFor)}</Text>
+        ) : null}
+        {order.status === 'CANCELLED' && order.refund?.label ? (
+          <Text style={[theme.text.bodySmall, styles.deliveredAt]}>{order.refund.label}</Text>
+        ) : null}
+
         <Card padding="lg" elevation="sm" style={styles.card}>
           <OrderStatusStepper
             steps={order.tracking.steps}
@@ -169,6 +190,9 @@ const OrderDetail = () => {
               tone="discount"
             />
           ) : null}
+ {order.pricing.tipAmount ? (
+            <SummaryRow label="Tip for the kitchen" value={order.pricing.tipAmount} tone="muted" />
+          ) : null}
           <Divider dashed spacing={theme.spacing.sm} />
           <SummaryRow label="Total paid" value={order.pricing.totalAmount} tone="total" />
           <Text style={[theme.text.caption, styles.paymentMeta]}>
@@ -192,21 +216,27 @@ const OrderDetail = () => {
 
         <View style={styles.actions}>
           <Button
-            title="Report an issue"
+            title="Get help with this order"
             variant="outline"
-            onPress={() =>
-              Linking.openURL(
-                `https://wa.me/${order.support.whatsapp.replace(/\D/g, '')}?text=${encodeURIComponent(
-                  `Hi FreshBhoj, I need help with order ${order.orderNumber}`,
-                )}`,
-              ).catch(() => AppAlert.alert('Could not open WhatsApp'))
-            }
+            onPress={() => navigation.navigate('OrderHelp', { orderId: order.id, orderNumber: order.orderNumber })}
             leftIcon={
               <MessageSquare size={16} color={theme.colors.text.primary} strokeWidth={2.2} />
             }
             fullWidth={false}
             style={styles.actionButton}
           />
+
+          {isDelivered ? (
+            <Button
+              title="Invoice"
+              variant="outline"
+              onPress={handleInvoice}
+              loading={openingInvoice}
+              leftIcon={<FileText size={16} color={theme.colors.text.primary} strokeWidth={2.2} />}
+              fullWidth={false}
+              style={styles.actionButton}
+            />
+          ) : null}
 
           {order.canReorder ? (
             <Button

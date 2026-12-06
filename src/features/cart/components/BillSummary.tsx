@@ -1,6 +1,6 @@
 import React, { useMemo } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { Bike, Coins, Landmark, ReceiptText, ShoppingBag, TicketPercent } from 'lucide-react-native';
+import { Bike, Coins, HandCoins, Landmark, ReceiptText, ShoppingBag, TicketPercent } from 'lucide-react-native';
 import { formatCurrency } from '@utils/format';
 import { Text } from '@components/ui';
 import type { PriceBreakdown } from '@api/types';
@@ -70,6 +70,7 @@ const BillSummary: React.FC<BillSummaryProps> = ({ pricing, couponCode, title = 
         {pricing.coinDiscount > 0
           ? row('FreshBhoj Coins', `− ${formatCurrency(pricing.coinDiscount)}`, Coins, true)
           : null}
+        {pricing.tipAmount ? row('Tip for the kitchen', formatCurrency(pricing.tipAmount), HandCoins) : null}
       </View>
 
       <View style={styles.totalRow}>

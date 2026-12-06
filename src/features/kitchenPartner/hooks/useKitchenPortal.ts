@@ -4,6 +4,8 @@ import {
   KitchenDetailsInput,
   kitchenAdsApi,
   kitchenBhojAiApi,
+  kitchenCouponsApi,
+  type KitchenCouponInput,
   kitchenDashboardApi,
   kitchenFssaiAssistanceApi,
   kitchenMenuApi,
@@ -16,6 +18,7 @@ import {
   kitchenPremiumApi,
   kitchenProfileApi,
   kitchenReelsApi,
+  kitchenReviewReplyApi,
   kitchenReviewsApi,
   kitchenSupportApi,
   kitchenStoriesApi,
@@ -27,6 +30,7 @@ import {
   LocationInput,
   OnboardingDocumentInput,
   OwnerDetailsInput,
+  BulkMenuInput,
   UpdateWeeklyHoursInput,
   UpsertHolidayInput,
   UpsertMealInput,
@@ -54,6 +58,8 @@ const kitchenKeys = {
   profile: ['kitchen', 'profile'] as const,
   orders: ['kitchen', 'orders'] as const,
   ordersHistory: (params: unknown) => ['kitchen', 'orders', 'history', params] as const,
+  scheduled: ['kitchen', 'orders', 'scheduled'] as const,
+  coupons: ['kitchen', 'coupons'] as const,
   orderDetail: (id: string) => ['kitchen', 'orders', 'detail', id] as const,
   menu: ['kitchen', 'menu'] as const,
   cuisines: ['kitchen', 'cuisines'] as const,
@@ -205,6 +211,41 @@ export function useKitchenIncomingOrders() {
   });
 }
 
+export function useKitchenScheduledOrders() {
+  const enabled = useKitchenAuthed();
+  return useQuery({ queryKey: kitchenKeys.scheduled, queryFn: kitchenOrdersApi.scheduled, enabled, refetchInterval: 60_000 });
+}
+
+export function useKitchenCoupons() {
+  const enabled = useKitchenAuthed();
+  return useQuery({ queryKey: kitchenKeys.coupons, queryFn: kitchenCouponsApi.list, enabled });
+}
+
+export function useSaveKitchenCoupon() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, input }: { id?: string; input: KitchenCouponInput }) =>
+      id ? kitchenCouponsApi.update(id, input) : kitchenCouponsApi.create(input),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: kitchenKeys.coupons }),
+  });
+}
+
+export function useSetKitchenCouponActive() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, isActive }: { id: string; isActive: boolean }) => kitchenCouponsApi.setActive(id, isActive),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: kitchenKeys.coupons }),
+  });
+}
+
+export function useDeleteKitchenCoupon() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => kitchenCouponsApi.remove(id),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: kitchenKeys.coupons }),
+  });
+}
+
 export function useKitchenOrderHistory(params: { page: number; dateFrom?: string; dateTo?: string; status?: OrderStatus[] }) {
   const enabled = useKitchenAuthed();
   return useQuery({
@@ -269,6 +310,16 @@ export function useUpdateMeal() {
   return useMutation({
     mutationFn: ({ id, input }: { id: string; input: Partial<UpsertMealInput> }) => kitchenMenuApi.update(id, input),
     onSuccess: () => invalidateAfterMenuChange(queryClient),
+  });
+}
+
+export function useBulkMenu() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (input: BulkMenuInput) => kitchenMenuApi.bulk(input),
+    onSuccess: (result) => {
+      if (!result.preview) invalidateAfterMenuChange(queryClient);
+    },
   });
 }
 
@@ -387,11 +438,14 @@ export function useKitchenUpload() {
       asset,
       purpose,
       fallbackType,
+      onProgress,
     }: {
       asset: { uri: string; type?: string; fileName?: string; fileSize?: number };
       purpose: string;
       fallbackType?: string;
-    }) => kitchenUploadApi.upload(asset, purpose, fallbackType),
+      /** 0-100 while the file is uploading directly to storage. */
+      onProgress?: (percent: number) => void;
+    }) => kitchenUploadApi.upload(asset, purpose, fallbackType, onProgress),
   });
 }
 
@@ -602,6 +656,22 @@ export function useRemoveHoliday() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (date: string) => kitchenOperatingHoursApi.removeHoliday(date),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: kitchenKeys.operatingHours }),
+  });
+}
+
+export function useAddClosure() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (input: { from: string; to: string; message?: string }) => kitchenOperatingHoursApi.addClosure(input),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: kitchenKeys.operatingHours }),
+  });
+}
+
+export function useRemoveClosure() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ from, to }: { from: string; to: string }) => kitchenOperatingHoursApi.removeClosure(from, to),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: kitchenKeys.operatingHours }),
   });
 }
@@ -937,6 +1007,14 @@ export function useKitchenReviewsList(kitchenId: string | undefined, params: { p
     queryFn: () => kitchenReviewsApi.list(kitchenId as string, { ...params, limit: 10 }),
     enabled: !!kitchenId,
   });
+}
+
+export function useSaveReviewReply() {
+  return useMutation({ mutationFn: ({ id, text }: { id: string; text: string }) => kitchenReviewReplyApi.save(id, text) });
+}
+
+export function useDeleteReviewReply() {
+  return useMutation({ mutationFn: (id: string) => kitchenReviewReplyApi.remove(id) });
 }
 
 export function useKitchenSupportContact() {

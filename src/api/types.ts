@@ -34,6 +34,7 @@ export type GoalTag =
 
 export type OrderStatus =
   | 'PENDING_PAYMENT'
+  | 'SCHEDULED'
   | 'PLACED'
   | 'ACCEPTED'
   | 'PREPARING'
@@ -141,6 +142,8 @@ export interface KitchenCard {
   prepTimeMins: number;
   openingHours: { opensAt: string; closesAt: string };
   isOpenNow: boolean;
+  /** Scheduled closure (holiday mode): last closed day (YYYY-MM-DD) + the kitchen's message. */
+  closure?: { until: string; message: string | null } | null;
   signatureDish: { id: string; name: string; image: string | null; price: number } | null;
 }
 
@@ -353,7 +356,8 @@ export type WalletTransactionReason =
   | 'ORDER_PAYMENT'
   | 'SUBSCRIPTION_PAYMENT'
   | 'WITHDRAWAL'
-  | 'REFUND';
+  | 'REFUND'
+  | 'ADMIN_ADJUSTMENT';
 
 export interface WalletSummary {
   balanceRs: number;
@@ -586,6 +590,8 @@ export interface PriceBreakdown {
   amountToFreeDelivery: number;
   minOrderValue: number;
   freeDeliveryAbove: number;
+  /** Optional tip in rupees; only present on order bills, never on the cart quote. */
+  tipAmount?: number;
   /** False for a guest cart whose delivery fee / taxes the server has not quoted (yet). */
   isQuoted?: boolean;
 }
@@ -719,6 +725,8 @@ export interface OrderDetail extends OrderCard {
     couponDiscount: number;
     coinsRedeemed: number;
     coinDiscount: number;
+    /** Optional tip, not taxed or commissioned: it goes to the kitchen in full. */
+    tipAmount?: number;
     totalAmount: number;
     couponCode: string | null;
   };
@@ -730,8 +738,18 @@ export interface OrderDetail extends OrderCard {
     expectedAt: string;
     minutesRemaining: number;
     rangeLabel: string;
+    /** Ready-made sentence, e.g. "Estimated delivery by 9:23 PM". */
+    text?: string;
   };
-  tracking: { isCancelled: boolean; currentIndex: number; steps: TrackingStep[] };
+  tracking: {
+    isCancelled: boolean;
+    currentIndex: number;
+    cancelledAt?: string | null;
+    steps: TrackingStep[];
+    /** Every status the order really went through, with the time. */
+    timeline?: Array<{ status: OrderStatus; label: string; note: string | null; at: string }>;
+  };
+  refund?: { state: 'REFUNDED' | 'PENDING' | 'NONE'; amount: number; label: string } | null;
   deliveryPartner: {
     id: string;
     name: string;
@@ -758,6 +776,8 @@ export interface Review {
   createdAt: string;
   meal: { id: string; name: string } | null;
   author: { id: string; name: string; avatar: string | null; initials: string };
+  /** The kitchen's public reply, if any. */
+  reply?: { text: string; at: string; updatedAt: string | null; kitchenName: string } | null;
 }
 
 export interface ReviewSummary {
@@ -898,7 +918,7 @@ export interface RedeemReferralResult extends ReferralSummary {
 
 // ── Notification inbox ──────────────────────────────────────────────────────
 
-export type CustomerNotificationCategory = 'ORDER' | 'SUBSCRIPTION' | 'WALLET';
+export type CustomerNotificationCategory = 'ORDER' | 'SUBSCRIPTION' | 'WALLET' | 'BROADCAST';
 
 export interface CustomerNotification {
   /** Prefixed with its source, e.g. `order-event:<uuid>`. */
@@ -906,8 +926,8 @@ export interface CustomerNotification {
   category: CustomerNotificationCategory;
   title: string;
   body: string;
-  /** Deep-link hints: `orderId`, `subscriptionId` or `walletTransactionId`. */
-  data: { orderId?: string; subscriptionId?: string; walletTransactionId?: string; status?: string } | null;
+  /** Deep-link hints: `orderId`, `subscriptionId`, `walletTransactionId`, or (offers) `deepLink`, an in-app path like `/k/<slug>`. */
+  data: { orderId?: string; subscriptionId?: string; walletTransactionId?: string; status?: string; deepLink?: string; broadcastId?: string } | null;
   isRead: boolean;
   createdAt: string;
 }
@@ -990,7 +1010,7 @@ export interface OrderChatMessage {
 
 // ── Legal documents ─────────────────────────────────────────────────────────
 
-export type LegalDocumentKey = 'terms' | 'privacy' | 'content';
+export type LegalDocumentKey = 'terms' | 'privacy' | 'content' | 'refund';
 
 export interface LegalDocumentSection {
   heading: string;

@@ -19,5 +19,13 @@ export function friendlyApiError(error: unknown, fallback: string): string {
       ? `Too many attempts. For your security, please try again in ${waitPhrase(secs)}.`
       : 'Too many attempts. For your security, please wait a few minutes and try again.';
   }
+  if (e.code === 'ACCOUNT_SUSPENDED') {
+    const reason = typeof e.payload?.reason === 'string' ? e.payload.reason.trim() : '';
+    const sup = e.payload?.support;
+    const contact = [sup?.phone, sup?.email].filter((v) => typeof v === 'string' && v).join(' / ');
+    return [e.message || 'This account is suspended.', reason && `Reason: ${reason}`, contact && `Contact support: ${contact}`]
+      .filter(Boolean)
+      .join('\n');
+  }
   return e.message || fallback;
 }

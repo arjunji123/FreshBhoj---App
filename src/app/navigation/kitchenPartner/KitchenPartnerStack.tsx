@@ -1,6 +1,7 @@
+import { setErrorReporterSource } from '../../../utils/errorReporter';
 import Loader from '@components/ui/Loader';
 import { ThemedScreenLayout } from '@components/DarkBackdrop';
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { useTheme } from '@app/theme/useTheme';
@@ -22,6 +23,7 @@ import Payouts from '@features/kitchenPartner/screens/Payouts';
 import KitchenTimings from '@features/kitchenPartner/screens/KitchenTimings';
 import UploadGuide from '@features/kitchenPartner/screens/UploadGuide';
 import OrderChat from '@features/kitchenPartner/screens/OrderChat';
+import KitchenCoupons from '@features/kitchenPartner/screens/KitchenCoupons';
 import AdsCampaigns from '@features/kitchenPartner/screens/AdsCampaigns';
 import AdsCampaignDetail from '@features/kitchenPartner/screens/AdsCampaignDetail';
 import Subscribers from '@features/kitchenPartner/screens/Subscribers';
@@ -125,6 +127,10 @@ const createStyles = (theme: ReturnType<typeof useTheme>) => StyleSheet.create({
 });
 
 export function KitchenPartnerStack() {
+  useEffect(() => {
+    setErrorReporterSource('app-kitchen');
+    return () => setErrorReporterSource('app-user');
+  }, []);
   return (
     <Stack.Navigator screenLayout={ThemedScreenLayout} screenOptions={{ headerShown: false, animation: 'slide_from_right' }}>
       <Stack.Screen name="KitchenTabs" component={KitchenGate} />
@@ -137,6 +143,7 @@ export function KitchenPartnerStack() {
       <Stack.Screen name="KitchenTimings" component={KitchenTimings} />
       <Stack.Screen name="UploadGuide" component={UploadGuide} />
       <Stack.Screen name="OrderChat" component={OrderChat} />
+      <Stack.Screen name="KitchenCoupons" component={KitchenCoupons} />
       <Stack.Screen name="AdsCampaigns" component={AdsCampaigns} />
       <Stack.Screen name="AdsCampaignDetail" component={AdsCampaignDetail} />
       <Stack.Screen name="Subscribers" component={Subscribers} />

@@ -15,6 +15,8 @@ import { usePlaceOrder } from '@features/orders/hooks/useOrders';
 import BillSummary from '../components/BillSummary';
 import PaymentMethodPicker from '../components/PaymentMethodPicker';
 import DeliverySlotPicker, { type SlotChoice } from '../components/DeliverySlotPicker';
+import TipPicker from '../components/TipPicker';
+import { useTipConfig } from '../hooks/useCheckoutConfig';
 import { useCart } from '../hooks/useCart';
 import { useTheme } from "@app/theme/useTheme";
 
@@ -36,6 +38,8 @@ const Checkout = () => {
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('UPI');
   const [slot, setSlot] = useState<SlotChoice>({ type: 'NOW' });
   const [notes, setNotes] = useState('');
+  const [tip, setTip] = useState(0);
+  const tipConfig = useTipConfig();
 
   // Always follow the default address: the "Change" picker works by setting a
   // new default, so a copy pinned in local state would ignore the choice.
@@ -50,12 +54,18 @@ const Checkout = () => {
       return;
     }
 
+    if (slot.type === 'SCHEDULED' && !slot.isoTime) {
+      AppAlert.alert('Pick a delivery time', 'Choose a day and a time slot, or switch back to Now.');
+      return;
+    }
+
     placeOrder.mutate(
       {
         addressId: selectedAddress.id,
         paymentMethod,
         slotType: slot.type,
         scheduledFor: slot.type === 'SCHEDULED' ? slot.isoTime : undefined,
+        tipAmount: tip > 0 ? tip : undefined,
         orderNotes: notes.trim() || undefined,
       },
       {
@@ -70,7 +80,9 @@ const Checkout = () => {
         },
         onError: (error) =>
           AppAlert.alert(
-            'Could not place your order',
+            error instanceof ApiError && error.isCouponUnavailable
+              ? 'Coupon no longer available'
+              : 'Could not place your order',
             error instanceof ApiError ? error.message : 'Please try again.',
           ),
       },
@@ -175,6 +187,8 @@ const Checkout = () => {
             value={slot}
             onChange={setSlot}
             prepTimeMins={cart.kitchen?.prepTimeMins ?? 25}
+            kitchenId={cart.kitchen?.id}
+            kitchenClosed={cart.kitchen ? !cart.kitchen.isOpenNow : false}
           />
         </View>
 
@@ -214,7 +228,13 @@ const Checkout = () => {
           <PaymentMethodPicker value={paymentMethod} onChange={setPaymentMethod} />
         </View>
 
-        <BillSummary pricing={cart.pricing} couponCode={cart.coupon.code} title="Bill details" />
+        {/* ── Tip ─────────────────────────────────────────────────────── */}
+        <View style={[styles.block, styles.padded]}>
+          <Text style={[theme.text.label, styles.blockTitle]}>Tip for the kitchen</Text>
+          <TipPicker value={tip} onChange={setTip} chips={tipConfig.chips} max={tipConfig.max} />
+        </View>
+
+        <BillSummary pricing={{ ...cart.pricing, tipAmount: tip, totalAmount: cart.pricing.totalAmount + tip }} couponCode={cart.coupon.code} title="Bill details" />
 
         {cart.checkout.blockers.length ? (
           <View style={styles.blockers}>
@@ -230,7 +250,7 @@ const Checkout = () => {
       <StickyBar>
         <View style={styles.stickyRow}>
           <View>
-            <Text style={theme.text.h4}>{formatCurrency(cart.pricing.totalAmount)}</Text>
+            <Text style={theme.text.h4}>{formatCurrency(cart.pricing.totalAmount + tip)}</Text>
             <View style={styles.secureRow}>
               <Lock size={10} color={theme.colors.text.tertiary} strokeWidth={2.4} />
               <Text style={[theme.text.caption, styles.secureText]}>Secure payment</Text>
@@ -241,7 +261,7 @@ const Checkout = () => {
             size="sm"
             onPress={handlePlaceOrder}
             loading={placeOrder.isPending}
-            disabled={!selectedAddress || !cart.checkout.canCheckout}
+            disabled={!selectedAddress || !cart.checkout.canCheckout || (slot.type === 'SCHEDULED' && !slot.isoTime)}
             fullWidth={false}
             style={styles.placeButton}
           />

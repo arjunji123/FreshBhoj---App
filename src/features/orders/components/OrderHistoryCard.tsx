@@ -16,6 +16,7 @@ interface OrderHistoryCardProps {
 
 const STATUS_TONE: Record<OrderStatus, BadgeTone> = {
   PENDING_PAYMENT: 'warning',
+  SCHEDULED: 'info',
   PLACED: 'info',
   ACCEPTED: 'info',
   PREPARING: 'brand',

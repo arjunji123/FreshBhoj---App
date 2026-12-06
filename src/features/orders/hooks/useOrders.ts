@@ -1,12 +1,15 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { ordersApi, qk } from '@api';
+import { ApiError, ordersApi, qk } from '@api';
 import type { PlaceOrderInput } from '@api/endpoints/orders.api';
 import type { OrderCard, OrderStatus, Paginated } from '@api/types';
+import { isTerminalStatus, nextPollDelay, trackingSignature } from '../trackingPolling';
 import { useAuthStore } from '@features/authentication/store/authStore';
 
-/** How often the tracking screen re-polls while an order is in flight. */
+/** How often the Home strip re-polls while an order is in flight. */
 const TRACKING_POLL_MS = 15_000;
+
+export { isTerminalStatus, nextPollDelay, trackingSignature };
 
 export function useOrderHistory(status?: OrderStatus[]) {
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
@@ -49,15 +52,23 @@ export function useOrder(orderId: string) {
  */
 export function useOrderTracking(orderId: string) {
   const queryClient = useQueryClient();
+  // How many polls in a row brought nothing new: the wait grows (with backoff) until something changes.
+  const unchanged = useRef(0);
+  const lastSignature = useRef('');
 
   const query = useQuery({
     queryKey: qk.orders.tracking(orderId),
-    queryFn: () => ordersApi.tracking(orderId),
+    queryFn: async () => {
+      const data = await ordersApi.tracking(orderId);
+      const signature = trackingSignature(data);
+      unchanged.current = signature === lastSignature.current ? unchanged.current + 1 : 0;
+      lastSignature.current = signature;
+      return data;
+    },
     enabled: Boolean(orderId),
     refetchInterval: (q) => {
-      const status = q.state.data?.status;
-      if (!status || status === 'DELIVERED' || status === 'CANCELLED') return false;
-      return TRACKING_POLL_MS;
+      if (isTerminalStatus(q.state.data?.status)) return false;
+      return nextPollDelay(unchanged.current, q.state.fetchFailureCount);
     },
   });
 
@@ -77,6 +88,13 @@ export function usePlaceOrder() {
 
   return useMutation({
     mutationFn: (input: PlaceOrderInput) => ordersApi.place(input),
+    onError: (error) => {
+      // The server drops a coupon that ran out / expired and refuses the order (nothing was charged):
+      // reload the cart so the new total is on screen before the customer confirms again.
+      if (error instanceof ApiError && error.isCouponUnavailable) {
+        queryClient.invalidateQueries({ queryKey: qk.cart.all });
+      }
+    },
     onSuccess: (order) => {
       queryClient.setQueryData(qk.orders.detail(order.id), order);
       queryClient.invalidateQueries({ queryKey: qk.orders.all });

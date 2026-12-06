@@ -11,11 +11,15 @@ import { useKitchenAuthStore } from '@features/kitchenPartner/store/kitchenAuthS
 import LoginGateSheet from '@features/authentication/components/LoginGateSheet';
 import { navigationRef } from './navigationRef';
 import MiniCartBar from '@components/MiniCartBar';
+import { usePushRegistration } from '@features/notifications/hooks/usePushRegistration';
 
 export function AppNavigator() {
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
   const isGuest = useAuthStore((state) => state.isGuest);
   const isKitchenAuthenticated = useKitchenAuthStore((state) => state.isAuthenticated);
+  // No-ops until a native push provider is installed (docs/PUSH_NOTIFICATIONS.md).
+  usePushRegistration('kitchen', isKitchenAuthenticated);
+  usePushRegistration('customer', Boolean(isAuthenticated) && !isKitchenAuthenticated);
   const theme = useTheme();
   const isDark = useThemeStore((state) => state.resolvedScheme) === 'dark';
 

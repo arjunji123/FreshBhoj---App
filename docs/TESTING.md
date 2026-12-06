@@ -24,8 +24,12 @@ One codebase, two apps: the **customer app** and the **kitchen-partner app** (ki
 | `stores/authStores.test.ts` | Customer store (sign-in, new-user/PENDING_PROFILE routing, location restore, sign-out clears cache, guest mode, session-expired alert only when there is a reason) and kitchen store (token separation, sign-out, suspension alert). |
 | `auth/resolveLoginFlow.test.ts` | `/auth/identify` login logic: new customer, customer, kitchen, both -> chooser, blocked, blocked-but-both, 404 fallback to `/auth/account-type`, other errors propagate. |
 | `utils/format.test.ts` | Currency (en-IN, no paise), compact counts, phone/E.164, initials, relative time, `friendlyApiError` (429 lock-out copy). |
+| `utils/directUpload.test.ts` | Direct-to-Cloudinary upload helper with a fake `XMLHttpRequest`: sign -> signed multipart POST (api_key, signature, params, file part) -> confirm, progress 0..100, `{mode:'server'}` multipart fallback, empty/oversize rejected before any request, network / size / format / expired errors map to readable messages, confirm retried once on a network blip only. |
+| `utils/errorReporter.test.ts` | JS crash reporter (no native Sentry): scrubs phones/emails/JWTs/OTPs, never sends an Authorization header, dedupes, max 5 per session, stops after the server says `{enabled:false}`, survives network errors, chains the previous global error handler. |
 | `stores/subscriptionAndCart.test.ts` | Setup-Plan wizard state (accumulate, reset), guest cart (merge, remove, story attribution, `buildGuestCart` totals). |
+| `data/legalDocs.test.ts` | Refund & Cancellation Policy fallback copy, screen registered/typed/linked from Settings, copy matches the backend `legal.constants.ts` (skipped if the backend repo is not next to the app). Also: `ApiError.isCouponUnavailable` (client test) and guest-cart reel attribution (store test). |
 | `data/whatsNew.test.ts` | What's New entries complete + newest-first, and **byte-identical to `../Freshbhoj-website/lib/whatsNew.ts`** (skipped if the website repo is not checked out next to the app). |
+| `push/push.test.ts` | Push adapter (37): no-op without a native provider; permission denied / no token / API failure never throws and is not cached; register once, skip unchanged tokens for 12 h, re-register on rotation; one `deviceId` per install; kitchen vs customer endpoints and token slots; sign-out (both stores) unregisters with the still-valid session; deep-link whitelist (`/orders/<id>`, `/k/<slug>` resolved to the id, external/`//host`/junk rejected); Offers tab API (`category=BROADCAST`, `broadcast:<id>` encoded when marking read). Setup + native step: `docs/PUSH_NOTIFICATIONS.md`. |
 | `theme/palette.test.ts` | Light/dark token parity, neutral ramp inverts, CTA is `#12865F`, brand scales are green, **no orange** (EGG food-type indicator exempt). |
 | `static/navigation.test.ts` | Static scan: every `navigate/push/replace('X')` in `src` is a registered `<Stack.Screen name="X">`; no duplicate names per stack; every screen has a ParamList entry. |
 | `static/configGuard.test.ts` | No `console.log`/`debug`; no console call mentions tokens/otp/Authorization; no live host or API keys in `src`; no hard-coded `123456`; fallback base URL is the emulator host; prod flavour has cleartext off; release is signed with the release config; `.env*`/keystores are git-ignored. |
@@ -298,3 +302,16 @@ Scenario extras to repeat on the bold rows: both-account phone chooser; banned/s
 * Contract test checks GETs only; mutations (cart, orders, subscriptions) are untested automatically.
 * Release flavours all read `.env` (see 3. Environment).
 * iOS Info.plist has no microphone / speech usage strings; verify before shipping voice input on iOS.
+
+## App status gate
+`__tests__/appStatus/appStatus.test.ts` covers maintenance, minimum/latest version, soft-prompt-once and fail-open logic. The gate UI (`src/features/appStatus/AppStatusGate.tsx`) needs a manual device check: turn maintenance on in admin Settings > App availability, background and reopen the app.
+
+## Kitchen feature batch
+`__tests__/utils/kitchenW1b.test.ts` (timing validation parity with backend, new-order detection, export range check, ACCOUNT_SUSPENDED message) and `__tests__/api/kitchenClient.test.ts` (reason + support passed to the sign-out handler). The screens (review reply, closures, menu select/bulk bar, new-order banner, Share export, customer "Closed until"/reply) need a manual device check; no emulator was driven for this work.
+
+## Push notifications and Offers
+`__tests__/push/push.test.ts` covers the JS adapter. The native push library is not installed (see `docs/PUSH_NOTIFICATIONS.md`), so phone push is a manual check after the owner's native step. Without it, verify on a device: Admin > Broadcasts sends an offer, the Home bell badge updates within a minute, Notifications > Offers shows it (dark mode too), tapping opens the linked screen, and it turns read. The 5-tab segmented control must not truncate at 360 dp.
+
+## Checkout features batch (W2F)
+
+`__tests__/utils/checkoutW2f.test.ts`: tip parsing and bounds, tracking-poll backoff (10 s x1.5, doubles on failure, 60 s cap, stops at DELIVERED/CANCELLED), order-help form validation, GSTIN parity with the backend pattern, kitchen coupon form bounds and request body (IST day edges), What's New entry. The screens (tip chips, delivery-later day/time picker, Get help, tracking timeline/refund/ETA text, kitchen Coupons, Scheduled tab, GSTIN field, Invoice button) need a manual device check; no emulator was driven for this work.

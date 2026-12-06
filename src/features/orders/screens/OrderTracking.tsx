@@ -18,6 +18,7 @@ import AppGradient from '@components/AppGradient';
 import { AppBar, AppBarAction, Button, EmptyState, Skeleton, SummaryRow, Text } from '@components/ui';
 import type { PrivateNavigation, PrivateStackParamList } from '@app/navigation/navigation.types';
 import OrderStatusStepper from '../components/OrderStatusStepper';
+import { formatDateTime } from '@utils/format';
 import { useCancelOrder, useOrder, useOrderTracking } from '../hooks/useOrders';
 import { useTheme } from "@app/theme/useTheme";
 
@@ -68,7 +69,7 @@ const OrderTracking = () => {
   };
 
   const handleCancel = () => {
-    AppAlert.alert('Cancel this order?', 'The kitchen has not started cooking yet.', [
+    AppAlert.alert('Cancel this order?', tracking?.status === 'SCHEDULED' ? 'It is free to cancel until the kitchen starts on it. You will get a full refund.' : 'The kitchen has not started cooking yet.', [
       { text: 'Keep order', style: 'cancel' },
       {
         text: 'Cancel order',
@@ -116,6 +117,7 @@ const OrderTracking = () => {
   }
 
   const isCancelled = tracking.tracking.isCancelled;
+  const isScheduled = tracking.status === 'SCHEDULED';
   const etaColors = isCancelled
     ? [theme.colors.neutral[600], theme.colors.neutral[800]]
     : theme.colors.gradients.brand;
@@ -149,11 +151,21 @@ const OrderTracking = () => {
             <Text style={[theme.text.caption, styles.etaChipText]}>{statusText}</Text>
           </View>
           <Text style={[theme.text.caption, styles.etaLabel]}>
-            {isCancelled ? 'Order status' : 'Estimated delivery'}
+            {isCancelled ? 'Order status' : isScheduled ? 'Scheduled for' : 'Estimated delivery'}
           </Text>
           <Text style={[theme.text.displaySmall, styles.etaValue]}>
-            {isCancelled ? 'Cancelled' : tracking.eta.rangeLabel}
+            {isCancelled
+              ? 'Cancelled'
+              : isScheduled && tracking.slot?.scheduledFor
+                ? formatDateTime(tracking.slot.scheduledFor)
+                : tracking.eta.rangeLabel}
           </Text>
+          {!isCancelled && !isScheduled && tracking.eta.text ? (
+            <Text style={[theme.text.bodySmall, styles.etaLabel]}>{tracking.eta.text}</Text>
+          ) : null}
+          {isCancelled && tracking.refund?.label ? (
+            <Text style={[theme.text.bodySmall, styles.etaLabel]}>{tracking.refund.label}</Text>
+          ) : null}
         </AppGradient>
 
         {/* Timeline */}
@@ -256,6 +268,9 @@ const OrderTracking = () => {
               />
             ))}
             <View style={styles.hairline} />
+            {order.pricing.tipAmount ? (
+              <SummaryRow label="Tip for the kitchen" value={order.pricing.tipAmount} tone="muted" />
+            ) : null}
             <SummaryRow label="Total" value={order.totalAmount} tone="total" />
           </View>
         ) : null}
@@ -272,9 +287,18 @@ const OrderTracking = () => {
           ) : null}
         </View>
 
-        <PressableScale onPress={openWhatsApp} style={styles.helpLink} accessibilityRole="link">
+        <PressableScale
+          onPress={() => navigation.navigate('OrderHelp', { orderId: params.orderId, orderNumber: tracking.orderNumber })}
+          style={styles.helpLink}
+          accessibilityRole="button"
+          accessibilityLabel="Get help with this order"
+        >
           <HelpCircle size={16} color={theme.colors.text.brand} strokeWidth={2.2} />
-          <Text style={[theme.text.label, styles.helpText]}>Need help with this order?</Text>
+          <Text style={[theme.text.label, styles.helpText]}>Get help with this order</Text>
+        </PressableScale>
+        <PressableScale onPress={openWhatsApp} style={styles.helpLink} accessibilityRole="link">
+          <MessageSquare size={16} color={theme.colors.text.brand} strokeWidth={2.2} />
+          <Text style={[theme.text.label, styles.helpText]}>Chat with us on WhatsApp</Text>
         </PressableScale>
       </ScrollView>
     </View>

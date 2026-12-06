@@ -250,19 +250,22 @@ const FoodFeed = () => {
               }
               onAddToCart={() =>
                 item.meal &&
-                addToCart({
-                  id: item.meal.id,
-                  name: item.meal.name,
-                  isOrderable: item.meal.isAvailable,
-                  image: item.meal.image,
-                  price: item.meal.price,
-                  mrp: item.meal.mrp,
-                  foodType: item.meal.foodType,
-                  calories: item.meal.calories,
-                  proteinG: item.meal.proteinG,
-                  isAvailable: item.meal.isAvailable,
-                  kitchen: item.kitchen,
-                })
+                addToCart(
+                  {
+                    id: item.meal.id,
+                    name: item.meal.name,
+                    isOrderable: item.meal.isAvailable,
+                    image: item.meal.image,
+                    price: item.meal.price,
+                    mrp: item.meal.mrp,
+                    foodType: item.meal.foodType,
+                    calories: item.meal.calories,
+                    proteinG: item.meal.proteinG,
+                    isAvailable: item.meal.isAvailable,
+                    kitchen: item.kitchen,
+                  },
+                  { sourceReelId: item.id },
+                )
               }
               quantity={item.meal ? getQuantity(item.meal.id) : 0}
               onChangeQuantity={item.meal ? (next) => changeQuantity(item.meal!.id, next) : undefined}

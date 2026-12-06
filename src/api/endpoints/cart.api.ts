@@ -10,6 +10,8 @@ export interface AddCartItemInput {
   replaceCart?: boolean;
   /** Set when this add-to-cart came from tapping a shoppable Kitchen Story. */
   sourceStoryId?: string;
+  /** Set when this add-to-cart came from a shoppable Food Feed reel, so the order is attributed to it. */
+  sourceReelId?: string;
 }
 
 export const cartApi = {

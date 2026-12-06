@@ -48,6 +48,7 @@ const EditProfile = () => {
         uri: asset.uri,
         name: asset.fileName ?? 'profile.jpg',
         type: asset.type ?? 'image/jpeg',
+        size: asset.fileSize,
       },
       {
         onError: (apiError) =>

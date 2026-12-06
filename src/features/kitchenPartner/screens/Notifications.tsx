@@ -1,3 +1,4 @@
+import { resolveKitchenTarget } from '@features/notifications/push/pushLinks';
 import Loader from '@components/ui/Loader';
 import { AppAlert } from '@components/AppAlert';
 import React, { useEffect, useMemo, useState } from 'react';
@@ -118,7 +119,10 @@ const Notifications = () => {
     const data = item.data;
     const orderId = typeof data?.orderId === 'string' ? data.orderId : null;
     const subscriptionId = typeof data?.subscriptionId === 'string' ? data.subscriptionId : null;
-    if (subscriptionId) {
+    const link = typeof data?.deepLink === 'string' ? resolveKitchenTarget(data.deepLink) : null;
+    if (data?.broadcast === true && link) {
+      (navigation.navigate as (name: string, params?: unknown) => void)(link.name, link.params);
+    } else if (subscriptionId) {
       navigation.navigate('SubscriberDetail', { subscriptionId });
     } else if (data?.type === 'SUGGESTIONS_READY') {
       navigation.navigate('AdsInsights');

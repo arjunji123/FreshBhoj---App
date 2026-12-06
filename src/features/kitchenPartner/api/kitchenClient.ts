@@ -8,6 +8,9 @@ const BASE_URL =
     ? Config.API_BASE_URL.replace(/\/$/, '')
     : 'http://10.0.2.2:3000/api/v1';
 
+/** For links the OS opens (e.g. the signed invoice path). */
+export const KITCHEN_BASE_URL = BASE_URL;
+
 const DEFAULT_TIMEOUT_MS = 20_000;
 
 export class KitchenApiError extends Error {
@@ -69,6 +72,17 @@ let refreshPromise: Promise<RefreshOutcome> | null = null;
 let onKitchenSessionExpired: ((reason?: string) => void) | null = null;
 let lastRefreshRejectionMessage: string | undefined;
 
+/** Builds a readable sign-out message from the structured ACCOUNT_SUSPENDED body (reason + support contact). */
+export function suspensionMessage(body: any): string | undefined {
+  if (!body || body.code !== 'ACCOUNT_SUSPENDED') return undefined;
+  const parts: string[] = [typeof body.message === 'string' && body.message ? body.message : 'Your kitchen account is suspended.'];
+  if (typeof body.reason === 'string' && body.reason.trim()) parts.push(`Reason: ${body.reason.trim()}`);
+  const s = body.support;
+  const contact = [s?.phone, s?.email].filter((v) => typeof v === 'string' && v).join(' / ');
+  if (contact) parts.push(`Contact support: ${contact}`);
+  return parts.join('\n');
+}
+
 export function setKitchenSessionExpiredHandler(handler: ((reason?: string) => void) | null): void {
   onKitchenSessionExpired = handler;
 }
@@ -97,7 +111,8 @@ async function refreshAccessToken(): Promise<RefreshOutcome> {
       if (response.status >= 500) return 'unreachable';
       if (!response.ok) {
         try {
-          lastRefreshRejectionMessage = (await response.json())?.message;
+          const body = await response.json();
+          lastRefreshRejectionMessage = suspensionMessage(body) ?? body?.message;
         } catch {
           lastRefreshRejectionMessage = undefined;
         }
@@ -174,9 +189,11 @@ async function executeRequest<T>(path: string, options: RequestOptions, isRetry 
     }
     if (accessToken) {
       kitchenTokenStore.clear();
-      const reason = [serverMessage, lastRefreshRejectionMessage].find(
-        (m) => typeof m === 'string' && /suspend|deactivat|no longer active|banned|blocked/i.test(m),
-      );
+      const reason =
+        suspensionMessage(json) ??
+        [serverMessage, lastRefreshRejectionMessage].find(
+          (m) => typeof m === 'string' && (/suspend|deactivat|no longer active|banned|blocked/i.test(m) || m.includes('Reason:')),
+        );
       onKitchenSessionExpired?.(reason);
     }
   }

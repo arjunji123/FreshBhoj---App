@@ -1,4 +1,5 @@
-import { apiClient } from '../client';
+import { ApiError, apiClient } from '../client';
+import { uploadFileDirect, type DirectSignResult, type UploadedFile } from '../../utils/directUpload';
 import type { AuthTokens, UserProfile, VerifyOtpResult } from '../types';
 
 /** Backend validates with `IsMobilePhone('en-IN')`, which wants E.164. */
@@ -77,10 +78,30 @@ export const usersApi = {
   },
 
   /** Avatar-only update, used from Edit Profile — swaps the photo without touching name/email. */
-  updateProfileImage: (profileImage: { uri: string; name: string; type: string }) => {
-    const form = new FormData();
-    form.append('profileImage', profileImage as any);
-    return apiClient.patch<{ profileImage: string }>('/customer/profile/image', form);
+  updateProfileImage: async (
+    profileImage: { uri: string; name: string; type: string; size?: number },
+    onProgress?: (percent: number) => void,
+  ): Promise<{ profileImage: string }> => {
+    // Direct-to-Cloudinary (no 4.5 MB serverless body cap); multipart is the fallback when storage isn't Cloudinary.
+    let savedByFallback = false;
+    const result = await uploadFileDirect(
+      { uri: profileImage.uri, mimeType: profileImage.type, name: profileImage.name, size: profileImage.size },
+      {
+        sign: (info) => apiClient.post<DirectSignResult>('/uploads/sign', info),
+        confirm: (info) => apiClient.post<UploadedFile>('/uploads/confirm', info),
+        multipart: async () => {
+          const form = new FormData();
+          form.append('profileImage', profileImage as any);
+          const r = await apiClient.patch<{ profileImage: string }>('/customer/profile/image', form);
+          savedByFallback = true;
+          return { url: r.profileImage };
+        },
+        makeError: (message, status = 0) => new ApiError(message, status),
+      },
+      { onProgress },
+    );
+    if (savedByFallback) return { profileImage: result.url };
+    return apiClient.patch<{ profileImage: string }>('/customer/profile/image-url', { url: result.url });
   },
 
   updateLocation: (input: {

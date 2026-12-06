@@ -36,6 +36,12 @@ describe('guest cart', () => {
     s.setQuantity('m1', 0);
     expect(useGuestCartStore.getState().lines.m1).toBeUndefined();
   });
+  it('keeps the reel attribution once set (and carries it to the post-login merge)', () => {
+    const s = useGuestCartStore.getState();
+    s.addItem(meal as any, 1, undefined, 'reel-1');
+    s.addItem(meal as any, 1);
+    expect(useGuestCartStore.getState().lines.m1.sourceReelId).toBe('reel-1');
+  });
   it('keeps the story attribution once set', () => {
     const s = useGuestCartStore.getState();
     s.addItem(meal as any, 1, 'story1');

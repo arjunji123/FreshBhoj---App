@@ -36,6 +36,7 @@ const REASON_LABEL: Record<WalletTransactionReason, string> = {
   SUBSCRIPTION_PAYMENT: 'Subscription payment',
   WITHDRAWAL: 'Withdrawal',
   REFUND: 'Refund',
+  ADMIN_ADJUSTMENT: 'Adjustment by FreshBhoj',
 };
 
 function matchesTab(tab: FilterTab, reason: WalletTransactionReason): boolean {
@@ -213,7 +214,7 @@ const Wallet = () => {
                     </View>
                     <View style={styles.txText}>
                       <Text style={theme.text.bodyMedium} numberOfLines={1}>
-                        {item.description || REASON_LABEL[item.reason]}
+                        {item.description || REASON_LABEL[item.reason] || (isCredit ? 'Credit' : 'Debit')}
                       </Text>
                       <Text style={[theme.text.caption, styles.txDate]} numberOfLines={1}>
                         {formatDateTime(item.createdAt)}

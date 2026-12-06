@@ -44,6 +44,11 @@ export class ApiError extends Error {
     return (this.statusCode === 409 || this.statusCode === 400) && this.code === 'CART_KITCHEN_CONFLICT';
   }
 
+  /** `409 COUPON_UNAVAILABLE` — the applied coupon ran out / expired while placing the order; nothing was ordered. */
+  get isCouponUnavailable(): boolean {
+    return this.statusCode === 409 && this.code === 'COUPON_UNAVAILABLE';
+  }
+
   /** `400 PAYMENTS_DISABLED` — online payment is not live yet. */
   get isPaymentsDisabled(): boolean {
     return this.code === 'PAYMENTS_DISABLED';

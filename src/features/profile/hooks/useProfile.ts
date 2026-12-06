@@ -56,7 +56,7 @@ export function useUpdateProfileImage() {
   const currentUser = useAuthStore((s) => s.user);
 
   const mutation = useMutation({
-    mutationFn: (profileImage: { uri: string; name: string; type: string }) =>
+    mutationFn: (profileImage: { uri: string; name: string; type: string; size?: number }) =>
       usersApi.updateProfileImage(profileImage),
     onSuccess: ({ profileImage }) => {
       const previous = queryClient.getQueryData<UserProfile>(qk.user.me) ?? currentUser;

@@ -1,4 +1,4 @@
-import { kitchenClient, KitchenApiError, setKitchenSessionExpiredHandler } from '@features/kitchenPartner/api/kitchenClient';
+import { kitchenClient, KitchenApiError, setKitchenSessionExpiredHandler, suspensionMessage } from '@features/kitchenPartner/api/kitchenClient';
 import { kitchenTokenStore } from '@features/kitchenPartner/api/kitchenTokenStore';
 import { tokenStore } from '@api';
 import { installFetch } from '../helpers/fetchMock';
@@ -99,5 +99,32 @@ describe('kitchen 401 / refresh', () => {
     await expect(kitchenClient.get('/partner/secure')).rejects.toMatchObject({ statusCode: 0 });
     expect(handler).not.toHaveBeenCalled();
     expect(kitchenTokenStore.getAccessToken()).toBe('OLD');
+  });
+});
+
+describe('structured ACCOUNT_SUSPENDED (moderation reason + support)', () => {
+  const body = {
+    message: 'Your kitchen has been suspended.',
+    code: 'ACCOUNT_SUSPENDED',
+    reason: 'Hygiene complaint',
+    support: { phone: '+91 99999 00000', email: 'help@freshbhoj.com' },
+  };
+
+  it('suspensionMessage builds reason + contact, ignores other bodies', () => {
+    expect(suspensionMessage(body)).toBe(
+      'Your kitchen has been suspended.\nReason: Hygiene complaint\nContact support: +91 99999 00000 / help@freshbhoj.com',
+    );
+    expect(suspensionMessage({ message: 'nope' })).toBeUndefined();
+    expect(suspensionMessage({ code: 'ACCOUNT_SUSPENDED' })).toContain('suspended');
+  });
+
+  it('refresh failure hands the full reason to the session-expired handler', async () => {
+    kitchenTokenStore.setTokens('OLD', 'RT');
+    const handler = jest.fn();
+    setKitchenSessionExpiredHandler(handler);
+    installFetch((url) => (url.endsWith('/partner/auth/token/refresh') ? { status: 401, body } : { status: 401, body: { message: 'Unauthorized' } }));
+    await expect(kitchenClient.get('/partner/secure')).rejects.toBeTruthy();
+    expect(handler).toHaveBeenCalledWith(expect.stringContaining('Reason: Hygiene complaint'));
+    expect(handler).toHaveBeenCalledWith(expect.stringContaining('help@freshbhoj.com'));
   });
 });

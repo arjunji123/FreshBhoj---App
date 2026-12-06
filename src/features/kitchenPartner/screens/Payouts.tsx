@@ -11,6 +11,7 @@ import type { BadgeTone } from '@components/ui';
 import type { KitchenPartnerNavigation } from '@app/navigation/navigation.types';
 import { KitchenApiError } from '../api/kitchenClient';
 import { usePayoutSummary, usePayoutTransactions, useRequestPayout } from '../hooks/useKitchenPortal';
+import EarningsExportCard from '../components/EarningsExportCard';
 import type { PayoutTransaction } from '../kitchenPartner.types';
 
 function statusTone(status: string): BadgeTone {
@@ -274,6 +275,7 @@ const Payouts = () => {
             ) : null}
           </>
         )}
+        <EarningsExportCard />
       </ScrollView>
     </Screen>
   );

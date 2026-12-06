@@ -77,6 +77,9 @@ export function useAddToCartFlow() {
       customizationIds: pending.customizationIds,
       specialInstructions: pending.specialInstructions,
       replaceCart: true,
+      // Keep the Story / Reel attribution through the "replace cart?" prompt.
+      sourceStoryId: pending.sourceStoryId,
+      sourceReelId: pending.sourceReelId,
     };
     setPending(null);
     addToCart.mutate(input);

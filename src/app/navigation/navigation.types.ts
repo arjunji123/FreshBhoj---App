@@ -41,7 +41,7 @@ export type PrivateStackParamList = {
   Orders: { tab?: 'orders' | 'subscriptions' } | undefined;
 
   // Discovery
-  MealDetail: { mealId: string; mealName?: string };
+  MealDetail: { mealId: string; mealName?: string; /** Set when opened from a Food Feed reel, so the order is attributed to it. */ sourceReelId?: string };
   /** Dishes of one meal category (Breakfast, Lunch…), opened from the Home tiles. */
   CategoryMeals: { slug: string; name: string };
   KitchenProfile: { kitchenId: string; kitchenName?: string };
@@ -62,6 +62,8 @@ export type PrivateStackParamList = {
   OrderDetail: { orderId: string };
   /** Customer <-> kitchen chat for one order. */
   OrderChat: { orderId: string; orderNumber?: string; kitchenName?: string };
+  /** "Get help with this order": ticket + conversation with FreshBhoj support. */
+  OrderHelp: { orderId: string; orderNumber?: string };
   WriteReview: {
     orderId?: string;
     kitchenId: string;
@@ -112,6 +114,7 @@ export type PrivateStackParamList = {
   // (`legalContent.ts`), rendered as a full page instead of a bottom sheet.
   PrivacyPolicy: undefined;
   TermsOfService: undefined;
+  RefundPolicy: undefined;
 
   // Kitchen-partner registration entry point. A signed-in customer stays
   // signed in while doing this — kitchen auth is a wholly separate session
@@ -153,6 +156,7 @@ export type KitchenPartnerStackParamList = {
   Subscribers: undefined;
   SubscriberDetail: { subscriptionId: string };
   ManagePlans: undefined;
+  KitchenCoupons: undefined;
   Wallet: undefined;
   AdsInsights: undefined;
   SuggestionDetail: { suggestionId: string };

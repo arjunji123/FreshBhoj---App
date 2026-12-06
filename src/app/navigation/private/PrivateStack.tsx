@@ -26,6 +26,7 @@ import OrderConfirmation from '@features/orders/screens/OrderConfirmation';
 import OrderTracking from '@features/orders/screens/OrderTracking';
 import OrderDetail from '@features/orders/screens/OrderDetail';
 import OrderChat from '@features/orders/screens/OrderChat';
+import OrderHelp from '@features/orders/screens/OrderHelp';
 import WriteReview from '@features/reviews/screens/WriteReview';
 
 // Account
@@ -43,6 +44,7 @@ import PaymentMethods from '@features/profile/screens/PaymentMethods';
 import Preferences from '@features/profile/screens/Preferences';
 import PrivacyPolicy from '@features/profile/screens/PrivacyPolicy';
 import TermsOfService from '@features/profile/screens/TermsOfService';
+import RefundPolicy from '@features/profile/screens/RefundPolicy';
 
 // Subscriptions
 import ManageSubscription from '@features/subscriptions/screens/ManageSubscription';
@@ -126,6 +128,7 @@ export function PrivateTabs() {
       <Stack.Screen name="OrderTracking" component={OrderTracking} />
       <Stack.Screen name="OrderDetail" component={OrderDetail} />
       <Stack.Screen name="OrderChat" component={OrderChat} />
+      <Stack.Screen name="OrderHelp" component={OrderHelp} />
       <Stack.Screen
         name="WriteReview"
         component={WriteReview}
@@ -146,6 +149,7 @@ export function PrivateTabs() {
       <Stack.Screen name="Preferences" component={Preferences} />
       <Stack.Screen name="PrivacyPolicy" component={PrivacyPolicy} />
       <Stack.Screen name="TermsOfService" component={TermsOfService} />
+      <Stack.Screen name="RefundPolicy" component={RefundPolicy} />
 
       <Stack.Screen name="ManageSubscription" component={ManageSubscription} />
       <Stack.Screen name="SetupPlanChooseKitchen" component={SetupPlanChooseKitchen} />

@@ -8,14 +8,17 @@ import { AppBar, Button, Card, EmptyState, Input, Screen, Skeleton, Text } from 
 import type { KitchenPartnerNavigation } from '@app/navigation/navigation.types';
 import { KitchenApiError } from '../api/kitchenClient';
 import {
+  useAddClosure,
   useAddHoliday,
+  useRemoveClosure,
   useKitchenProfile,
   useOperatingHours,
   useRemoveHoliday,
   useSetAcceptingOrders,
   useUpdateWeeklyHours,
 } from '../hooks/useKitchenPortal';
-import type { DayOfWeek, OperatingHoursHoliday, OperatingHoursWeeklyRow } from '../kitchenPartner.types';
+import { TIME_RE, timingProblem } from '../utils/timing';
+import type { DayOfWeek, KitchenClosure, OperatingHoursHoliday, OperatingHoursWeeklyRow } from '../kitchenPartner.types';
 
 const DAY_ORDER: DayOfWeek[] = ['MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY', 'SUNDAY'];
 const DAY_NAMES: Record<DayOfWeek, string> = {
@@ -27,7 +30,6 @@ const DAY_NAMES: Record<DayOfWeek, string> = {
   SATURDAY: 'Saturday',
   SUNDAY: 'Sunday',
 };
-const TIME_RE = /^([01]\d|2[0-3]):([0-5]\d)$/;
 
 /** `YYYY-MM-DD` that is a real calendar day (rejects 2026-02-31). Pure UTC maths so the device time zone can't skew it. */
 function isRealCalendarDate(value: string): boolean {
@@ -117,6 +119,11 @@ const KitchenTimings = () => {
         )}
 
         <Text variant="overline" color="tertiary" style={styles.sectionLabel}>
+          Temporary closure
+        </Text>
+        {hours.data ? <ClosuresSection closures={hours.data.closures ?? []} /> : null}
+
+        <Text variant="overline" color="tertiary" style={styles.sectionLabel}>
           Holidays
         </Text>
         {hours.data ? <HolidaysSection holidays={hours.data.holidays} /> : null}
@@ -133,18 +140,21 @@ function DayCard({ day }: { day: OperatingHoursWeeklyRow }) {
   const [s1End, setS1End] = useState(day.session1End ?? '');
   const [s2Start, setS2Start] = useState(day.session2Start ?? '');
   const [s2End, setS2End] = useState(day.session2End ?? '');
+  const [overnight, setOvernight] = useState(day.isOvernight ?? false);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
+    setOvernight(day.isOvernight ?? false);
     setIsClosed(day.isClosed);
     setS1Start(day.session1Start ?? '');
     setS1End(day.session1End ?? '');
     setS2Start(day.session2Start ?? '');
     setS2End(day.session2End ?? '');
-  }, [day.isClosed, day.session1Start, day.session1End, day.session2Start, day.session2End]);
+  }, [day.isOvernight, day.isClosed, day.session1Start, day.session1End, day.session2Start, day.session2End]);
 
   const isDirty =
     isClosed !== day.isClosed ||
+    overnight !== (day.isOvernight ?? false) ||
     s1Start !== (day.session1Start ?? '') ||
     s1End !== (day.session1End ?? '') ||
     s2Start !== (day.session2Start ?? '') ||
@@ -155,6 +165,16 @@ function DayCard({ day }: { day: OperatingHoursWeeklyRow }) {
     if ((s2Start && !s2End) || (!s2Start && s2End)) return 'Session 2 needs both a start and end time.';
     for (const value of [s1Start, s1End, s2Start, s2End]) {
       if (value && !TIME_RE.test(value)) return 'Use 24-hour HH:mm format, e.g. 09:00.';
+    }
+    if (isClosed) return null;
+    if (s1Start && s1End) {
+      const problem = timingProblem(s1Start, s1End, overnight);
+      if (problem) return `Session 1: ${problem}`;
+    }
+    if (s2Start && s2End) {
+      // Only the last session of the day can run past midnight.
+      const problem = timingProblem(s2Start, s2End, overnight && !!s2Start);
+      if (problem) return `Session 2: ${problem}`;
     }
     return null;
   };
@@ -175,6 +195,7 @@ function DayCard({ day }: { day: OperatingHoursWeeklyRow }) {
           session1End: s1End || undefined,
           session2Start: s2Start || undefined,
           session2End: s2End || undefined,
+          isOvernight: overnight,
         },
       },
       {
@@ -212,6 +233,15 @@ function DayCard({ day }: { day: OperatingHoursWeeklyRow }) {
             <>
               <SessionInputs label="Session 1" start={s1Start} end={s1End} onStart={setS1Start} onEnd={setS1End} />
               <SessionInputs label="Session 2 (optional)" start={s2Start} end={s2End} onStart={setS2Start} onEnd={setS2End} />
+              <View style={styles.closedRow}>
+                <Text variant="label">Closes after midnight</Text>
+                <Switch
+                  value={overnight}
+                  onValueChange={setOvernight}
+                  accessibilityLabel="Closes after midnight"
+                  trackColor={{ true: theme.colors.brand.primary }}
+                />
+              </View>
             </>
           ) : null}
 
@@ -262,6 +292,92 @@ function SessionInputs({
         <Input value={end} onChangeText={onEnd} placeholder="14:00" maxLength={5} containerStyle={styles.sessionField} size="md" />
       </View>
     </View>
+  );
+}
+
+function ClosuresSection({ closures }: { closures: KitchenClosure[] }) {
+  const addClosure = useAddClosure();
+  const removeClosure = useRemoveClosure();
+  const [from, setFrom] = useState('');
+  const [to, setTo] = useState('');
+  const [message, setMessage] = useState('');
+
+  const handleAdd = () => {
+    if (addClosure.isPending) return;
+    const f = from.trim();
+    const t = (to.trim() || f);
+    if (!isRealCalendarDate(f) || !isRealCalendarDate(t)) {
+      AppAlert.alert('Invalid date', 'Use YYYY-MM-DD, e.g. 2026-12-24.');
+      return;
+    }
+    if (f < localDateString()) {
+      AppAlert.alert('Pick today or a future date', 'A closure cannot start in the past.');
+      return;
+    }
+    if (t < f) {
+      AppAlert.alert('Check the dates', 'The last closed day must be on or after the first.');
+      return;
+    }
+    addClosure.mutate(
+      { from: f, to: t, message: message.trim() || undefined },
+      {
+        onSuccess: () => {
+          setFrom('');
+          setTo('');
+          setMessage('');
+        },
+        onError: (error) => AppAlert.alert('Could not schedule closure', error instanceof KitchenApiError ? error.message : 'Please try again.'),
+      },
+    );
+  };
+
+  return (
+    <Card style={styles.dayCard} bordered>
+      <View style={styles.dayBody}>
+        <Text variant="caption" color="secondary">
+          Going away? Close for a date range. Customers see "Closed until ..." and your message. Subscription deliveries on those days are skipped.
+        </Text>
+        {closures.map((c) => (
+          <View key={`${c.from}-${c.to}`} style={styles.closedRow}>
+            <View style={styles.emergencyText}>
+              <Text variant="label">{c.from === c.to ? c.from : `${c.from} to ${c.to}`}</Text>
+              {c.message ? (
+                <Text variant="caption" color="secondary">
+                  {c.message}
+                </Text>
+              ) : null}
+            </View>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={`Cancel closure ${c.from} to ${c.to}`}
+              onPress={() =>
+                removeClosure.mutate(
+                  { from: c.from, to: c.to },
+                  { onError: (e) => AppAlert.alert('Could not cancel', e instanceof KitchenApiError ? e.message : 'Please try again.') },
+                )
+              }
+              hitSlop={8}
+            >
+              <Trash2 size={18} color={theme.colors.text.tertiary} />
+            </Pressable>
+          </View>
+        ))}
+        <View style={styles.sessionRow}>
+          <Input value={from} onChangeText={setFrom} placeholder="From YYYY-MM-DD" maxLength={10} containerStyle={styles.sessionField} size="md" />
+          <Input value={to} onChangeText={setTo} placeholder="To YYYY-MM-DD" maxLength={10} containerStyle={styles.sessionField} size="md" />
+        </View>
+        <Input value={message} onChangeText={setMessage} placeholder="Message for customers (optional)" maxLength={200} size="md" />
+        <Button
+          title={addClosure.isPending ? 'Scheduling…' : 'Schedule closure'}
+          size="sm"
+          fullWidth={false}
+          loading={addClosure.isPending}
+          disabled={!from.trim() || addClosure.isPending}
+          onPress={handleAdd}
+          style={styles.saveButton}
+        />
+      </View>
+    </Card>
   );
 }
 

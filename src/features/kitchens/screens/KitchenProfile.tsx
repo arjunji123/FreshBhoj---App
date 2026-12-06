@@ -225,6 +225,15 @@ const KitchenProfile = () => {
           </View>
         </View>
 
+        {kitchen.closure ? (
+          <View accessibilityRole="alert" style={styles.closedNotice}>
+            <Text style={[theme.text.label, { color: theme.colors.text.primary }]}>{`Closed until ${formatClosureDay(kitchen.closure.until)}`}</Text>
+            {kitchen.closure.message ? (
+              <Text style={[theme.text.caption, { color: theme.colors.text.secondary }]}>{kitchen.closure.message}</Text>
+            ) : null}
+          </View>
+        ) : null}
+
         {/* ── Identity ──────────────────────────────────────────────── */}
         <Animated.View entering={enterRise(0)} style={styles.identity}>
           <View style={styles.logoWrap}>
@@ -564,7 +573,25 @@ const Stat: React.FC<{ label: string; value: string }> = ({ label, value }) => {
 
 export default KitchenProfile;
 
+/** `2026-11-14` -> "14 Nov" without going through Date parsing in the device zone. */
+function formatClosureDay(ymd: string): string {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(ymd);
+  if (!m) return ymd;
+  const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  return `${Number(m[3])} ${months[Number(m[2]) - 1] ?? ''}`;
+}
+
 const createStyles = (theme: ReturnType<typeof useTheme>) => StyleSheet.create({
+  closedNotice: {
+    marginHorizontal: theme.layout.screenPadding,
+    marginTop: theme.spacing.md,
+    padding: theme.spacing.md,
+    borderRadius: theme.radius.card,
+    backgroundColor: theme.colors.surface.subtle,
+    borderWidth: 1,
+    borderColor: theme.colors.state.warning,
+    gap: 2,
+  },
   screen: {
     flex: 1,
     backgroundColor: theme.colors.surface.page,

@@ -4,6 +4,7 @@ import { mmkvZustandStorage } from '@utils/mmkvStorage';
 import { addressesApi, queryClient, setSessionExpiredHandler, tokenStore } from '@api';
 import { mergeGuestCartIntoAccount } from '@features/cart/store/guestCartStore';
 import { AppAlert } from '@components/AppAlert';
+import { removePushToken } from '@features/notifications/push/pushRegistration';
 import { AuthStoreState } from '../auth.types';
 
 const initialAuthState = {
@@ -93,6 +94,8 @@ export const useAuthStore = create<AuthStoreState>()(
 			},
 
 			signOut: () => {
+				// Stop pushes for this account on this phone. Must run before the session is cleared (it reads the token synchronously).
+				void removePushToken('customer');
 				tokenStore.clear();
 				// Cached carts and orders belong to the previous session.
 				queryClient.clear();

@@ -38,6 +38,13 @@ const ReviewCard: React.FC<ReviewCardProps> = ({ review, onHelpful }) => {
       <Text style={[theme.text.body, styles.comment]}>{review.comment}</Text>
     ) : null}
 
+    {review.reply?.text ? (
+      <View style={styles.reply} accessibilityLabel={`Reply from ${review.reply.kitchenName}`}>
+        <Text style={[theme.text.caption, styles.replyTitle]}>{`Reply from ${review.reply.kitchenName || 'the kitchen'}`}</Text>
+        <Text style={[theme.text.bodySmall, { color: theme.colors.text.secondary }]}>{review.reply.text}</Text>
+      </View>
+    ) : null}
+
     {review.tags.length ? (
       <View style={styles.tagRow}>
         {review.tags.map((tag) => (
@@ -128,6 +135,14 @@ const createStyles = (theme: ReturnType<typeof useTheme>) => StyleSheet.create({
     color: theme.colors.text.secondary,
     marginTop: theme.spacing.md,
   },
+  reply: {
+    marginTop: theme.spacing.md,
+    padding: theme.spacing.md,
+    borderRadius: theme.radius.md,
+    backgroundColor: theme.colors.surface.subtle,
+    gap: 2,
+  },
+  replyTitle: { color: theme.colors.brand.primary, fontWeight: '700' as const },
   tagRow: {
     flexDirection: 'row',
     flexWrap: 'wrap',

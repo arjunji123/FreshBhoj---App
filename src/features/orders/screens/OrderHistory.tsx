@@ -21,7 +21,7 @@ const FILTERS: Filter[] = [
   { label: 'All' },
   {
     label: 'Active',
-    statuses: ['PLACED', 'ACCEPTED', 'PREPARING', 'OUT_FOR_DELIVERY'],
+    statuses: ['SCHEDULED', 'PLACED', 'ACCEPTED', 'PREPARING', 'OUT_FOR_DELIVERY'],
   },
   { label: 'Delivered', statuses: ['DELIVERED'] },
   { label: 'Cancelled', statuses: ['CANCELLED'] },

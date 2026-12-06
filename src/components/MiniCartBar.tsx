@@ -65,6 +65,7 @@ const HIDDEN_ROUTES = new Set([
   'Preferences',
   'PrivacyPolicy',
   'TermsOfService',
+  'RefundPolicy',
   'Support',
   'BhojuChat',
   'Wallet',

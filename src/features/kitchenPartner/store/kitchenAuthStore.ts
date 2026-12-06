@@ -1,3 +1,4 @@
+import { removePushToken } from '@features/notifications/push/pushRegistration';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 import { queryClient } from '@api';
@@ -32,6 +33,8 @@ export const useKitchenAuthStore = create<KitchenAuthState>()(
       setAccount: (account) => set({ account }),
 
       signOut: () => {
+        // Stop pushes for this account on this phone. Must run before the session is cleared (it reads the token synchronously).
+        void removePushToken('kitchen');
         kitchenTokenStore.clear();
         // Cached dashboard/orders/menu/stories belong to the previous kitchen.
         queryClient.clear();

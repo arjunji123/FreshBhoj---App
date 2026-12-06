@@ -1,3 +1,4 @@
+import { uploadFileDirect, type DirectSignResult, type PickedFile, type UploadedFile } from '../../../utils/directUpload';
 import { KitchenApiError, kitchenClient } from './kitchenClient';
 import type {
   BhojAiHistoryResponse,
@@ -203,7 +204,25 @@ function toMealPayload<T extends Partial<UpsertMealInput>>(input: T): T {
   };
 }
 
+export type BulkMenuInput = {
+  ids: string[];
+  preview?: boolean;
+} & (
+  | { action: 'SET_AVAILABILITY'; isAvailable: boolean }
+  | { action: 'CHANGE_PRICE'; priceMode: 'PERCENT' | 'AMOUNT'; priceValue: number }
+  | { action: 'DELETE'; confirm?: boolean }
+);
+
+export interface BulkMenuResult {
+  action: string;
+  preview: boolean;
+  affected: number;
+  unchanged: number;
+  items: Array<{ id: string; name: string; from?: number | boolean; to?: number | boolean; mrpRemoved?: boolean }>;
+}
+
 export const kitchenMenuApi = {
+  bulk: (input: BulkMenuInput) => kitchenClient.post<BulkMenuResult>('/partner/menu/bulk', input),
   list: (includeUnavailable = true) => kitchenClient.get<MealDetail[]>(`/partner/menu?includeUnavailable=${includeUnavailable}`),
   get: (id: string) => kitchenClient.get<MealDetail>(`/partner/menu/${id}`),
   create: (input: UpsertMealInput) => kitchenClient.post<MealDetail>('/partner/menu', toMealPayload(input)),
@@ -224,6 +243,10 @@ export const kitchenMenuApi = {
 export const kitchenOrdersApi = {
   incoming: () => kitchenClient.get<KitchenOrderCard[]>('/partner/orders/incoming'),
   detail: (id: string) => kitchenClient.get<KitchenOrderCard>(`/partner/orders/${id}`),
+  /** Orders booked for later; they join the live queue shortly before their slot. */
+  scheduled: () => kitchenClient.get<KitchenOrderCard[]>('/partner/orders/scheduled'),
+  /** Short-lived signed link to the invoice / bill of supply of a delivered order. */
+  invoiceLink: (id: string) => kitchenClient.post<{ path: string; expiresAt: string }>(`/partner/orders/${id}/invoice-link`, {}),
   advanceStatus: (id: string, status: OrderStatus, note?: string) =>
     kitchenClient.post<KitchenOrderCard>(`/partner/orders/${id}/status`, { status, note }),
   list: (params: { page?: number; limit?: number; status?: OrderStatus[]; dateFrom?: string; dateTo?: string }) =>
@@ -304,6 +327,13 @@ export const kitchenNotificationsApi = {
   markAllRead: () => kitchenClient.post<{ updatedCount: number }>('/partner/notifications/read-all'),
 };
 
+/** Push-token registration for a signed-in kitchen partner. Both calls are idempotent. */
+export const kitchenDevicesApi = {
+  register: (input: { token: string; platform: 'ANDROID' | 'IOS' | 'WEB'; deviceId: string; appVersion?: string }) =>
+    kitchenClient.post<{ id: string; registered: boolean }>('/partner/devices', input),
+  unregister: (token: string) => kitchenClient.post<{ removed: number }>('/partner/devices/unregister', { token }),
+};
+
 // ── Payouts ───────────────────────────────────────────────────────────────
 
 export const kitchenPayoutsApi = {
@@ -326,6 +356,19 @@ export const kitchenWalletApi = {
     kitchenClient.post<{ wallet: WalletSummary; transaction: WalletTransaction }>('/partner/wallet/topup', { amountRs }),
 };
 
+export interface EarningsExport {
+  from: string;
+  to: string;
+  filename: string;
+  csv: string;
+  totals: { orders: number; itemsTotal: number; commission: number; netEarnings: number; paidOut: number };
+  rows: Array<{ date: string; type: 'ORDER' | 'PAYOUT'; reference: string; amount: number; commission: number | null; itemsTotal: number | null; status: string }>;
+}
+
+export const kitchenEarningsExportApi = {
+  get: (from: string, to: string) => kitchenClient.get<EarningsExport>('/partner/earnings-export', { query: { from, to } }),
+};
+
 // ── Operating Hours ───────────────────────────────────────────────────────
 
 export interface UpdateWeeklyHoursInput {
@@ -334,6 +377,7 @@ export interface UpdateWeeklyHoursInput {
   session1End?: string;
   session2Start?: string;
   session2End?: string;
+  isOvernight?: boolean;
 }
 
 export interface UpsertHolidayInput {
@@ -352,6 +396,10 @@ export const kitchenOperatingHoursApi = {
     kitchenClient.put<OperatingHoursWeeklyRow>(`/partner/operating-hours/${dayOfWeek}`, input),
   addHoliday: (input: UpsertHolidayInput) => kitchenClient.post<OperatingHoursHoliday>('/partner/operating-hours/holidays', input),
   removeHoliday: (date: string) => kitchenClient.delete<{ date: string }>(`/partner/operating-hours/holidays/${date}`),
+  addClosure: (input: { from: string; to: string; message?: string }) =>
+    kitchenClient.post<unknown>('/partner/operating-hours/closures', input),
+  removeClosure: (from: string, to: string) =>
+    kitchenClient.delete<unknown>('/partner/operating-hours/closures', { query: { from, to } }),
 };
 
 // ── Order Chat ────────────────────────────────────────────────────────────
@@ -472,35 +520,56 @@ function resolveUploadMimeType(asset: { uri: string; type?: string; fileName?: s
 
 const MAX_UPLOAD_BYTES = 20 * 1024 * 1024;
 
+type UploadAsset = { uri: string; type?: string; fileName?: string; fileSize?: number };
+
+function uploadMultipart(file: PickedFile, purpose: string) {
+  // Fallback path (storage is not Cloudinary): the backend rejects anything over 20 MB, so fail fast.
+  if (file.size && file.size > MAX_UPLOAD_BYTES) {
+    return Promise.reject(
+      new KitchenApiError(`That file is too large (${Math.round(file.size / 1024 / 1024)} MB). Please pick one under 20 MB.`, 413),
+    );
+  }
+  const form = new FormData();
+  form.append('file', { uri: file.uri, type: file.mimeType, name: file.name } as any);
+  form.append('purpose', purpose);
+  return kitchenClient.post<UploadedFile>('/partner/upload', form, { timeoutMs: 90_000 });
+}
+
 export const kitchenUploadApi = {
   /**
-   * `asset` is a react-native-image-picker result — `{uri, type, fileName}`.
+   * `asset` is a react-native-image-picker result - `{uri, type, fileName}`.
    * `fallbackType` lets the caller say whether it picked a photo or a video
    * when the picker itself didn't return a MIME type and the extension is
-   * ambiguous.
+   * ambiguous. Uploads go straight to Cloudinary (progress via `onProgress`);
+   * the multipart endpoint is only the fallback when storage isn't Cloudinary.
    */
-  upload: (asset: { uri: string; type?: string; fileName?: string; fileSize?: number }, purpose: string, fallbackType?: string) => {
-    // The backend rejects anything over 20 MB — fail fast with a readable
-    // message instead of uploading for a minute and then getting a 400.
-    if (asset.fileSize && asset.fileSize > MAX_UPLOAD_BYTES) {
-      return Promise.reject(
-        new KitchenApiError(`That file is too large (${Math.round(asset.fileSize / 1024 / 1024)} MB). Please pick one under 20 MB.`, 413),
-      );
-    }
-    const form = new FormData();
-    form.append('file', {
+  upload: (asset: UploadAsset, purpose: string, fallbackType?: string, onProgress?: (percent: number) => void) => {
+    const file: PickedFile = {
       uri: asset.uri,
-      type: resolveUploadMimeType(asset, fallbackType),
+      mimeType: resolveUploadMimeType(asset, fallbackType),
       name: asset.fileName ?? `upload-${Date.now()}.jpg`,
-    } as any);
-    form.append('purpose', purpose);
-    // Story videos can legitimately take longer than the default timeout on
-    // a slow connection — give uploads more room than a normal API call.
-    return kitchenClient.post<{ url: string }>('/partner/upload', form, { timeoutMs: 90_000 });
+      size: asset.fileSize,
+    };
+    return uploadFileDirect(
+      file,
+      {
+        sign: (info) => kitchenClient.post<DirectSignResult>('/partner/upload/sign', { purpose, ...info }),
+        confirm: (info) => kitchenClient.post<UploadedFile>('/partner/upload/confirm', { purpose, ...info }),
+        multipart: (f) => uploadMultipart(f, purpose),
+        makeError: (message, status = 0) => new KitchenApiError(message, status),
+      },
+      { onProgress },
+    );
   },
 };
 
 // ── Reviews & support (public endpoints, no auth) ───────────────────────
+
+export const kitchenReviewReplyApi = {
+  save: (reviewId: string, text: string) =>
+    kitchenClient.put<unknown>(`/partner/reviews/${encodeURIComponent(reviewId)}/reply`, { text }),
+  remove: (reviewId: string) => kitchenClient.delete<unknown>(`/partner/reviews/${encodeURIComponent(reviewId)}/reply`),
+};
 
 export const kitchenReviewsApi = {
   summary: (kitchenId: string) =>
@@ -515,4 +584,55 @@ export const kitchenReviewsApi = {
 export const kitchenSupportApi = {
   contact: () => kitchenClient.get<SupportContact>('/config/support', { skipAuth: true }),
   faqs: () => kitchenClient.get<SupportFaq[]>('/config/faqs', { skipAuth: true }),
+};
+
+// ── Coupons (kitchen-created) ─────────────────────────────────────────────
+
+export interface KitchenCoupon {
+  id: string;
+  code: string;
+  title: string;
+  description: string | null;
+  type: 'PERCENT' | 'FLAT';
+  value: number;
+  minOrderValue: number;
+  maxDiscount: number | null;
+  validFrom: string;
+  validTill: string;
+  usageLimit: number | null;
+  perUserLimit: number;
+  usedCount: number;
+  isActive: boolean;
+  status: 'ACTIVE' | 'INACTIVE' | 'EXPIRED' | 'SCHEDULED' | 'EXHAUSTED';
+  redemptions: number;
+  discountGivenRs: number;
+}
+
+export interface KitchenCouponLimits {
+  maxPercent: number;
+  maxFlatRs: number;
+  maxMinOrderRs: number;
+  maxValidityDays: number;
+  maxActive: number;
+}
+
+export interface KitchenCouponInput {
+  code?: string;
+  title: string;
+  type?: 'PERCENT' | 'FLAT';
+  value: number;
+  minOrderValue?: number;
+  maxDiscount?: number | null;
+  validFrom?: string;
+  validTill?: string;
+  usageLimit?: number | null;
+  perUserLimit?: number;
+}
+
+export const kitchenCouponsApi = {
+  list: () => kitchenClient.get<{ limits: KitchenCouponLimits; items: KitchenCoupon[] }>('/partner/coupons'),
+  create: (input: KitchenCouponInput) => kitchenClient.post<KitchenCoupon>('/partner/coupons', input),
+  update: (id: string, input: KitchenCouponInput) => kitchenClient.patch<KitchenCoupon>(`/partner/coupons/${id}`, input),
+  setActive: (id: string, isActive: boolean) => kitchenClient.post<KitchenCoupon>(`/partner/coupons/${id}/active`, { isActive }),
+  remove: (id: string) => kitchenClient.delete<{ deleted: boolean }>(`/partner/coupons/${id}`),
 };

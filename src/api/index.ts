@@ -20,9 +20,12 @@ export * from './endpoints/subscriptions.api';
 export * from './endpoints/wallet.api';
 export * from './endpoints/paymentMethods.api';
 export * from './endpoints/notifications.api';
+export * from './endpoints/devices.api';
 export * from './endpoints/orderChat.api';
+export * from './endpoints/orderSupport.api';
 export * from './endpoints/legal.api';
 export * from './endpoints/config.api';
+export * from './endpoints/appStatus.api';
 export * from './endpoints/bhoju.api';
 
 export type * from './types';

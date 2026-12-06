@@ -10,6 +10,7 @@ import {
   Eye,
   Heart,
   IndianRupee,
+  TicketPercent,
   Megaphone,
   MessageCircle,
   Package,
@@ -150,11 +151,21 @@ const KitchenDashboard = () => {
           ) : null}
 
           {profile.data && (profile.data.status === 'PAUSED' || profile.data.status === 'SUSPENDED') ? (
-            <Text style={styles.statusNotice}>
-              {profile.data.status === 'SUSPENDED'
-                ? 'Your kitchen is suspended and hidden from customers. Contact FreshBhoj support to resolve this.'
-                : 'Your kitchen is not visible to customers right now. Contact FreshBhoj support if you did not pause it.'}
-            </Text>
+            <View accessibilityRole="alert">
+              <Text style={styles.statusNotice}>
+                {profile.data.status === 'SUSPENDED'
+                  ? 'Your kitchen is suspended and hidden from customers. Contact FreshBhoj support to resolve this.'
+                  : 'Your kitchen is not visible to customers right now. Contact FreshBhoj support if you did not pause it.'}
+              </Text>
+              {profile.data.moderation?.reason ? (
+                <Text style={styles.statusNotice}>{`Reason: ${profile.data.moderation.reason}`}</Text>
+              ) : null}
+              {profile.data.moderation?.support?.phone || profile.data.moderation?.support?.email ? (
+                <Text style={styles.statusNotice}>
+                  {`Support: ${[profile.data.moderation.support.phone, profile.data.moderation.support.email].filter(Boolean).join(' / ')}`}
+                </Text>
+              ) : null}
+            </View>
           ) : null}
 
           {summary ? (
@@ -264,6 +275,21 @@ const KitchenDashboard = () => {
             />
           </View>
         )}
+
+        <Card style={styles.allTimeCard}>
+          <Pressable
+            onPress={() => navigation.navigate('KitchenCoupons')}
+            accessibilityRole="button"
+            accessibilityLabel="Coupons for your kitchen"
+            style={{ flexDirection: 'row', alignItems: 'center', gap: theme.spacing.md }}
+          >
+            <TicketPercent size={18} color={theme.colors.brand.primary} />
+            <View style={{ flex: 1 }}>
+              <Text style={styles.sectionLabel}>Coupons</Text>
+              <Text style={styles.allTimeSub}>Offer a discount on your own dishes</Text>
+            </View>
+          </Pressable>
+        </Card>
 
         {summary?.weeklyRevenue?.length ? <WeeklyRevenueChart data={summary.weeklyRevenue} /> : null}
 

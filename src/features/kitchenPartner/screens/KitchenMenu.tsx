@@ -8,6 +8,7 @@ import { Badge, Button, Card, Chip, ChipRow, EmptyState, FoodTypeDot, Screen, Sk
 import type { KitchenPartnerNavigation } from '@app/navigation/navigation.types';
 import { KitchenApiError } from '../api/kitchenClient';
 import { useDeleteMeal, useKitchenMenu, useSetMealAvailability } from '../hooks/useKitchenPortal';
+import BulkMenuBar from '../components/BulkMenuBar';
 import type { MealDetail } from '../kitchenPartner.types';
 
 const ALL_CATEGORY = 'ALL';
@@ -18,6 +19,13 @@ const KitchenMenu = () => {
   const setAvailability = useSetMealAvailability();
   const deleteMeal = useDeleteMeal();
   const [selectedCategory, setCategorySlug] = useState<string>(ALL_CATEGORY);
+  const [selecting, setSelecting] = useState(false);
+  const [selected, setSelected] = useState<string[]>([]);
+  const toggleSelected = (id: string) => setSelected((cur) => (cur.includes(id) ? cur.filter((x) => x !== id) : cur.length >= 100 ? cur : [...cur, id]));
+  const stopSelecting = () => {
+    setSelecting(false);
+    setSelected([]);
+  };
 
   const categories = useMemo(() => {
     const bySlug = new Map<string, string>();
@@ -57,7 +65,14 @@ const KitchenMenu = () => {
           <Text style={[{ color: theme.colors.text.primary }, theme.text.h1]}>Menu</Text>
           {query.data ? <Text style={styles.subtitle}>{`${query.data.length} dish${query.data.length === 1 ? '' : 'es'}`}</Text> : null}
         </View>
-        <Button title="Add dish" leftIcon={<Plus size={16} color={theme.colors.palette.white} />} size="sm" fullWidth={false} onPress={() => navigation.navigate('KitchenMealForm')} />
+        <View style={styles.headerActions}>
+          {(query.data?.length ?? 0) > 0 ? (
+            <Button title={selecting ? 'Done' : 'Select'} variant="secondary" size="sm" fullWidth={false} onPress={() => (selecting ? stopSelecting() : setSelecting(true))} />
+          ) : null}
+          {!selecting ? (
+            <Button title="Add dish" leftIcon={<Plus size={16} color={theme.colors.palette.white} />} size="sm" fullWidth={false} onPress={() => navigation.navigate('KitchenMealForm')} />
+          ) : null}
+        </View>
       </View>
 
       {categories.length > 0 ? (
@@ -116,32 +131,42 @@ const KitchenMenu = () => {
                   },
                 )
               }
-              onPress={() => navigation.navigate('KitchenMealForm', { mealId: item.id })}
+              selecting={selecting}
+              selected={selected.includes(item.id)}
+              onPress={() => (selecting ? toggleSelected(item.id) : navigation.navigate('KitchenMealForm', { mealId: item.id }))}
               onDelete={() => confirmDelete(item)}
               isBusy={(deleteMeal.isPending && deleteMeal.variables === item.id) || (setAvailability.isPending && setAvailability.variables?.id === item.id)}
             />
           )}
         />
       )}
+      {selecting ? <BulkMenuBar ids={selected} onDone={stopSelecting} /> : null}
     </Screen>
   );
 };
 
 function MealRow({
   meal,
+  selecting,
+  selected,
   onToggle,
   onPress,
   onDelete,
   isBusy,
 }: {
   meal: MealDetail;
+  selecting: boolean;
+  selected: boolean;
   onToggle: (value: boolean) => void;
   onPress: () => void;
   onDelete: () => void;
   isBusy: boolean;
 }) {
   return (
-    <Card style={styles.mealCard} onPress={onPress}>
+    <Card
+      style={[styles.mealCard, selected ? styles.mealSelected : null]}
+      onPress={onPress}
+    >
       <View style={styles.mealRow}>
         {meal.image ? (
           <Image source={{ uri: meal.image }} style={styles.mealImage} />
@@ -166,6 +191,9 @@ function MealRow({
             {meal.isBestseller ? <Badge label="Bestseller" tone="warning" size="sm" /> : null}
           </View>
         </View>
+        {selecting ? (
+          <Text style={styles.mealPrice}>{selected ? 'Selected' : 'Tap to select'}</Text>
+        ) : (
         <View style={styles.mealActions}>
           <Switch
             value={meal.isAvailable}
@@ -185,6 +213,7 @@ function MealRow({
             <Trash2 size={16} color={theme.colors.text.danger} />
           </Pressable>
         </View>
+        )}
       </View>
     </Card>
   );
@@ -201,6 +230,8 @@ const styles = StyleSheet.create({
     paddingTop: theme.spacing.paddings.sm,
     paddingBottom: theme.spacing.paddings.md,
   },
+  headerActions: { flexDirection: 'row', gap: theme.spacing.paddings.sm },
+  mealSelected: { borderWidth: 2, borderColor: theme.colors.brand.primary },
   categoryRow: { marginBottom: theme.spacing.paddings.sm },
   listPadding: { paddingHorizontal: theme.layout.screenPadding, paddingBottom: theme.spacing.paddings.xxl },
   emptyPadding: { flexGrow: 1, justifyContent: 'center', paddingHorizontal: theme.layout.screenPadding },

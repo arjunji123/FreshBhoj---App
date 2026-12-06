@@ -102,6 +102,10 @@ const Preferences = () => {
           <Pressable onPress={() => navigation.navigate('TermsOfService')}>
             <Text style={[theme.text.caption, styles.footerLink]}>Terms of Service</Text>
           </Pressable>
+          <Text style={[theme.text.caption, styles.footerDot]}>·</Text>
+          <Pressable onPress={() => navigation.navigate('RefundPolicy')} accessibilityRole="link" accessibilityLabel="Refund and Cancellation Policy">
+            <Text style={[theme.text.caption, styles.footerLink]}>Refund Policy</Text>
+          </Pressable>
         </View>
       </ScrollView>
     </Screen>
@@ -141,6 +145,7 @@ const createStyles = (theme: ReturnType<typeof useTheme>) =>
       flexDirection: 'row',
       alignItems: 'center',
       justifyContent: 'center',
+      flexWrap: 'wrap',
       gap: theme.spacing.sm,
       marginTop: theme.spacing.xxl,
     },

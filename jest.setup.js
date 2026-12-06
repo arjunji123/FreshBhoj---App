@@ -49,3 +49,28 @@ jest.spyOn(global.console, 'warn').mockImplementation((message, ...rest) => {
   if (typeof message === 'string' && message.includes('Reanimated')) return;
   console.info(message, ...rest);
 });
+
+// Native map view has no JS implementation under Jest (TurboModule lookup throws on import).
+jest.mock('react-native-maps', () => {
+  const React = require('react');
+  const MapView = (props) => React.createElement('MapView', props, props.children);
+  return { __esModule: true, default: MapView, Marker: 'Marker', PROVIDER_GOOGLE: 'google', PROVIDER_DEFAULT: null };
+});
+
+jest.mock('@react-native-community/geolocation', () => ({
+  __esModule: true,
+  default: { getCurrentPosition: jest.fn(), watchPosition: jest.fn(), clearWatch: jest.fn(), setRNConfiguration: jest.fn(), requestAuthorization: jest.fn() },
+}));
+
+jest.mock('react-native-webview', () => ({ __esModule: true, WebView: 'WebView', default: 'WebView' }));
+
+jest.mock('react-native-document-picker', () => ({
+  __esModule: true,
+  default: { pick: jest.fn(), pickSingle: jest.fn(), isCancel: jest.fn(() => false) },
+  types: { allFiles: '*/*', images: 'image/*', pdf: 'application/pdf' },
+  isCancel: jest.fn(() => false),
+}));
+jest.mock('react-native-image-picker', () => ({ launchImageLibrary: jest.fn(), launchCamera: jest.fn() }));
+jest.mock('react-native-keychain', () => ({}));
+jest.mock('@react-native-community/blur', () => ({ BlurView: 'BlurView' }));
+jest.mock('@react-native-community/slider', () => ({ __esModule: true, default: 'Slider' }));

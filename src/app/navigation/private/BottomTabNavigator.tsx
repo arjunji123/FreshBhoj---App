@@ -1,5 +1,5 @@
 import React from 'react';
-import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
+import { createBottomTabNavigator, type BottomTabBarProps } from '@react-navigation/bottom-tabs';
 import Home from '@features/home/screens/Home';
 import FoodFeed from '@features/foodfeed/screens/FoodFeed';
 import Profile from '@features/profile/screens/Profile';
@@ -12,10 +12,12 @@ const BhojuTabPlaceholder = () => null;
 
 const Tab = createBottomTabNavigator<MainTabParamList>();
 
+const renderTabBar = (props: BottomTabBarProps) => <BottomTabBar {...props} />;
+
 export function BottomTabNavigator() {
   return (
     <Tab.Navigator
-      tabBar={(props) => <BottomTabBar {...props} />}
+      tabBar={renderTabBar}
       screenOptions={{ headerShown: false, animation: 'fade' }}
     >
       <Tab.Screen name="Home" component={Home} />

@@ -92,14 +92,18 @@ const Login = () => {
       // Neither registered yet → continue as a new customer (same as before).
       let isUser = false;
       let isKitchen = false;
+      let isBlocked = false;
       try {
-        ({ isUser, isKitchen } = await authApi.identify(phoneNumber));
+        ({ isUser, isKitchen, isBlocked } = await authApi.identify(phoneNumber));
       } catch (identifyError) {
         // Older backend without /auth/identify: fall back to the single-account lookup.
         if (!(identifyError instanceof ApiError) || identifyError.statusCode !== 404) throw identifyError;
         isKitchen = (await authApi.accountType(phoneNumber)).accountType === 'KITCHEN';
       }
-      if (isUser && isKitchen) {
+      if (isBlocked && !(isUser && isKitchen)) {
+        // Banned customer / suspended kitchen: stop before sending an OTP that could never log in.
+        setErrorMessage('This account has been suspended. Please contact FreshBhoj support for help.');
+      } else if (isUser && isKitchen) {
         AppAlert.alert('Sign in as', 'This number has both a customer and a kitchen account.', [
           { text: 'Customer', onPress: () => sendFor('CUSTOMER') },
           { text: 'Kitchen', onPress: () => sendFor('KITCHEN') },

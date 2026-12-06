@@ -3,6 +3,7 @@ import { createJSONStorage, persist } from 'zustand/middleware';
 import { mmkvZustandStorage } from '@utils/mmkvStorage';
 import { addressesApi, queryClient, setSessionExpiredHandler, tokenStore } from '@api';
 import { mergeGuestCartIntoAccount } from '@features/cart/store/guestCartStore';
+import { AppAlert } from '@components/AppAlert';
 import { AuthStoreState } from '../auth.types';
 
 const initialAuthState = {
@@ -137,6 +138,9 @@ export const useAuthStore = create<AuthStoreState>()(
  * When a refresh token finally expires the API client can't navigate, so it
  * calls back here and the navigation gate does the rest.
  */
-setSessionExpiredHandler(() => {
+setSessionExpiredHandler((reason) => {
 	useAuthStore.getState().signOut();
+	if (reason) {
+		AppAlert.alert('Signed out', reason, [{ text: 'OK' }]);
+	}
 });

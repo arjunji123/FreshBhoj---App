@@ -75,7 +75,7 @@ const BhojuComposer = ({ value, onChange, onSubmit, disabled }: Props) => {
   const { listening, stop } = voice;
   const navigation = useNavigation();
 
-  useEffect(() => navigation.addListener('blur', () => void stop()), [navigation, stop]);
+  useEffect(() => navigation.addListener('blur', () => { void stop(); }), [navigation, stop]);
 
   const canSend = value.trim().length > 0 && !disabled;
 

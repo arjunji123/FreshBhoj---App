@@ -66,9 +66,10 @@ function buildQueryString(query?: Record<string, unknown>): string {
 type RefreshOutcome = 'ok' | 'rejected' | 'unreachable';
 
 let refreshPromise: Promise<RefreshOutcome> | null = null;
-let onKitchenSessionExpired: (() => void) | null = null;
+let onKitchenSessionExpired: ((reason?: string) => void) | null = null;
+let lastRefreshRejectionMessage: string | undefined;
 
-export function setKitchenSessionExpiredHandler(handler: (() => void) | null): void {
+export function setKitchenSessionExpiredHandler(handler: ((reason?: string) => void) | null): void {
   onKitchenSessionExpired = handler;
 }
 
@@ -94,7 +95,14 @@ async function refreshAccessToken(): Promise<RefreshOutcome> {
         clearTimeout(timeout);
       }
       if (response.status >= 500) return 'unreachable';
-      if (!response.ok) return 'rejected';
+      if (!response.ok) {
+        try {
+          lastRefreshRejectionMessage = (await response.json())?.message;
+        } catch {
+          lastRefreshRejectionMessage = undefined;
+        }
+        return 'rejected';
+      }
 
       const json = (await response.json()) as ApiEnvelope<{ accessToken: string; refreshToken: string }>;
       if (!json?.data?.accessToken) return 'rejected';
@@ -153,6 +161,11 @@ async function executeRequest<T>(path: string, options: RequestOptions, isRetry 
     return (json?.data ?? json) as T;
   }
 
+  // class-validator failures arrive as `errors: string[]` (message = "Validation failed"); older shapes as `message: string[]`.
+  const serverMessage = Array.isArray(json?.errors) && json.errors.length > 0
+    ? json.errors.slice(0, 2).join('. ')
+    : Array.isArray(json?.message) ? json.message.join('. ') : json?.message;
+
   if (response.status === 401 && !skipAuth && !isRetry) {
     const outcome = await refreshAccessToken();
     if (outcome === 'ok') return executeRequest<T>(path, options, true);
@@ -161,12 +174,12 @@ async function executeRequest<T>(path: string, options: RequestOptions, isRetry 
     }
     if (accessToken) {
       kitchenTokenStore.clear();
-      onKitchenSessionExpired?.();
+      const reason = [serverMessage, lastRefreshRejectionMessage].find(
+        (m) => typeof m === 'string' && /suspend|deactivat|no longer active|blocked/i.test(m),
+      );
+      onKitchenSessionExpired?.(reason);
     }
   }
-
-  // class-validator failures arrive as `message: string[]` — join them so the alert reads naturally.
-  const serverMessage = Array.isArray(json?.message) ? json.message.join('. ') : json?.message;
   throw new KitchenApiError(serverMessage || `Something went wrong (${response.status})`, response.status, json);
 }
 

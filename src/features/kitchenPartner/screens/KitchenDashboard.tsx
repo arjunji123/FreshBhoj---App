@@ -149,6 +149,14 @@ const KitchenDashboard = () => {
             </View>
           ) : null}
 
+          {profile.data && (profile.data.status === 'PAUSED' || profile.data.status === 'SUSPENDED') ? (
+            <Text style={styles.statusNotice}>
+              {profile.data.status === 'SUSPENDED'
+                ? 'Your kitchen is suspended and hidden from customers. Contact FreshBhoj support to resolve this.'
+                : 'Your kitchen is not visible to customers right now. Contact FreshBhoj support if you did not pause it.'}
+            </Text>
+          ) : null}
+
           {summary ? (
             <View style={styles.acceptingRow}>
               <Text style={styles.acceptingLabel}>{summary.isAcceptingOrders ? 'Taking orders' : 'Paused'}</Text>
@@ -527,6 +535,7 @@ const styles = StyleSheet.create({
   bannerGreeting: { ...theme.text.bodySmall, color: 'rgba(255, 255, 255, 0.85)' },
   bannerName: { ...theme.text.h2, color: theme.colors.palette.white, marginTop: 2 },
   bannerDate: { ...theme.text.bodySmall, color: 'rgba(255, 255, 255, 0.85)', marginTop: 4 },
+  statusNotice: { ...theme.text.caption, color: theme.colors.palette.white, marginTop: theme.spacing.paddings.sm },
   statusBadgeRow: { flexDirection: 'row', flexWrap: 'wrap', gap: theme.spacing.paddings.xs, marginTop: theme.spacing.paddings.sm },
   acceptingRow: {
     flexDirection: 'row',

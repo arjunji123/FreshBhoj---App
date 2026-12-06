@@ -98,9 +98,12 @@ type RefreshResult = 'ok' | 'rejected' | 'unavailable';
 let refreshPromise: Promise<RefreshResult> | null = null;
 
 /** Set by the auth store so a dead session can bounce the user to Login. */
-let onSessionExpired: (() => void) | null = null;
+let onSessionExpired: ((reason?: string) => void) | null = null;
 
-export function setSessionExpiredHandler(handler: (() => void) | null): void {
+/** Server message from the last rejected refresh (e.g. "This account is no longer active"). */
+let lastRefreshRejectionMessage: string | undefined;
+
+export function setSessionExpiredHandler(handler: ((reason?: string) => void) | null): void {
   onSessionExpired = handler;
 }
 
@@ -129,7 +132,14 @@ async function refreshAccessToken(): Promise<RefreshResult> {
       });
 
       if (response.status >= 500) return 'unavailable';
-      if (!response.ok) return 'rejected';
+      if (!response.ok) {
+        try {
+          lastRefreshRejectionMessage = (await response.json())?.message;
+        } catch {
+          lastRefreshRejectionMessage = undefined;
+        }
+        return 'rejected';
+      }
 
       const json = (await response.json()) as ApiEnvelope<{
         accessToken: string;
@@ -217,7 +227,11 @@ async function executeRequest<T>(
     // being kicked to the logged-out screen if one slips through.
     if (refreshed === 'rejected' && accessToken) {
       tokenStore.clear();
-      onSessionExpired?.();
+      // Banned / deactivated accounts get the server's reason; a plain expiry stays silent.
+      const serverReason = [errorMessage(json, response.status), lastRefreshRejectionMessage].find((m) =>
+        typeof m === 'string' && /suspend|deactivat|no longer active|banned|blocked/i.test(m),
+      );
+      onSessionExpired?.(serverReason);
     }
   }
 

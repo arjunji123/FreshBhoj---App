@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 import { queryClient } from '@api';
+import { AppAlert } from '@components/AppAlert';
 import { kitchenMmkvZustandStorage, kitchenTokenStore } from '../api/kitchenTokenStore';
 import { setKitchenSessionExpiredHandler } from '../api/kitchenClient';
 import type { KitchenAccount, KitchenTokenPair } from '../kitchenPartner.types';
@@ -54,6 +55,7 @@ export const useKitchenAuthStore = create<KitchenAuthState>()(
   ),
 );
 
-setKitchenSessionExpiredHandler(() => {
+setKitchenSessionExpiredHandler((reason) => {
   useKitchenAuthStore.getState().signOut();
+  if (reason) AppAlert.alert('Signed out', reason, [{ text: 'OK' }]);
 });

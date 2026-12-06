@@ -70,8 +70,11 @@ export const AppAlertHost: React.FC = () => {
     (button?: AppAlertButton) => {
       const request = current;
       shift();
-      if (button) button.onPress?.();
-      else request?.options?.onDismiss?.();
+      // Run the action once the modal window is gone: navigating (e.g. popToTop) while the Android
+      // dialog is still being torn down crashed Fabric ("EdgeToEdgeReactViewGroup contains null child").
+      if (button) {
+        if (button.onPress) setTimeout(() => button.onPress?.(), 250);
+      } else request?.options?.onDismiss?.();
     },
     [current, shift],
   );

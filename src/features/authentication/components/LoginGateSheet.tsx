@@ -134,6 +134,7 @@ const LoginGateSheet = () => {
           onSubmit={handleSubmitOtp}
           onResend={handleResend}
           errorMessage={errorMessage}
+          onEdit={() => setErrorMessage(null)}
           isSubmitting={verifyOtp.isPending}
         />
       )}

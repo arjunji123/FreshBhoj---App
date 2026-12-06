@@ -1,7 +1,8 @@
 import React from 'react';
+import { useMemo } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { LineChart } from 'react-native-gifted-charts';
-import { theme } from '@app/theme/index';
+import { useTheme } from '@app/theme/useTheme';
 import { Text } from '@components/ui';
 import type { CampaignDailyStat } from '../kitchenPartner.types';
 
@@ -16,6 +17,8 @@ function shortDate(date: string): string {
  * campaign trend / compare charts. `dailyStats` carries no per-day spend.
  */
 export default function CampaignDailyChart({ dailyStats, height = 140 }: { dailyStats: CampaignDailyStat[]; height?: number }) {
+  const theme = useTheme();
+  const styles = useMemo(() => createStyles(theme), [theme]);
   const hasData = dailyStats.some((d) => d.impressions > 0 || d.clicks > 0);
 
   if (!hasData) {
@@ -65,7 +68,7 @@ export default function CampaignDailyChart({ dailyStats, height = 140 }: { daily
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (theme: ReturnType<typeof useTheme>) => StyleSheet.create({
   empty: { alignItems: 'center', justifyContent: 'center' },
   axisLabel: { color: theme.colors.text.tertiary, fontSize: 10 },
   legend: { flexDirection: 'row', alignItems: 'center', gap: theme.spacing.paddings.xs, marginTop: theme.spacing.paddings.xs },

@@ -1,9 +1,10 @@
 import { AppAlert } from '@components/AppAlert';
 import React from 'react';
+import { useMemo } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { CheckCircle2, Clock3, Rocket, ShieldAlert } from 'lucide-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { theme } from '@app/theme/index';
+import { useTheme } from '@app/theme/useTheme';
 import { Button, Card, Screen } from '@components/ui';
 import { useKitchenAuthStore } from '../store/kitchenAuthStore';
 import { useKitchenLogout } from '../hooks/useKitchenAuth';
@@ -51,6 +52,8 @@ function buildStages(status: KitchenAccountStatus): Stage[] {
 }
 
 function StageIcon({ state }: { state: StageState }) {
+  const theme = useTheme();
+  const styles = useMemo(() => createStyles(theme), [theme]);
   if (state === 'complete') return <CheckCircle2 size={18} color={theme.colors.accent[600]} />;
   if (state === 'attention') return <ShieldAlert size={18} color={theme.colors.state.error} />;
   if (state === 'current') return <Clock3 size={18} color={theme.colors.brand.primary} />;
@@ -58,6 +61,8 @@ function StageIcon({ state }: { state: StageState }) {
 }
 
 function StageRow({ stage, isLast }: { stage: Stage; isLast: boolean }) {
+  const theme = useTheme();
+  const styles = useMemo(() => createStyles(theme), [theme]);
   return (
     <View style={styles.stageRow}>
       <View style={styles.stageIconColumn}>
@@ -80,6 +85,8 @@ function StageRow({ stage, isLast }: { stage: Stage; isLast: boolean }) {
 }
 
 const KitchenOnboardingPending = () => {
+  const theme = useTheme();
+  const styles = useMemo(() => createStyles(theme), [theme]);
   const insets = useSafeAreaInsets();
   const account = useKitchenAuthStore((s) => s.account);
   const onboarding = useKitchenOnboardingStatus();
@@ -160,7 +167,7 @@ const KitchenOnboardingPending = () => {
 
 export default KitchenOnboardingPending;
 
-const styles = StyleSheet.create({
+const createStyles = (theme: ReturnType<typeof useTheme>) => StyleSheet.create({
   scroll: { paddingHorizontal: theme.layout.screenPadding, paddingTop: theme.spacing.paddings.xxl, paddingBottom: theme.spacing.paddings.xxl, alignItems: 'center' },
   iconWrap: {
     width: 56,

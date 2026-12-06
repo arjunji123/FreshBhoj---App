@@ -1,10 +1,11 @@
 import { AppAlert } from '@components/AppAlert';
 import React from 'react';
+import { useMemo } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { CheckCircle2, Clock3, Rocket } from 'lucide-react-native';
 import { useNavigation } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { theme } from '@app/theme/index';
+import { useTheme } from '@app/theme/useTheme';
 import { AppBar, Button, Card, Screen } from '@components/ui';
 import type { KitchenPartnerNavigation } from '@app/navigation/navigation.types';
 import { useSimulateFssaiAssistanceAdvance } from '../hooks/useKitchenPortal';
@@ -36,6 +37,8 @@ function stageState(stage: FssaiAssistanceStatus, current: FssaiAssistanceStatus
 
 /** Step 6 — the government-review tracker. Polls every ~30s via `useFssaiAssistanceStatus`, plus a dev-only "simulate advance" button. */
 const FssaiAssistanceStatusTracker: React.FC<Props> = ({ request }) => {
+  const theme = useTheme();
+  const styles = useMemo(() => createStyles(theme), [theme]);
   const navigation = useNavigation<KitchenPartnerNavigation>();
   const insets = useSafeAreaInsets();
   const simulateAdvance = useSimulateFssaiAssistanceAdvance();
@@ -83,6 +86,8 @@ const FssaiAssistanceStatusTracker: React.FC<Props> = ({ request }) => {
 };
 
 function StageRow({ label, state, isLast }: { label: string; state: StageState; isLast: boolean }) {
+  const theme = useTheme();
+  const styles = useMemo(() => createStyles(theme), [theme]);
   return (
     <View style={styles.stageRow}>
       <View style={styles.stageIconColumn}>
@@ -102,7 +107,7 @@ function StageRow({ label, state, isLast }: { label: string; state: StageState; 
 
 export default FssaiAssistanceStatusTracker;
 
-const styles = StyleSheet.create({
+const createStyles = (theme: ReturnType<typeof useTheme>) => StyleSheet.create({
   scroll: { paddingHorizontal: theme.layout.screenPadding, paddingTop: theme.spacing.paddings.sm, alignItems: 'center' },
   iconWrap: {
     width: 56,

@@ -1,9 +1,9 @@
 import { AppAlert } from '@components/AppAlert';
-import React, { useRef, useState } from 'react';
-import { FlatList, RefreshControl, StyleSheet, Switch, View } from 'react-native';
+import React, { useRef, useState, useMemo } from 'react';
+import { FlatList, RefreshControl, ScrollView, StyleSheet, Switch, View } from 'react-native';
 import { Plus, TicketPercent } from 'lucide-react-native';
 import { useNavigation } from '@react-navigation/native';
-import { theme } from '@app/theme/index';
+import { useTheme } from '@app/theme/useTheme';
 import { AppBar, AppBarAction, Badge, Button, Card, Chip, ChipRow, EmptyState, Input, Screen, Sheet, Skeleton, Text } from '@components/ui';
 import type { SheetHandle } from '@components/ui';
 import type { KitchenPartnerNavigation } from '@app/navigation/navigation.types';
@@ -37,6 +37,8 @@ const formFrom = (c: KitchenCoupon): CouponFormState => ({
  * charged on the discounted amount); tips are never reduced. Bounds come from the server and are shown here.
  */
 const KitchenCoupons = () => {
+  const theme = useTheme();
+  const styles = useMemo(() => createStyles(theme), [theme]);
   const navigation = useNavigation<KitchenPartnerNavigation>();
   const query = useKitchenCoupons();
   const setActive = useSetKitchenCouponActive();
@@ -90,7 +92,7 @@ const KitchenCoupons = () => {
         <FlatList
           data={query.data?.items ?? []}
           keyExtractor={(c) => c.id}
-          contentContainerStyle={query.data?.items.length ? styles.listPadding : styles.emptyPadding}
+          contentContainerStyle={query.data?.items.length ? styles.listPadding : styles.emptyListPadding}
           showsVerticalScrollIndicator={false}
           refreshControl={<RefreshControl refreshing={query.isRefetching} onRefresh={query.refetch} tintColor={theme.colors.primary[600]} />}
           ListHeaderComponent={
@@ -99,13 +101,16 @@ const KitchenCoupons = () => {
             </Text>
           }
           ListEmptyComponent={
-            <EmptyState
-              icon={<TicketPercent size={28} color={theme.colors.text.tertiary} />}
-              title="No coupons yet"
-              description="Create a code like WELCOME10 to bring first-time customers to your kitchen."
-              actionLabel="New coupon"
-              onAction={() => open(null)}
-            />
+            // Centre the empty state under the note (centring the whole list pushed the note to the middle of the screen).
+            <View style={styles.emptyCenter}>
+              <EmptyState
+                icon={<TicketPercent size={28} color={theme.colors.text.tertiary} />}
+                title="No coupons yet"
+                description="Create a code like WELCOME10 to bring first-time customers to your kitchen."
+                actionLabel="New coupon"
+                onAction={() => open(null)}
+              />
+            </View>
           }
           renderItem={({ item: c }) => (
             <Card style={styles.card}>
@@ -118,7 +123,7 @@ const KitchenCoupons = () => {
               </View>
               <Text style={styles.offer}>
                 {c.type === 'PERCENT' ? `${c.value}% off` : `₹${c.value} off`}
-                {c.type === 'PERCENT' && c.maxDiscount ? `  up to ₹${c.maxDiscount}` : ''}
+                {c.type === 'PERCENT' && c.maxDiscount ? ` · up to ₹${c.maxDiscount}` : ''}
               </Text>
               <Text style={styles.sub}>
                 {c.minOrderValue ? `Min order ₹${c.minOrderValue} · ` : ''}{fmt(c.validFrom)} to {fmt(c.validTill)}
@@ -130,6 +135,7 @@ const KitchenCoupons = () => {
                 <View style={styles.flex} />
                 <Text style={styles.sub}>{c.isActive ? 'Live' : 'Paused'}</Text>
                 <Switch
+            thumbColor={theme.colors.palette.white}
                   value={c.isActive}
                   onValueChange={() => toggle(c)}
                   disabled={setActive.isPending && setActive.variables?.id === c.id}
@@ -150,6 +156,8 @@ const KitchenCoupons = () => {
 };
 
 function CouponForm({ coupon, limits, onDone }: { coupon: KitchenCoupon | null; limits: KitchenCouponLimits; onDone: () => void }) {
+  const theme = useTheme();
+  const styles = useMemo(() => createStyles(theme), [theme]);
   const save = useSaveKitchenCoupon();
   const [f, setF] = useState<CouponFormState>(() => (coupon ? formFrom(coupon) : blankForm()));
   const [error, setError] = useState<string | null>(null);
@@ -164,7 +172,8 @@ function CouponForm({ coupon, limits, onDone }: { coupon: KitchenCoupon | null; 
   };
 
   return (
-    <View style={styles.form}>
+    // The form is taller than the sheet (Starts/Ends/Save were unreachable), so it scrolls; the bottom padding keeps the last fields clear of the keyboard.
+    <ScrollView contentContainerStyle={styles.form} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} nestedScrollEnabled>
       <Input label="Code" value={f.code} onChangeText={(v) => set('code')(v.toUpperCase().replace(/[^A-Z0-9]/g, ''))} editable={!coupon} maxLength={16} autoCapitalize="characters" placeholder="WELCOME10" />
       <Input label="Title" value={f.title} onChangeText={set('title')} maxLength={60} placeholder="10% off your first order" />
       <ChipRow>
@@ -181,15 +190,17 @@ function CouponForm({ coupon, limits, onDone }: { coupon: KitchenCoupon | null; 
       <Text style={styles.sub}>Valid for up to {limits.maxValidityDays} days. You can have {limits.maxActive} live coupons at a time.</Text>
       {error ? <Text style={styles.error} accessibilityLiveRegion="polite">{error}</Text> : null}
       <Button title={coupon ? 'Save changes' : 'Create coupon'} onPress={submit} loading={save.isPending} />
-    </View>
+    </ScrollView>
   );
 }
 
 export default KitchenCoupons;
 
-const styles = StyleSheet.create({
+const createStyles = (theme: ReturnType<typeof useTheme>) => StyleSheet.create({
   flex: { flex: 1 },
   listPadding: { padding: theme.layout.screenPadding, paddingBottom: theme.spacing.xxxl },
+  emptyListPadding: { flexGrow: 1, padding: theme.layout.screenPadding },
+  emptyCenter: { flex: 1, justifyContent: 'center' },
   emptyPadding: { flexGrow: 1, justifyContent: 'center', padding: theme.layout.screenPadding },
   note: { color: theme.colors.text.secondary, marginBottom: theme.spacing.md, fontSize: 12, lineHeight: 18 },
   card: { marginBottom: theme.spacing.md, padding: theme.spacing.md, gap: 4 },
@@ -198,6 +209,6 @@ const styles = StyleSheet.create({
   offer: { color: theme.colors.text.primary, fontWeight: '800', fontSize: 18, marginTop: 4 },
   sub: { color: theme.colors.text.tertiary, fontSize: 12 },
   actions: { flexDirection: 'row', alignItems: 'center', gap: theme.spacing.sm, marginTop: theme.spacing.sm },
-  form: { padding: theme.layout.screenPadding, gap: theme.spacing.md },
+  form: { padding: theme.layout.screenPadding, paddingBottom: 320, gap: theme.spacing.md },
   error: { color: theme.colors.state.error, fontSize: 13 },
 });

@@ -1,8 +1,9 @@
 import { AppAlert } from '@components/AppAlert';
 import React from 'react';
+import { useMemo } from 'react';
 import { StyleSheet } from 'react-native';
 import { Button } from '@components/ui';
-import { theme } from '@app/theme/index';
+import { useTheme } from '@app/theme/useTheme';
 import { KitchenApiError } from '../api/kitchenClient';
 import { useCancelFssaiAssistance } from '../hooks/useKitchenPortal';
 
@@ -13,6 +14,8 @@ import { useCancelFssaiAssistance } from '../hooks/useKitchenPortal';
  * request (a fresh one can be started any time).
  */
 const CancelFssaiApplicationLink: React.FC = () => {
+  const theme = useTheme();
+  const styles = useMemo(() => createStyles(theme), [theme]);
   const cancel = useCancelFssaiAssistance();
 
   const handlePress = () => {
@@ -45,6 +48,6 @@ const CancelFssaiApplicationLink: React.FC = () => {
 
 export default CancelFssaiApplicationLink;
 
-const styles = StyleSheet.create({
+const createStyles = (theme: ReturnType<typeof useTheme>) => StyleSheet.create({
   link: { marginTop: theme.spacing.paddings.md },
 });

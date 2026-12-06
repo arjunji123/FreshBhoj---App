@@ -3,7 +3,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { FlatList, RefreshControl, StyleSheet, View } from 'react-native';
 import { Search, Sparkles } from 'lucide-react-native';
 import { useNavigation } from '@react-navigation/native';
-import { theme } from '@app/theme/index';
+import { useTheme } from '@app/theme/useTheme';
 import { AppBar, Badge, Button, Card, ChipRow, Chip, EmptyState, Input, Screen, Skeleton, Text } from '@components/ui';
 import type { BadgeTone } from '@components/ui';
 import type { KitchenPartnerNavigation } from '@app/navigation/navigation.types';
@@ -37,6 +37,8 @@ const TYPE_LABEL: Record<string, string> = {
 };
 
 const SuggestionHistory = () => {
+  const theme = useTheme();
+  const styles = useMemo(() => createStyles(theme), [theme]);
   const navigation = useNavigation<KitchenPartnerNavigation>();
   const [tab, setTab] = useState<HistoryTab>('APPLIED');
   const [searchInput, setSearchInput] = useState('');
@@ -161,7 +163,7 @@ const SuggestionHistory = () => {
 
 export default SuggestionHistory;
 
-const styles = StyleSheet.create({
+const createStyles = (theme: ReturnType<typeof useTheme>) => StyleSheet.create({
   header: { paddingHorizontal: theme.layout.screenPadding, paddingTop: theme.spacing.paddings.sm, paddingBottom: theme.spacing.paddings.sm, gap: theme.spacing.paddings.sm },
   searchInput: { marginBottom: 0 },
   listPadding: { paddingHorizontal: theme.layout.screenPadding, paddingBottom: theme.spacing.paddings.xxl },

@@ -1,9 +1,9 @@
 import { AppAlert } from '@components/AppAlert';
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import { FlatList, Image, RefreshControl, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { launchImageLibrary } from 'react-native-image-picker';
 import { Clapperboard, Eye, Heart, Pause, Pencil, Play, ShoppingBag, Share2, Sparkles, Trash2 } from 'lucide-react-native';
-import { theme } from '@app/theme/index';
+import { useTheme } from '@app/theme/useTheme';
 import { Badge, Button, Card, Chip, EmptyState, Input, Screen, Skeleton } from '@components/ui';
 import { KitchenApiError } from '../api/kitchenClient';
 import HideLikesRow from '../components/HideLikesRow';
@@ -22,6 +22,8 @@ import type { KitchenReel } from '../kitchenPartner.types';
 const MAX_REEL_SEC = 120;
 
 const KitchenReels = () => {
+  const theme = useTheme();
+  const styles = useMemo(() => createStyles(theme), [theme]);
   const query = useKitchenReels();
   const menu = useKitchenMenu();
   const archive = useArchiveReel();
@@ -143,21 +145,9 @@ const KitchenReels = () => {
     );
   };
 
-  return (
-    <Screen background="page">
-      <View style={styles.header}>
-        <Text style={[{ color: theme.colors.text.primary }, theme.text.h1]}>Reels</Text>
-        <Button
-          title={upload.isPending ? (uploadPct !== null && uploadPct < 100 ? `Uploading… ${uploadPct}%` : 'Uploading…') : 'New reel'}
-          leftIcon={<Clapperboard size={16} color={theme.colors.palette.white} />}
-          size="sm"
-          fullWidth={false}
-          loading={upload.isPending}
-          onPress={handlePickVideo}
-        />
-      </View>
-
-      {videoUrl ? (
+  // Lives in the list's header so a long dish list (or a small screen) scrolls instead of pushing
+  // "Post reel" off-screen where it could not be reached.
+  const composeCard = videoUrl ? (
         <Card style={styles.composeCard} padding="md">
           <Text style={[{ color: theme.colors.text.primary }, theme.text.overline]}>Video uploaded</Text>
 
@@ -206,14 +196,31 @@ const KitchenReels = () => {
             />
           </View>
         </Card>
-      ) : null}
+  ) : null;
+
+  return (
+    <Screen background="page">
+      <View style={styles.header}>
+        <Text style={[{ color: theme.colors.text.primary }, theme.text.h1]}>Reels</Text>
+        <Button
+          title={upload.isPending ? (uploadPct !== null && uploadPct < 100 ? `Uploading… ${uploadPct}%` : 'Uploading…') : 'New reel'}
+          leftIcon={<Clapperboard size={16} color={theme.colors.palette.white} />}
+          size="sm"
+          fullWidth={false}
+          loading={upload.isPending}
+          onPress={handlePickVideo}
+        />
+      </View>
+
 
       {query.isError ? (
         <View style={styles.emptyPadding}>
+          {composeCard}
           <EmptyState title="Something went wrong" description="We couldn't load your reels." actionLabel="Retry" onAction={() => query.refetch()} />
         </View>
       ) : query.isLoading ? (
         <View style={styles.listPadding}>
+          {composeCard}
           {[0, 1].map((i) => (
             <Skeleton key={i} height={200} radius={theme.radius.card} style={{ marginBottom: theme.spacing.paddings.sm }} />
           ))}
@@ -223,6 +230,7 @@ const KitchenReels = () => {
           data={query.data ?? []}
           keyExtractor={(item) => item.id}
           numColumns={2}
+          ListHeaderComponent={composeCard}
           columnWrapperStyle={styles.columnWrapper}
           contentContainerStyle={query.data?.length ? styles.listPadding : styles.emptyPadding}
           showsVerticalScrollIndicator={false}
@@ -337,6 +345,8 @@ const KitchenReels = () => {
 };
 
 function StatChip({ icon, value }: { icon: React.ReactNode; value: number }) {
+  const theme = useTheme();
+  const styles = useMemo(() => createStyles(theme), [theme]);
   return (
     <View style={styles.statChip}>
       {icon}
@@ -347,7 +357,7 @@ function StatChip({ icon, value }: { icon: React.ReactNode; value: number }) {
 
 export default KitchenReels;
 
-const styles = StyleSheet.create({
+const createStyles = (theme: ReturnType<typeof useTheme>) => StyleSheet.create({
   header: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -356,7 +366,7 @@ const styles = StyleSheet.create({
     paddingTop: theme.spacing.paddings.sm,
     paddingBottom: theme.spacing.paddings.md,
   },
-  composeCard: { marginHorizontal: theme.layout.screenPadding, marginBottom: theme.spacing.paddings.md },
+  composeCard: { marginBottom: theme.spacing.paddings.md },
   composeLabel: { ...theme.text.caption, color: theme.colors.text.secondary, marginTop: theme.spacing.paddings.sm },
   mealWrap: { flexDirection: 'row', flexWrap: 'wrap', gap: theme.spacing.paddings.xs, marginTop: theme.spacing.paddings.xs },
   composeActions: {
@@ -375,7 +385,7 @@ const styles = StyleSheet.create({
   reelThumbFallback: { alignItems: 'center', justifyContent: 'center' },
   badgeRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 4, marginTop: theme.spacing.paddings.xs },
   mealBadge: { marginTop: theme.spacing.paddings.xs, alignSelf: 'flex-start' },
-  statsRow: { flexDirection: 'row', gap: theme.spacing.paddings.sm, marginTop: theme.spacing.paddings.xs },
+  statsRow: { flexDirection: 'row', flexWrap: 'wrap', gap: theme.spacing.paddings.sm, marginTop: theme.spacing.paddings.xs },
   statChip: { flexDirection: 'row', alignItems: 'center', gap: 3 },
   statChipText: { ...theme.text.caption, color: theme.colors.text.tertiary },
   captionText: { ...theme.text.caption, color: theme.colors.text.secondary, marginTop: theme.spacing.paddings.xs },

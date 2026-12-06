@@ -1,5 +1,5 @@
 import { AppAlert } from '@components/AppAlert';
-import React, { useCallback } from 'react';
+import React, { useCallback, useMemo } from 'react';
 import { Image, Pressable, RefreshControl, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
 import {
   BadgeCheck,
@@ -24,8 +24,8 @@ import {
   Wallet,
 } from 'lucide-react-native';
 import { useNavigation } from '@react-navigation/native';
-import { LineChart } from 'react-native-gifted-charts';
-import { theme } from '@app/theme/index';
+import FitLineChart from '../components/FitLineChart';
+import { useTheme } from '@app/theme/useTheme';
 import { Badge, Card, EmptyState, Screen, Skeleton } from '@components/ui';
 import AppGradient from '@components/AppGradient';
 import type { KitchenPartnerNavigation } from '@app/navigation/navigation.types';
@@ -57,6 +57,8 @@ function greeting() {
 }
 
 const KitchenDashboard = () => {
+  const theme = useTheme();
+  const styles = useMemo(() => createStyles(theme), [theme]);
   const navigation = useNavigation<KitchenPartnerNavigation>();
   const account = useKitchenAuthStore((s) => s.account);
   const dashboard = useKitchenDashboard();
@@ -417,10 +419,12 @@ const KitchenDashboard = () => {
 };
 
 function QuickAction({ icon, label, onPress }: { icon: React.ReactNode; label: string; onPress: () => void }) {
+  const theme = useTheme();
+  const styles = useMemo(() => createStyles(theme), [theme]);
   return (
     <Card style={styles.quickActionCard} padding="md" onPress={onPress}>
       <View style={styles.quickActionIcon}>{icon}</View>
-      <Text style={styles.quickActionLabel} numberOfLines={1}>
+      <Text style={styles.quickActionLabel} numberOfLines={2}>
         {label}
       </Text>
     </Card>
@@ -440,6 +444,8 @@ function StatCard({
   sub?: string;
   onPress?: () => void;
 }) {
+  const theme = useTheme();
+  const styles = useMemo(() => createStyles(theme), [theme]);
   return (
     <Card style={styles.statCard} padding="md" onPress={onPress}>
       <View style={styles.statIcon}>{icon}</View>
@@ -452,6 +458,8 @@ function StatCard({
 
 /** Fed by `DashboardSummary.weeklyRevenue` — 7 entries, oldest to newest. */
 function WeeklyRevenueChart({ data }: { data: { date: string; revenue: number }[] }) {
+  const theme = useTheme();
+  const styles = useMemo(() => createStyles(theme), [theme]);
   const chartData = data.map((entry) => ({
     value: entry.revenue,
     label: new Date(entry.date).toLocaleDateString('en-IN', { weekday: 'short' }),
@@ -467,7 +475,7 @@ function WeeklyRevenueChart({ data }: { data: { date: string; revenue: number }[
       {totalRevenue === 0 ? (
         <Text style={styles.chartEmpty}>No revenue yet this week</Text>
       ) : (
-      <LineChart
+      <FitLineChart
         data={chartData}
         height={140}
         thickness={3}
@@ -484,10 +492,6 @@ function WeeklyRevenueChart({ data }: { data: { date: string; revenue: number }[
         xAxisColor={theme.colors.borders.subtle}
         xAxisLabelTextStyle={styles.chartAxisLabel}
         noOfSections={3}
-        spacing={40}
-        initialSpacing={12}
-        endSpacing={8}
-        adjustToWidth
       />
       )}
     </Card>
@@ -496,7 +500,7 @@ function WeeklyRevenueChart({ data }: { data: { date: string; revenue: number }[
 
 export default KitchenDashboard;
 
-const styles = StyleSheet.create({
+const createStyles = (theme: ReturnType<typeof useTheme>) => StyleSheet.create({
   topBar: {
     flexDirection: 'row',
     alignItems: 'center',

@@ -1,11 +1,11 @@
 import { AppAlert } from '@components/AppAlert';
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import DocumentPicker, { types as DocumentPickerTypes } from 'react-native-document-picker';
 import { useNavigation } from '@react-navigation/native';
 import { FileCheck2, ShieldCheck } from 'lucide-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { theme } from '@app/theme/index';
+import { useTheme } from '@app/theme/useTheme';
 import { AppBar, Card, Input, Screen } from '@components/ui';
 import type { KitchenPartnerNavigation } from '@app/navigation/navigation.types';
 import { KitchenApiError } from '../api/kitchenClient';
@@ -19,6 +19,8 @@ interface Props {
 
 /** Entry screen of the FSSAI Assistance flow — either start the concierge flow, or upload an existing licence directly. */
 const FssaiAssistanceChoice: React.FC<Props> = ({ previousRequest, onGetAssistance }) => {
+  const theme = useTheme();
+  const styles = useMemo(() => createStyles(theme), [theme]);
   const navigation = useNavigation<KitchenPartnerNavigation>();
   const insets = useSafeAreaInsets();
   const fssaiUpload = useUploadFssaiLicenceDocument();
@@ -116,7 +118,7 @@ const FssaiAssistanceChoice: React.FC<Props> = ({ previousRequest, onGetAssistan
 
 export default FssaiAssistanceChoice;
 
-const styles = StyleSheet.create({
+const createStyles = (theme: ReturnType<typeof useTheme>) => StyleSheet.create({
   scroll: { paddingHorizontal: theme.layout.screenPadding, paddingTop: theme.spacing.paddings.sm, alignItems: 'center' },
   iconWrap: {
     width: 56,

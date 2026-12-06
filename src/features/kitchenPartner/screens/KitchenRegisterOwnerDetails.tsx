@@ -1,8 +1,8 @@
 import { AppAlert } from '@components/AppAlert';
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { theme } from '@app/theme/index';
+import { useTheme } from '@app/theme/useTheme';
 import { Button, Input, Screen } from '@components/ui';
 import { KitchenApiError } from '../api/kitchenClient';
 import { useKitchenLogout } from '../hooks/useKitchenAuth';
@@ -14,6 +14,8 @@ const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 /** Step 1 of registration — who's running this kitchen. */
 const KitchenRegisterOwnerDetails = () => {
+  const theme = useTheme();
+  const styles = useMemo(() => createStyles(theme), [theme]);
   const insets = useSafeAreaInsets();
   const onboarding = useKitchenOnboardingStatus();
   const saveOwnerDetails = useSaveOwnerDetails();
@@ -101,7 +103,7 @@ const KitchenRegisterOwnerDetails = () => {
 
 export default KitchenRegisterOwnerDetails;
 
-const styles = StyleSheet.create({
+const createStyles = (theme: ReturnType<typeof useTheme>) => StyleSheet.create({
   header: {
     flexDirection: 'row',
     alignItems: 'center',

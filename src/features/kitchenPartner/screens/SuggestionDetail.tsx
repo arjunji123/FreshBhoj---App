@@ -1,9 +1,10 @@
 import { AppAlert } from '@components/AppAlert';
 import React from 'react';
+import { useMemo } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { Check, Gauge, IndianRupee, Radio, Ruler, ShoppingBag, Sparkles, TrendingUp, X } from 'lucide-react-native';
 import { useNavigation, useRoute, type RouteProp } from '@react-navigation/native';
-import { theme } from '@app/theme/index';
+import { useTheme } from '@app/theme/useTheme';
 import { AppBar, Badge, Button, Card, EmptyState, Screen, Skeleton, Text } from '@components/ui';
 import type { BadgeTone } from '@components/ui';
 import type { KitchenPartnerNavigation, KitchenPartnerStackParamList } from '@app/navigation/navigation.types';
@@ -40,6 +41,8 @@ function formatRupees(value: number): string {
 }
 
 const SuggestionDetail = () => {
+  const theme = useTheme();
+  const styles = useMemo(() => createStyles(theme), [theme]);
   const navigation = useNavigation<KitchenPartnerNavigation>();
   const route = useRoute<SuggestionDetailRoute>();
   const { suggestionId } = route.params;
@@ -211,6 +214,8 @@ const SuggestionDetail = () => {
 };
 
 function StatCard({ icon, label, value }: { icon: React.ReactNode; label: string; value: string | number }) {
+  const theme = useTheme();
+  const styles = useMemo(() => createStyles(theme), [theme]);
   return (
     <Card style={styles.statCard} padding="md">
       <View style={styles.statIcon}>{icon}</View>
@@ -224,7 +229,7 @@ function StatCard({ icon, label, value }: { icon: React.ReactNode; label: string
 
 export default SuggestionDetail;
 
-const styles = StyleSheet.create({
+const createStyles = (theme: ReturnType<typeof useTheme>) => StyleSheet.create({
   scroll: { paddingHorizontal: theme.layout.screenPadding, paddingTop: theme.spacing.paddings.sm, paddingBottom: theme.spacing.paddings.xxl },
   headerCard: { marginBottom: theme.spacing.paddings.md },
   headerTopRow: { flexDirection: 'row', flexWrap: 'wrap', gap: theme.spacing.paddings.xs, alignItems: 'center' },

@@ -3,7 +3,7 @@ import React, { useMemo, useState } from 'react';
 import { FlatList, Image, Pressable, RefreshControl, StyleSheet, Switch, Text, View } from 'react-native';
 import { Flame, Plus, Sparkles, Trash2 } from 'lucide-react-native';
 import { useNavigation } from '@react-navigation/native';
-import { theme } from '@app/theme/index';
+import { useTheme } from '@app/theme/useTheme';
 import { Badge, Button, Card, Chip, ChipRow, EmptyState, FoodTypeDot, Screen, Skeleton } from '@components/ui';
 import type { KitchenPartnerNavigation } from '@app/navigation/navigation.types';
 import { KitchenApiError } from '../api/kitchenClient';
@@ -14,6 +14,8 @@ import type { MealDetail } from '../kitchenPartner.types';
 const ALL_CATEGORY = 'ALL';
 
 const KitchenMenu = () => {
+  const theme = useTheme();
+  const styles = useMemo(() => createStyles(theme), [theme]);
   const navigation = useNavigation<KitchenPartnerNavigation>();
   const query = useKitchenMenu();
   const setAvailability = useSetMealAvailability();
@@ -162,6 +164,8 @@ function MealRow({
   onDelete: () => void;
   isBusy: boolean;
 }) {
+  const theme = useTheme();
+  const styles = useMemo(() => createStyles(theme), [theme]);
   return (
     <Card
       style={[styles.mealCard, selected ? styles.mealSelected : null]}
@@ -196,6 +200,7 @@ function MealRow({
         ) : (
         <View style={styles.mealActions}>
           <Switch
+            thumbColor={theme.colors.palette.white}
             value={meal.isAvailable}
             onValueChange={onToggle}
             disabled={isBusy}
@@ -221,7 +226,7 @@ function MealRow({
 
 export default KitchenMenu;
 
-const styles = StyleSheet.create({
+const createStyles = (theme: ReturnType<typeof useTheme>) => StyleSheet.create({
   header: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -231,11 +236,12 @@ const styles = StyleSheet.create({
     paddingBottom: theme.spacing.paddings.md,
   },
   headerActions: { flexDirection: 'row', gap: theme.spacing.paddings.sm },
-  mealSelected: { borderWidth: 2, borderColor: theme.colors.brand.primary },
+  mealSelected: { borderColor: theme.colors.brand.primary },
   categoryRow: { marginBottom: theme.spacing.paddings.sm },
   listPadding: { paddingHorizontal: theme.layout.screenPadding, paddingBottom: theme.spacing.paddings.xxl },
   emptyPadding: { flexGrow: 1, justifyContent: 'center', paddingHorizontal: theme.layout.screenPadding },
-  mealCard: { marginBottom: theme.spacing.paddings.sm, padding: theme.spacing.paddings.sm },
+  // Constant 2px (transparent) border so selecting a row only changes colour, never layout: toggling borderWidth while rows re-sort left some cards painting blank on Android (Fabric).
+  mealCard: { marginBottom: theme.spacing.paddings.sm, padding: theme.spacing.paddings.sm, borderWidth: 2, borderColor: 'transparent' },
   mealRow: { flexDirection: 'row', alignItems: 'center', gap: theme.spacing.paddings.sm },
   mealImage: { width: 56, height: 56, borderRadius: theme.radius.md },
   mealImagePlaceholder: { backgroundColor: theme.colors.surface.subtle },

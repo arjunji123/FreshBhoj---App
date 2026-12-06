@@ -51,7 +51,7 @@ const BhojuMascot = ({ size }: { size: number }) => (
 const HeroBhoju = () => (
     <View style={styles.stage}>
         <Bubble source={PHOTO.thali} size={78} style={{ top: 4, left: 14 }} />
-        <Bubble source={PHOTO.curry} size={64} style={{ top: 70, right: 10 }} />
+        <Bubble source={PHOTO.curry} size={64} style={{ top: 84, right: 10 }} />
         <Bubble source={PHOTO.bowl} size={56} style={{ bottom: 44, left: 6 }} />
         <View style={styles.pill}>
             <ShieldCheck size={14} color={primary[600]} strokeWidth={2.6} />
@@ -157,7 +157,7 @@ const styles = StyleSheet.create({
     bubbleWrap: { position: 'absolute', borderRadius: 999, borderWidth: 3, borderColor: '#FFFFFF', overflow: 'hidden', ...SHADOW },
     groundShadow: { height: 14, borderRadius: 999, backgroundColor: 'rgba(6,18,12,0.28)', marginTop: -14 },
     pill: {
-        position: 'absolute', top: 18, right: 0, flexDirection: 'row', alignItems: 'center', gap: 6,
+        position: 'absolute', top: 40, right: 0, flexDirection: 'row', alignItems: 'center', gap: 6,
         paddingHorizontal: 12, paddingVertical: 7, borderRadius: 999, backgroundColor: '#FFFFFF', ...SHADOW,
     },
     pillText: { fontSize: 12, fontWeight: '800', color: primary[800] },

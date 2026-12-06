@@ -229,6 +229,72 @@ Run on a real device or emulator you own. Use the dev backend with OTP `123456`.
 
 ---
 
+## 2b. Running the app on the emulator
+
+Verified working on macOS (Apple silicon), Android emulator `FreshBhoj_API37` (1080x2400, 420 dpi). Do not use port 4000 (another project) and never point at live/neon/Vercel.
+
+```bash
+# 1. Throwaway database + backend on :4050 (demo kitchens, dev OTP 123456, no Cloudinary -> multipart upload fallback)
+createdb freshbhoj_dev_device
+cd "freshbhoj backend"
+DATABASE_URL='postgresql://<user>@localhost:5432/freshbhoj_dev_device?schema=public' npx prisma migrate deploy
+DATABASE_URL='postgresql://<user>@localhost:5432/freshbhoj_dev_device?schema=public' npm run seed:demo
+PORT=4050 SHOW_DEMO_DATA=true OTP_DEV_MODE=true CLOUDINARY_URL= SENTRY_DSN= BROADCAST_MAX_PER_DAY=1000 \
+  ADMIN_ACCESS_CODE=<any 30+ char dev code> DATABASE_URL='postgresql://<user>@localhost:5432/freshbhoj_dev_device?schema=public' npm run start:dev
+
+# 2. App env: copy .env.local to .env.e2e (gitignored) and set API URL to http://10.0.2.2:4050/api/v1 (10.0.2.2 = host from the emulator)
+
+# 3. Metro + emulator
+cd "freshbhoj app" && npx react-native start --port 8081 &
+~/Library/Android/sdk/emulator/emulator -avd FreshBhoj_API37 &
+adb reverse tcp:8081 tcp:8081
+
+# 4. Build + install (JDK 17; the Gradle-downloaded one works)
+export JAVA_HOME=~/.gradle/jdks/eclipse_adoptium-17-aarch64-os_x.2/jdk-17.0.20.1+1/Contents/Home ANDROID_HOME=~/Library/Android/sdk
+ENVFILE=.env.e2e npx react-native run-android --mode devDebug --no-packager
+
+# 5. Launch by hand (the CLI's own launch fails because the dev flavour's applicationId is freshbhoj.com.dev)
+adb shell am start -n freshbhoj.com.dev/com.freshbhoj.MainActivity
+```
+
+Tips and quirks:
+* Logins: any phone + OTP `123456`. Demo kitchens are `+919999900101` to `+919999900105`. A number that is both customer and kitchen shows the "Sign in as" chooser.
+* Small-screen pass: `adb shell wm size 720x1280; adb shell wm density 320` (this kills the app, relaunch it). Undo with `adb shell wm size reset; adb shell wm density reset`.
+* Dark mode: in-app Profile > App Preferences > Appearance, or `adb shell cmd uimode night yes|no`.
+* `adb shell uiautomator dump` fails with "could not get idle state" on screens with a running animation (Login, splash); it works on most others. Delete `/sdcard/u.xml` first or you read a stale dump.
+* `adb shell input text` needs `%s` for spaces and can drop characters on the phone field; send digits with `input keyevent KEYCODE_<n>` instead. Back (keyevent 4) hides the keyboard.
+* After hook-order edits do `adb shell am force-stop freshbhoj.com.dev` then `am start`. Metro cold-bundles for about 25 s the first time.
+* Gate testing: `PUT /admin/platform/app-availability` (versions must look like `1.2.3` or be `null`; each platform needs `updateMode` SOFT/FORCE and an https `storeUrl`). `/config/app-status` is cached about 15 s on the server and 30 s by HTTP headers, so wait before tapping Try again.
+* Admin API for state changes: kitchen suspend/unsuspend `POST /admin/kitchens/:id/(un)suspend`, customer ban/unban `POST /admin/users/:id/(un)ban`, wallet adjust `POST /admin/users/:id/wallet-adjust`, broadcast `POST /admin/broadcasts`.
+* Closure dates are stored one day early by design (see the IST `@db.Date` note); the API and app read them back correctly.
+
+### Emulator verification status (2026-12-06, emulator, dev backend)
+
+Verified on the emulator:
+* Login: fresh-install onboarding, phone entry, "Sign in as" chooser, wrong-OTP message, banned customer inline message (no OTP sent), suspended kitchen: OTP screen shows reason + support contact, a live session is signed out with "This partner account has been suspended".
+* Customer: Home (demo kitchens, stories, Bhoj Fit), search, kitchen page (reviews with kitchen reply, "Closed until 8 Dec" notice), add to cart from search, cart, coupon apply, exhausted-coupon 409 at Place order ("Coupon no longer available", cart updated), checkout with tip picker and Deliver later slot picker, scheduled order confirmation, order list/detail (timeline, bill, Invoice, Reorder), Get help thread (ticket + message), notifications inbox with Offers tab and a broadcast, wallet with "Admin adjustment" label, Settings footer (Refund Policy renders server text), saved addresses.
+* App availability gate: maintenance screen, force-update screen, recovery after turning both off. Dark theme.
+* Kitchen: login, dashboard, orders tabs incl. Scheduled (with tip), accept/prepare/out-for-delivery, new-order banner, Invoice, menu Select mode + bulk bar + Pause/Show, meal edit, Operating Hours (overnight toggle, validation error, closures), reviews reply/delete, coupons create/toggle, Payouts + earnings export share sheet, Profile GSTIN validation, Stories upload (photo) and Reels upload (video, multipart fallback) end to end.
+* Light + dark, 1080x2400 and 720x1280 (customer home/kitchen/cart/checkout/confirmation, kitchen dashboard/orders/reels).
+
+Not verified on the emulator (and why):
+* Real push notifications (no FCM on this setup; only that the push adapter does not crash without the native lib, which jest covers).
+* Real online payments (Razorpay disabled in dev), real Cloudinary uploads and reel/story thumbnails (CLOUDINARY_URL blank).
+* iOS (no Xcode on this machine).
+* New-order vibration needs a physical device (not testable on the emulator).
+
+Also verified on the emulator (2026-12-06 round 2):
+* Kitchen dark mode is now live: toggling `cmd uimode night yes|no` with the kitchen app open flips dashboard, orders, menu, profile, operating hours, reviews, coupons and payouts instantly (all kitchen screens use `useTheme()` + `createStyles(theme)`).
+* Customer throwaway account: Privacy / Terms / Refund screens, What's New, meal-plan wizard end to end (kitchen approves via `POST /partner/subscriptions/:id/approve`), detail, Pause, Resume, Cancel, delete account (OTP, then signed out; user gone in admin).
+* Order detail polling: PLACED, ACCEPTED, PREPARING, OUT_FOR_DELIVERY, DELIVERED via `POST /customer/orders/:id/simulate/:status`; the stepper updates within the 15 s poll.
+* Kitchen throwaway account (create via `/partner/auth/otp/*` + onboarding API + `POST /partner/onboarding/simulate/approve`): meal create with photo, edit and save, bulk Delete, suspension signs the live session out with "This partner account has been suspended", PAUSED/deactivated kitchen shows the dashboard moderation banner (status, reason, support contact), KITCHENS broadcast arrives in the kitchen notification inbox, delete account.
+* Cosmetic fixes verified: Login Continue stays above the keyboard, OTP error clears on edit, onboarding Skip clear of the "Verified kitchens" pill at 720 wide, dashboard chart has no overshoot below zero, review header shows half stars.
+* Dev-only limit: uploaded photos come back as a dicebear SVG placeholder (no storage configured), so the thumbnail is a grey square; the upload itself succeeds.
+
+Known remaining issues (not fixed): none known. The ghost search pill could not be reproduced with rapid taps; a likely cause (a second Search screen pushed by a double tap) is guarded in `Home.tsx`. Note: a second `/auth/otp/verify` for the same account signs the app session out (single session), so do not run API logins for the account the emulator is using.
+
+---
+
 ## 3. Release checklist
 
 **Versioning**

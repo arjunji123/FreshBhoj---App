@@ -1,8 +1,9 @@
 import React from 'react';
+import { useMemo } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { Camera, CheckCircle2, FileText, XCircle } from 'lucide-react-native';
 import { useNavigation } from '@react-navigation/native';
-import { theme } from '@app/theme/index';
+import { useTheme } from '@app/theme/useTheme';
 import { AppBar, Card, Screen, Text } from '@components/ui';
 import type { KitchenPartnerNavigation } from '@app/navigation/navigation.types';
 
@@ -41,6 +42,8 @@ const GENERAL_DONTS = [
 ];
 
 const UploadGuide = () => {
+  const theme = useTheme();
+  const styles = useMemo(() => createStyles(theme), [theme]);
   const navigation = useNavigation<KitchenPartnerNavigation>();
 
   return (
@@ -70,6 +73,8 @@ const UploadGuide = () => {
 };
 
 function Section({ icon, title, tips }: { icon: React.ReactNode; title: string; tips: TipRow[] }) {
+  const theme = useTheme();
+  const styles = useMemo(() => createStyles(theme), [theme]);
   return (
     <Card style={styles.card}>
       <View style={styles.sectionHeaderRow}>
@@ -84,6 +89,8 @@ function Section({ icon, title, tips }: { icon: React.ReactNode; title: string; 
 }
 
 function TipLine({ good, text }: { good: boolean; text: string }) {
+  const theme = useTheme();
+  const styles = useMemo(() => createStyles(theme), [theme]);
   return (
     <View style={styles.tipRow}>
       {good ? (
@@ -100,7 +107,7 @@ function TipLine({ good, text }: { good: boolean; text: string }) {
 
 export default UploadGuide;
 
-const styles = StyleSheet.create({
+const createStyles = (theme: ReturnType<typeof useTheme>) => StyleSheet.create({
   scroll: { paddingHorizontal: theme.layout.screenPadding, paddingTop: theme.spacing.paddings.sm, paddingBottom: theme.spacing.paddings.xxl },
   card: { marginBottom: theme.spacing.paddings.md },
   sectionHeaderRow: { flexDirection: 'row', alignItems: 'center', gap: theme.spacing.paddings.sm, marginBottom: theme.spacing.paddings.sm },

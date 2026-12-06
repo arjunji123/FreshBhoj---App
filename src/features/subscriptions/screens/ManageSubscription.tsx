@@ -96,7 +96,7 @@ const ManageSubscription = () => {
       [
         { text: 'Keep it', style: 'cancel' },
         {
-          text: 'Cancel subscription',
+          text: 'Cancel plan',
           style: 'destructive',
           onPress: () =>
             cancelSubscription.mutate(subscriptionId, {
@@ -146,7 +146,7 @@ const ManageSubscription = () => {
                   {subscription.kitchen.name}
                 </Text>
                 <Text style={[theme.text.bodySmall, styles.headerMeta]} numberOfLines={1}>
-                  {subscription.mealsPerDay}× daily · {humanizeEnum(subscription.deliveryTime)} ·{' '}
+                  {subscription.mealsPerDay} {subscription.mealsPerDay === 1 ? 'meal' : 'meals'}/day · {humanizeEnum(subscription.deliveryTime)} ·{' '}
                   {formatCurrency(subscription.pricePerCycle)}/
                   {subscription.billingCycle === 'WEEKLY' ? 'week' : 'month'}
                 </Text>
@@ -162,6 +162,7 @@ const ManageSubscription = () => {
               <View style={styles.actionsRow}>
                 {subscription.status === 'ACTIVE' ? (
                   <Button
+                    key="pause"
                     title="Pause"
                     variant="outline"
                     size="sm"
@@ -171,6 +172,7 @@ const ManageSubscription = () => {
                   />
                 ) : subscription.status === 'PAUSED' ? (
                   <Button
+                    key="resume"
                     title={resumeSubscription.isPending ? 'Resuming…' : 'Resume'}
                     size="sm"
                     leftIcon={<Play size={14} color={theme.colors.text.inverse} strokeWidth={2.2} />}
@@ -214,6 +216,7 @@ const ManageSubscription = () => {
             </Card>
           ) : null}
 
+          {subscription.status === 'ACTIVE' || subscription.status === 'PAUSED' || subscription.status === 'PENDING' ? (
           <Card style={styles.card}>
             <Text style={[theme.text.overline, styles.sectionLabel]}>
               {nextDelivery ? 'Next delivery' : 'Delivery'}
@@ -245,6 +248,7 @@ const ManageSubscription = () => {
               style={styles.swapButton}
             />
           </Card>
+          ) : null}
 
           {kitchenFavorites.length > 0 ? (
             <Card style={styles.card}>

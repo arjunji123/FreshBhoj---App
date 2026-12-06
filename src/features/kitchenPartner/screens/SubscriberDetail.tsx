@@ -1,10 +1,10 @@
 import { AppAlert } from '@components/AppAlert';
-import React, { useRef, useState } from 'react';
+import React, { useRef, useState, useMemo } from 'react';
 import { RefreshControl, ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
 import { CalendarDays, CheckCircle2, Pause, Phone, Play, XCircle } from 'lucide-react-native';
 import { BarChart } from 'react-native-gifted-charts';
 import { useNavigation, useRoute, type RouteProp } from '@react-navigation/native';
-import { theme } from '@app/theme/index';
+import { useTheme } from '@app/theme/useTheme';
 import { AppBar, Avatar, Badge, Button, Card, EmptyState, FoodTypeDot, Input, Screen, Sheet, Skeleton, Text } from '@components/ui';
 import type { SheetHandle } from '@components/ui';
 import type { BadgeTone } from '@components/ui';
@@ -33,11 +33,11 @@ const STATUS_TONE: Record<SubscriptionStatus, BadgeTone> = {
   REJECTED: 'danger',
 };
 
-const DELIVERY_STATUS_COLOR: Record<DeliveryScheduleEntry['status'], string> = {
+const deliveryStatusColors = (theme: ReturnType<typeof useTheme>): Record<DeliveryScheduleEntry['status'], string> => ({
   SCHEDULED: theme.colors.neutral[300],
   DISPATCHED: theme.colors.accent[600],
   SKIPPED: theme.colors.state.error,
-};
+});
 
 function formatRupees(value: number): string {
   return `₹${Math.round(value).toLocaleString('en-IN')}`;
@@ -53,6 +53,8 @@ function titleCase(value: string): string {
 }
 
 const SubscriberDetail = () => {
+  const theme = useTheme();
+  const styles = useMemo(() => createStyles(theme), [theme]);
   const navigation = useNavigation<KitchenPartnerNavigation>();
   const route = useRoute<SubscriberDetailRoute>();
   const { subscriptionId } = route.params;
@@ -293,7 +295,7 @@ const SubscriberDetail = () => {
                   <Text variant="caption" color="tertiary">
                     {new Date(entry.date).toLocaleDateString('en-IN', { weekday: 'short' })}
                   </Text>
-                  <View style={[styles.scheduleDot, { backgroundColor: DELIVERY_STATUS_COLOR[entry.status] }]}>
+                  <View style={[styles.scheduleDot, { backgroundColor: deliveryStatusColors(theme)[entry.status] }]}>
                     <Text variant="label" style={styles.scheduleDotLabel}>
                       {new Date(entry.date).getDate()}
                     </Text>
@@ -450,7 +452,7 @@ const SubscriberDetail = () => {
 
 export default SubscriberDetail;
 
-const styles = StyleSheet.create({
+const createStyles = (theme: ReturnType<typeof useTheme>) => StyleSheet.create({
   billingRow: { flexDirection: 'row', alignItems: 'center', gap: theme.spacing.paddings.sm, paddingVertical: theme.spacing.paddings.xs },
   billingDate: { flex: 1 },
   scroll: { paddingHorizontal: theme.layout.screenPadding, paddingTop: theme.spacing.paddings.sm, paddingBottom: theme.spacing.paddings.xxl },

@@ -3,9 +3,9 @@ import { AppAlert } from '@components/AppAlert';
 import React, { useEffect, useMemo, useState } from 'react';
 import { RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { Banknote, Building2, IndianRupee, Landmark, ShieldCheck, Wallet } from 'lucide-react-native';
-import { LineChart } from 'react-native-gifted-charts';
+import FitLineChart from '../components/FitLineChart';
 import { useNavigation } from '@react-navigation/native';
-import { theme } from '@app/theme/index';
+import { useTheme } from '@app/theme/useTheme';
 import { AppBar, Badge, Button, Card, EmptyState, Screen, Skeleton, Text } from '@components/ui';
 import type { BadgeTone } from '@components/ui';
 import type { KitchenPartnerNavigation } from '@app/navigation/navigation.types';
@@ -27,6 +27,8 @@ function formatRupees(value: number): string {
 }
 
 const Payouts = () => {
+  const theme = useTheme();
+  const styles = useMemo(() => createStyles(theme), [theme]);
   const navigation = useNavigation<KitchenPartnerNavigation>();
   const summary = usePayoutSummary();
   const requestPayout = useRequestPayout();
@@ -206,7 +208,7 @@ const Payouts = () => {
                 <Text variant="overline" color="tertiary" style={styles.chartLabel}>
                   Recent order earnings
                 </Text>
-                <LineChart
+                <FitLineChart
                   data={chartData}
                   height={110}
                   thickness={3}
@@ -222,10 +224,6 @@ const Payouts = () => {
                   hideYAxisText
                   xAxisColor={theme.colors.borders.subtle}
                   noOfSections={3}
-                  spacing={40}
-                  initialSpacing={12}
-                  endSpacing={8}
-                  adjustToWidth
                 />
               </Card>
             ) : null}
@@ -283,7 +281,7 @@ const Payouts = () => {
 
 export default Payouts;
 
-const styles = StyleSheet.create({
+const createStyles = (theme: ReturnType<typeof useTheme>) => StyleSheet.create({
   lastPayoutValue: { alignItems: 'flex-end', gap: 4 },
   failureText: { color: theme.colors.state.error, marginBottom: theme.spacing.paddings.xs },
   scroll: { paddingHorizontal: theme.layout.screenPadding, paddingTop: theme.spacing.paddings.sm, paddingBottom: theme.spacing.paddings.xxl },

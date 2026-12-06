@@ -13,12 +13,8 @@ import { getPersistedMode } from './themeStore';
  * of customer-side files that only ever needed *mode-independent* tokens
  * (`spacing`/`radius`/the brand gradient, which are identical in both
  * palettes) and import this under a `staticTheme` alias rather than calling
- * the hook, and (2) the kitchen-partner side of the app, which has its own,
- * separate scope this round didn't touch — those screens still resolve
- * whatever the palette was *at app boot* and won't live-update if the
- * customer flips Appearance mid-session (acceptable: kitchen-partner and
- * customer sessions are mutually exclusive per login, so this is never
- * visible to the same person at the same time in practice).
+ * the hook. Kitchen-partner screens use `useTheme()` too, so Appearance
+ * changes apply live there as well.
  */
 function resolveInitialColors() {
     const mode = getPersistedMode();

@@ -4,7 +4,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { FlatList, Linking, RefreshControl, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { Clock, FileText, MessageCircle, Phone, StickyNote } from 'lucide-react-native';
 import { useNavigation } from '@react-navigation/native';
-import { theme } from '@app/theme/index';
+import { useTheme } from '@app/theme/useTheme';
 import { Badge, Button, Card, Chip, ChipRow, EmptyState, Input, Screen, Sheet, Skeleton } from '@components/ui';
 import type { SheetHandle } from '@components/ui';
 import type { KitchenPartnerNavigation } from '@app/navigation/navigation.types';
@@ -118,13 +118,15 @@ function periodToRange(period: Period, customFrom: string, customTo: string): { 
 }
 
 const KitchenOrders = () => {
+  const theme = useTheme();
+  const styles = useMemo(() => createStyles(theme), [theme]);
   const [tab, setTab] = useState<OrderTab>('new');
 
   return (
     <Screen background="page">
       <NewOrderBanner />
       <View style={styles.header}>
-        <Text style={[{ color: theme.colors.text.primary }, theme.text.h1]}>Orders</Text>
+        <Text style={[{ color: theme.colors.text.primary }, theme.text.h1, styles.headerTitle]}>Orders</Text>
         <ChipRow>
           {(Object.keys(TAB_LABEL) as OrderTab[]).map((key) => (
             <Chip key={key} label={TAB_LABEL[key]} selected={tab === key} onPress={() => setTab(key)} />
@@ -144,6 +146,8 @@ const formatSlot = (iso?: string | null) =>
 
 /** Orders booked for later. Read-only: they join the New tab on their own shortly before the slot. */
 function ScheduledOrders() {
+  const theme = useTheme();
+  const styles = useMemo(() => createStyles(theme), [theme]);
   const query = useKitchenScheduledOrders();
   if (query.isLoading) {
     return (
@@ -194,6 +198,8 @@ function ScheduledOrders() {
 }
 
 function LiveOrders({ bucket }: { bucket: Exclude<OrderTab, 'completed' | 'scheduled'> }) {
+  const theme = useTheme();
+  const styles = useMemo(() => createStyles(theme), [theme]);
   const query = useKitchenIncomingOrders();
   const advance = useAdvanceOrderStatus();
 
@@ -326,6 +332,8 @@ function OrderRow({
   onReject: () => void;
   isBusy: boolean;
 }) {
+  const theme = useTheme();
+  const styles = useMemo(() => createStyles(theme), [theme]);
   const navigation = useNavigation<KitchenPartnerNavigation>();
   const forwardAction = order.allowedNextStatuses.find((s) => s !== 'CANCELLED');
   const canCancel = order.allowedNextStatuses.includes('CANCELLED');
@@ -405,6 +413,8 @@ function OrderRow({
 }
 
 function OrderHistoryList() {
+  const theme = useTheme();
+  const styles = useMemo(() => createStyles(theme), [theme]);
   const navigation = useNavigation<KitchenPartnerNavigation>();
   const [invoiceBusy, setInvoiceBusy] = useState<string | null>(null);
   const openInvoice = async (orderId: string) => {
@@ -582,8 +592,11 @@ function OrderHistoryList() {
 
 export default KitchenOrders;
 
-const styles = StyleSheet.create({
-  header: { paddingHorizontal: theme.layout.screenPadding, paddingTop: theme.spacing.paddings.sm, paddingBottom: theme.spacing.paddings.sm, gap: theme.spacing.paddings.sm },
+const createStyles = (theme: ReturnType<typeof useTheme>) => StyleSheet.create({
+  // No horizontal padding here: ChipRow already insets itself by the screen gutter, so padding the header too
+  // doubled the left inset and hard-clipped the chips at the edge.
+  headerTitle: { paddingHorizontal: theme.layout.screenPadding },
+  header: { paddingTop: theme.spacing.paddings.sm, paddingBottom: theme.spacing.paddings.sm, gap: theme.spacing.paddings.sm },
   listPadding: { paddingHorizontal: theme.layout.screenPadding, paddingBottom: theme.spacing.paddings.xxl },
   emptyPadding: { flexGrow: 1, justifyContent: 'center', paddingHorizontal: theme.layout.screenPadding },
   historyWrap: { flex: 1 },

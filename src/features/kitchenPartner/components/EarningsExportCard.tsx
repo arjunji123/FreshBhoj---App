@@ -1,6 +1,6 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import { Share, StyleSheet } from 'react-native';
-import { theme } from '@app/theme/index';
+import { useTheme } from '@app/theme/useTheme';
 import { Button, Card, Input, Text } from '@components/ui';
 import { AppAlert } from '@components/AppAlert';
 import { KitchenApiError } from '../api/kitchenClient';
@@ -19,6 +19,8 @@ export function exportRangeProblem(from: string, to: string): string | null {
 
 /** Export earnings: pulls the CSV from the backend and hands it to the system share sheet (no native file deps). */
 export default function EarningsExportCard() {
+  const theme = useTheme();
+  const styles = useMemo(() => createStyles(theme), [theme]);
   const now = new Date();
   const [from, setFrom] = useState(ymd(new Date(now.getFullYear(), now.getMonth(), 1)));
   const [to, setTo] = useState(ymd(now));
@@ -60,7 +62,7 @@ export default function EarningsExportCard() {
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (theme: ReturnType<typeof useTheme>) => StyleSheet.create({
   card: { marginTop: theme.spacing.paddings.md, gap: theme.spacing.paddings.sm },
   hint: { marginBottom: theme.spacing.paddings.xs },
 });

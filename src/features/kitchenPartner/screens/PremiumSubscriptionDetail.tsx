@@ -1,8 +1,8 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useMemo } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Calendar, Check, Crown, RefreshCw, X } from 'lucide-react-native';
 import { useNavigation } from '@react-navigation/native';
-import { theme } from '@app/theme/index';
+import { useTheme } from '@app/theme/useTheme';
 import { AppBar, Badge, Button, Card, EmptyState, Screen, Skeleton, Text } from '@components/ui';
 import type { BadgeTone } from '@components/ui';
 import type { KitchenPartnerNavigation } from '@app/navigation/navigation.types';
@@ -50,6 +50,8 @@ function formatRupees(value: number): string {
 }
 
 const PremiumSubscriptionDetail = () => {
+  const theme = useTheme();
+  const styles = useMemo(() => createStyles(theme), [theme]);
   const navigation = useNavigation<KitchenPartnerNavigation>();
   const subscription = usePremiumSubscription();
 
@@ -160,7 +162,7 @@ const PremiumSubscriptionDetail = () => {
 
 export default PremiumSubscriptionDetail;
 
-const styles = StyleSheet.create({
+const createStyles = (theme: ReturnType<typeof useTheme>) => StyleSheet.create({
   scroll: { paddingHorizontal: theme.layout.screenPadding, paddingTop: theme.spacing.paddings.sm, paddingBottom: theme.spacing.paddings.xxl },
   planCard: { marginBottom: theme.spacing.paddings.md },
   planTopRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },

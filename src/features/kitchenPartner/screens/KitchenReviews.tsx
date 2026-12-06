@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Image, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { Star } from 'lucide-react-native';
 import { useNavigation } from '@react-navigation/native';
-import { theme } from '@app/theme/index';
+import { useTheme } from '@app/theme/useTheme';
 import { AppBar, Button, Card, Chip, ChipRow, EmptyState, Input, Screen, Skeleton, Text } from '@components/ui';
 import { AppAlert } from '@components/AppAlert';
 import { KitchenApiError } from '../api/kitchenClient';
@@ -16,24 +16,35 @@ const SORTS = [
   { key: 'highest', label: 'Highest' },
 ] as const;
 
-const Stars = ({ value }: { value: number }) => (
+const Stars = ({ value }: { value: number }) => {
+  const theme = useTheme();
+  const styles = useMemo(() => createStyles(theme), [theme]);
+  return (
   <View style={styles.starsRow} accessible accessibilityLabel={`${value} out of 5`}>
-    {[1, 2, 3, 4, 5].map((n) => (
-      <Star
-        key={n}
-        size={14}
-        color={n <= Math.round(value) ? theme.colors.state.warning : theme.colors.borders.default}
-        fill={n <= Math.round(value) ? theme.colors.state.warning : 'transparent'}
-      />
-    ))}
+    {[1, 2, 3, 4, 5].map((n) => {
+      const fraction = Math.max(0, Math.min(1, value - (n - 1)));
+      return (
+        <View key={n} style={{ width: 14, height: 14 }}>
+          <Star size={14} color={theme.colors.borders.default} fill="transparent" />
+          {fraction > 0 ? (
+            <View style={{ position: 'absolute', left: 0, top: 0, width: 14 * fraction, height: 14, overflow: 'hidden' }}>
+              <Star size={14} color={theme.colors.state.warning} fill={theme.colors.state.warning} />
+            </View>
+          ) : null}
+        </View>
+      );
+    })}
   </View>
 );
+};
 
 const REPLY_MIN = 2;
 const REPLY_MAX = 500;
 
 /** One public reply per review; the kitchen can edit or delete it. */
 function ReplyBox({ review, onChanged }: { review: KitchenReview; onChanged: () => void }) {
+  const theme = useTheme();
+  const styles = useMemo(() => createStyles(theme), [theme]);
   const save = useSaveReviewReply();
   const remove = useDeleteReviewReply();
   const [editing, setEditing] = useState(false);
@@ -102,6 +113,8 @@ function ReplyBox({ review, onChanged }: { review: KitchenReview; onChanged: () 
 
 /** Customer reviews of this kitchen, with a public reply the kitchen can write, edit or delete. */
 const KitchenReviews = () => {
+  const theme = useTheme();
+  const styles = useMemo(() => createStyles(theme), [theme]);
   const navigation = useNavigation<KitchenPartnerNavigation>();
   const profile = useKitchenProfile();
   const kitchenId = profile.data?.id;
@@ -268,7 +281,7 @@ const KitchenReviews = () => {
 
 export default KitchenReviews;
 
-const styles = StyleSheet.create({
+const createStyles = (theme: ReturnType<typeof useTheme>) => StyleSheet.create({
   scroll: { paddingHorizontal: theme.layout.screenPadding, paddingTop: theme.spacing.paddings.sm, paddingBottom: theme.spacing.paddings.xxl },
   gap: { marginBottom: theme.spacing.paddings.md },
   flex: { flex: 1 },

@@ -1,9 +1,9 @@
 import { AppAlert } from '@components/AppAlert';
-import React, { useRef, useState } from 'react';
+import React, { useRef, useState, useMemo } from 'react';
 import { FlatList, RefreshControl, ScrollView, StyleSheet, Switch, View } from 'react-native';
 import { ListChecks, Plus } from 'lucide-react-native';
 import { useNavigation } from '@react-navigation/native';
-import { theme } from '@app/theme/index';
+import { useTheme } from '@app/theme/useTheme';
 import { AppBar, AppBarAction, Badge, Button, Card, Chip, ChipRow, EmptyState, Input, Screen, Sheet, Skeleton, Text } from '@components/ui';
 import type { SheetHandle } from '@components/ui';
 import type { KitchenPartnerNavigation } from '@app/navigation/navigation.types';
@@ -69,6 +69,8 @@ function toggleIn<T>(list: T[], value: T): T[] {
  * customer-request subscription flow (`Subscribers.tsx`), which is untouched.
  */
 const ManagePlans = () => {
+  const theme = useTheme();
+  const styles = useMemo(() => createStyles(theme), [theme]);
   const navigation = useNavigation<KitchenPartnerNavigation>();
   const query = useSubscriptionPlans();
   const updatePlan = useUpdatePlan();
@@ -163,6 +165,8 @@ function PlanCard({
   onToggleActive: () => void;
   isTogglingActive: boolean;
 }) {
+  const theme = useTheme();
+  const styles = useMemo(() => createStyles(theme), [theme]);
   return (
     <Card style={styles.planCard} onPress={onPress}>
       <View style={styles.planTopRow}>
@@ -172,7 +176,8 @@ function PlanCard({
             {plan.name}
           </Text>
         </View>
-        <Switch value={plan.isActive} onValueChange={onToggleActive} disabled={isTogglingActive} trackColor={{ true: theme.colors.brand.primary }} />
+        <Switch
+            thumbColor={theme.colors.palette.white} value={plan.isActive} onValueChange={onToggleActive} disabled={isTogglingActive} trackColor={{ true: theme.colors.brand.primary }} />
       </View>
 
       <View style={styles.priceWrap}>
@@ -207,6 +212,8 @@ function PlanCard({
 }
 
 function PlanForm({ plan, onDone }: { plan: SubscriptionPlan | null; onDone: () => void }) {
+  const theme = useTheme();
+  const styles = useMemo(() => createStyles(theme), [theme]);
   const createPlan = useCreatePlan();
   const updatePlan = useUpdatePlan();
   const isSaving = createPlan.isPending || updatePlan.isPending;
@@ -360,12 +367,14 @@ function PlanForm({ plan, onDone }: { plan: SubscriptionPlan | null; onDone: () 
 
       <View style={[styles.switchRow, styles.sheetSectionGap]}>
         <Text variant="bodyMedium">Offer a Jain-style option</Text>
-        <Switch value={jainAvailable} onValueChange={setJainAvailable} trackColor={{ true: theme.colors.brand.primary }} />
+        <Switch
+            thumbColor={theme.colors.palette.white} value={jainAvailable} onValueChange={setJainAvailable} trackColor={{ true: theme.colors.brand.primary }} />
       </View>
 
       <View style={styles.switchRow}>
         <Text variant="bodyMedium">Mark as Popular</Text>
-        <Switch value={isPopular} onValueChange={setIsPopular} trackColor={{ true: theme.colors.brand.primary }} />
+        <Switch
+            thumbColor={theme.colors.palette.white} value={isPopular} onValueChange={setIsPopular} trackColor={{ true: theme.colors.brand.primary }} />
       </View>
 
       <Button
@@ -381,7 +390,7 @@ function PlanForm({ plan, onDone }: { plan: SubscriptionPlan | null; onDone: () 
 
 export default ManagePlans;
 
-const styles = StyleSheet.create({
+const createStyles = (theme: ReturnType<typeof useTheme>) => StyleSheet.create({
   listPadding: { paddingHorizontal: theme.layout.screenPadding, paddingTop: theme.spacing.paddings.sm, paddingBottom: theme.spacing.paddings.xxl },
   emptyPadding: { flexGrow: 1, justifyContent: 'center', paddingHorizontal: theme.layout.screenPadding },
   planCard: { marginBottom: theme.spacing.paddings.sm },

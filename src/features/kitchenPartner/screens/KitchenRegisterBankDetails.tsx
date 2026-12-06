@@ -1,8 +1,8 @@
 import { AppAlert } from '@components/AppAlert';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useMemo } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { theme } from '@app/theme/index';
+import { useTheme } from '@app/theme/useTheme';
 import { Badge, Button, Input, Screen } from '@components/ui';
 import { KitchenApiError } from '../api/kitchenClient';
 import { useKitchenLogout } from '../hooks/useKitchenAuth';
@@ -13,6 +13,8 @@ const IFSC_PATTERN = /^[A-Z]{4}0[A-Z0-9]{6}$/;
 
 /** Step 5 of registration — payout details. Verification always lands `false` right after save. */
 const KitchenRegisterBankDetails = ({ onDone }: { onDone?: () => void } = {}) => {
+  const theme = useTheme();
+  const styles = useMemo(() => createStyles(theme), [theme]);
   const insets = useSafeAreaInsets();
   const onboarding = useKitchenOnboardingStatus();
   const saveBankDetails = useSaveBankDetails();
@@ -156,7 +158,7 @@ const KitchenRegisterBankDetails = ({ onDone }: { onDone?: () => void } = {}) =>
 
 export default KitchenRegisterBankDetails;
 
-const styles = StyleSheet.create({
+const createStyles = (theme: ReturnType<typeof useTheme>) => StyleSheet.create({
   header: {
     flexDirection: 'row',
     alignItems: 'center',

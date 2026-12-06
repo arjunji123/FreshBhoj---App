@@ -1,7 +1,8 @@
 import React from 'react';
+import { useMemo } from 'react';
 import { StyleSheet, Switch, Text, View } from 'react-native';
 import { EyeOff } from 'lucide-react-native';
-import { theme } from '@app/theme/index';
+import { useTheme } from '@app/theme/useTheme';
 
 interface HideLikesRowProps {
   value: boolean;
@@ -12,7 +13,10 @@ interface HideLikesRowProps {
 }
 
 /** "Hide like count" — a kitchen can keep the number private; customers still see the heart and can like. */
-const HideLikesRow: React.FC<HideLikesRowProps> = ({ value, onChange, disabled, compact }) => (
+const HideLikesRow: React.FC<HideLikesRowProps> = ({ value, onChange, disabled, compact }) => {
+  const theme = useTheme();
+  const styles = useMemo(() => createStyles(theme), [theme]);
+  return (
   <View style={[styles.row, compact ? styles.rowCompact : null]}>
     <EyeOff size={compact ? 13 : 16} color={theme.colors.text.secondary} strokeWidth={2.2} />
     <View style={styles.copy}>
@@ -20,6 +24,7 @@ const HideLikesRow: React.FC<HideLikesRowProps> = ({ value, onChange, disabled, 
       {compact ? null : <Text style={styles.hint}>Customers can still like it, but won’t see how many likes it has.</Text>}
     </View>
     <Switch
+            thumbColor={theme.colors.palette.white}
       value={value}
       onValueChange={onChange}
       disabled={disabled}
@@ -29,10 +34,11 @@ const HideLikesRow: React.FC<HideLikesRowProps> = ({ value, onChange, disabled, 
     />
   </View>
 );
+};
 
 export default HideLikesRow;
 
-const styles = StyleSheet.create({
+const createStyles = (theme: ReturnType<typeof useTheme>) => StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 14 },
   rowCompact: { marginTop: 8, gap: 6 },
   copy: { flex: 1 },

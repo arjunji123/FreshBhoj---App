@@ -4,7 +4,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { FlatList, RefreshControl, StyleSheet, TouchableOpacity, View } from 'react-native';
 import { ListChecks, Phone, Search, Users } from 'lucide-react-native';
 import { useNavigation } from '@react-navigation/native';
-import { theme } from '@app/theme/index';
+import { useTheme } from '@app/theme/useTheme';
 import { AppBar, AppBarAction, Avatar, Badge, Button, Card, Chip, ChipRow, EmptyState, FoodTypeDot, Input, Screen, Sheet, Skeleton, Text } from '@components/ui';
 import type { SheetHandle } from '@components/ui';
 import type { BadgeTone } from '@components/ui';
@@ -38,6 +38,8 @@ function formatRupees(value: number): string {
 }
 
 const Subscribers = () => {
+  const theme = useTheme();
+  const styles = useMemo(() => createStyles(theme), [theme]);
   const navigation = useNavigation<KitchenPartnerNavigation>();
   const [tab, setTab] = useState<FilterTab>('ALL');
   const [searchInput, setSearchInput] = useState('');
@@ -244,6 +246,8 @@ function SubscriberRow({
   onReject: () => void;
   isBusy: boolean;
 }) {
+  const theme = useTheme();
+  const styles = useMemo(() => createStyles(theme), [theme]);
   return (
     <Card style={styles.subCard} onPress={onPress}>
       <View style={styles.topRow}>
@@ -291,7 +295,7 @@ function SubscriberRow({
 
 export default Subscribers;
 
-const styles = StyleSheet.create({
+const createStyles = (theme: ReturnType<typeof useTheme>) => StyleSheet.create({
   header: { paddingHorizontal: theme.layout.screenPadding, paddingTop: theme.spacing.paddings.sm, paddingBottom: theme.spacing.paddings.sm, gap: theme.spacing.paddings.sm },
   searchInput: { marginBottom: 0 },
   listPadding: { paddingHorizontal: theme.layout.screenPadding, paddingBottom: theme.spacing.paddings.xxl },

@@ -14,6 +14,7 @@ const OTPInputSection: React.FC<OTPInputSectionProps> = ({
   onSubmit,
   onResend,
   errorMessage,
+  onEdit,
   isSubmitting = false,
 }) => {
     const theme = useTheme();
@@ -33,7 +34,10 @@ const OTPInputSection: React.FC<OTPInputSectionProps> = ({
     <View style={styles.container}>
       <OtpInput
         numberOfDigits={AUTH_VALUES.otpDigits}
-        onTextChange={setOtpValue}
+        onTextChange={(v) => {
+          setOtpValue(v);
+          if (errorMessage) onEdit?.();
+        }}
         // Auto-submitting on the last digit saves a tap; the button stays for
         // anyone who pastes a code or edits after filling.
         onFilled={(code) => !isSubmitting && onSubmit(code)}

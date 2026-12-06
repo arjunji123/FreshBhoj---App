@@ -60,13 +60,16 @@ const OrderStatusStepper: React.FC<OrderStatusStepperProps> = ({
         const copy = getOrderStatusCopy(step.status, kitchenName);
         const description = step.description || copy.subtitle;
         const muted = !step.isDone && !step.isCurrent;
+        // Only completed steps get the brand fill; upcoming/current ones keep their neutral/wash colour.
+        const DotFill = step.isDone ? GreenView : View;
+        const LineFill = step.isDone ? GreenView : View;
 
         return (
           <View key={step.status} style={styles.step}>
             <View style={styles.rail}>
               <View style={styles.dotBox}>
                 {active ? <Pulse color={theme.colors.primary[400]} /> : null}
-                <GreenView
+                <DotFill
                   style={[
                     styles.dot,
                     step.isDone ? styles.dotDone : null,
@@ -79,10 +82,10 @@ const OrderStatusStepper: React.FC<OrderStatusStepperProps> = ({
                   ) : step.isCurrent ? (
                     <GreenView style={styles.dotInner} />
                   ) : null}
-                </GreenView>
+                </DotFill>
               </View>
               {!isLast ? (
-                <GreenView style={[styles.line, step.isDone ? styles.lineDone : null]} />
+                <LineFill style={[styles.line, step.isDone ? styles.lineDone : null]} />
               ) : null}
             </View>
 

@@ -116,6 +116,7 @@ const OTPScreen = () => {
         onSubmit={handleSubmitOTP}
         onResend={handleResendOTP}
         errorMessage={errorMessage}
+        onEdit={() => setErrorMessage(null)}
         isSubmitting={isKitchen ? verifyKitchenOtp.isPending : verifyOtp.isPending}
       />
       </KeyboardAwareScrollView>

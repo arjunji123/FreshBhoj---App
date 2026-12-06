@@ -1,7 +1,7 @@
 import Loader from '@components/ui/Loader';
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import { theme } from '@app/theme/index';
+import { useTheme } from '@app/theme/useTheme';
 import { Button } from '@components/ui';
 import { useFssaiAssistanceStatus } from '../hooks/useKitchenPortal';
 import type { FssaiAssistanceDocumentType } from '../kitchenPartner.types';
@@ -32,6 +32,8 @@ type LocalStep = 'choice' | 'education' | 'pricing';
  * actually creates the backend record and hands routing over to `status`.
  */
 function FssaiAssistanceGate() {
+  const theme = useTheme();
+  const styles = useMemo(() => createStyles(theme), [theme]);
   const query = useFssaiAssistanceStatus();
   const [localStep, setLocalStep] = useState<LocalStep>('choice');
 
@@ -81,7 +83,7 @@ function FssaiAssistanceGate() {
 
 export default FssaiAssistanceGate;
 
-const styles = StyleSheet.create({
+const createStyles = (theme: ReturnType<typeof useTheme>) => StyleSheet.create({
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: theme.colors.surface.page },
   errorPadding: { padding: theme.spacing.paddings.xl },
   errorTitle: { color: theme.colors.text.primary, textAlign: 'center', marginBottom: theme.spacing.paddings.xs },

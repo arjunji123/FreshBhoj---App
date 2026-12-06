@@ -1,10 +1,11 @@
 import { AppAlert } from '@components/AppAlert';
 import React from 'react';
+import { useMemo } from 'react';
 import { Linking, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Award, ExternalLink } from 'lucide-react-native';
 import { useNavigation } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { theme } from '@app/theme/index';
+import { useTheme } from '@app/theme/useTheme';
 import { Button, Card, Screen } from '@components/ui';
 import type { KitchenPartnerNavigation } from '@app/navigation/navigation.types';
 import { useKitchenOnboardingStatus } from '../hooks/useKitchenPortal';
@@ -24,6 +25,8 @@ interface Props {
  * to know which.
  */
 const FssaiAssistanceSuccess: React.FC<Props> = ({ request }) => {
+  const theme = useTheme();
+  const styles = useMemo(() => createStyles(theme), [theme]);
   const navigation = useNavigation<KitchenPartnerNavigation>();
   const insets = useSafeAreaInsets();
   const onboarding = useKitchenOnboardingStatus();
@@ -87,7 +90,7 @@ const FssaiAssistanceSuccess: React.FC<Props> = ({ request }) => {
 
 export default FssaiAssistanceSuccess;
 
-const styles = StyleSheet.create({
+const createStyles = (theme: ReturnType<typeof useTheme>) => StyleSheet.create({
   scroll: { paddingHorizontal: theme.layout.screenPadding, paddingTop: theme.spacing.paddings.xxl, alignItems: 'center' },
   iconWrap: {
     width: 64,

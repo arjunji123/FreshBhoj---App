@@ -1,9 +1,9 @@
 import { AppAlert } from '@components/AppAlert';
-import React, { useRef, useState } from 'react';
+import React, { useRef, useState, useMemo } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import Slider from '@react-native-community/slider';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { theme } from '@app/theme/index';
+import { useTheme } from '@app/theme/useTheme';
 import { Button, Input, Screen } from '@components/ui';
 import LocationMapPicker, { type PickedLocation } from '@components/LocationMapPicker';
 import { KitchenApiError } from '../api/kitchenClient';
@@ -16,6 +16,8 @@ const MAX_RADIUS_KM = 40;
 
 /** Step 3 of registration — pin-drop location plus how far this kitchen delivers. */
 const KitchenRegisterLocation = () => {
+  const theme = useTheme();
+  const styles = useMemo(() => createStyles(theme), [theme]);
   const insets = useSafeAreaInsets();
   const onboarding = useKitchenOnboardingStatus();
   const saveLocation = useSaveLocation();
@@ -186,7 +188,7 @@ const KitchenRegisterLocation = () => {
 
 export default KitchenRegisterLocation;
 
-const styles = StyleSheet.create({
+const createStyles = (theme: ReturnType<typeof useTheme>) => StyleSheet.create({
   header: {
     flexDirection: 'row',
     alignItems: 'center',

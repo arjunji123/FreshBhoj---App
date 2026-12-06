@@ -585,6 +585,8 @@ const createStyles = (theme: ReturnType<typeof useTheme>) => StyleSheet.create({
   closedNotice: {
     marginHorizontal: theme.layout.screenPadding,
     marginTop: theme.spacing.md,
+    // The identity row below pulls up by 34 to overlap the cover; keep the logo clear of this notice.
+    marginBottom: 34 + theme.spacing.md,
     padding: theme.spacing.md,
     borderRadius: theme.radius.card,
     backgroundColor: theme.colors.surface.subtle,

@@ -3,7 +3,7 @@ import React, { useMemo, useRef, useState } from 'react';
 import { FlatList, Image, RefreshControl, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { launchImageLibrary } from 'react-native-image-picker';
 import { Camera, Eye, Heart, Pencil, Share2, ShoppingBag, Trash2, Video, X } from 'lucide-react-native';
-import { theme } from '@app/theme/index';
+import { useTheme } from '@app/theme/useTheme';
 import { Badge, Button, Card, Chip, ChipRow, EmptyState, Input, Screen, Sheet, Skeleton } from '@components/ui';
 import type { SheetHandle } from '@components/ui';
 import { KitchenApiError } from '../api/kitchenClient';
@@ -22,6 +22,8 @@ import type { KitchenStory } from '../kitchenPartner.types';
 const MAX_STORY_VIDEO_SEC = 60;
 
 const KitchenStories = () => {
+  const theme = useTheme();
+  const styles = useMemo(() => createStyles(theme), [theme]);
   const query = useKitchenStories();
   const deactivate = useDeactivateStory();
   const updateCaption = useUpdateStoryCaption();
@@ -355,6 +357,8 @@ function timeLeft(expiresAt: string): string {
 }
 
 function StatChip({ icon, value }: { icon: React.ReactNode; value: number }) {
+  const theme = useTheme();
+  const styles = useMemo(() => createStyles(theme), [theme]);
   return (
     <View style={styles.statChip}>
       {icon}
@@ -365,7 +369,7 @@ function StatChip({ icon, value }: { icon: React.ReactNode; value: number }) {
 
 export default KitchenStories;
 
-const styles = StyleSheet.create({
+const createStyles = (theme: ReturnType<typeof useTheme>) => StyleSheet.create({
   header: {
     flexDirection: 'row',
     alignItems: 'center',

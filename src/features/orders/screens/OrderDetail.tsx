@@ -216,7 +216,7 @@ const OrderDetail = () => {
 
         <View style={styles.actions}>
           <Button
-            title="Get help with this order"
+            title="Get help"
             variant="outline"
             onPress={() => navigation.navigate('OrderHelp', { orderId: order.id, orderNumber: order.orderNumber })}
             leftIcon={
@@ -356,5 +356,6 @@ const createStyles = (theme: ReturnType<typeof useTheme>) => StyleSheet.create({
   },
   actionButton: {
     flex: 1,
+    paddingHorizontal: theme.spacing.md,
   },
 });

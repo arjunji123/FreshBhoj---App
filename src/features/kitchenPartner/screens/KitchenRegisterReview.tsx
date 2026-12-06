@@ -1,10 +1,11 @@
 import { AppAlert } from '@components/AppAlert';
 import React from 'react';
+import { useMemo } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { CircleAlert, Utensils } from 'lucide-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { theme } from '@app/theme/index';
+import { useTheme } from '@app/theme/useTheme';
 import { Badge, Button, Card, Divider, Screen } from '@components/ui';
 import type { KitchenPartnerNavigation } from '@app/navigation/navigation.types';
 import { KitchenApiError } from '../api/kitchenClient';
@@ -14,6 +15,8 @@ import RegistrationProgressBar from '../components/RegistrationProgressBar';
 
 /** Step 6 — everything the partner entered, a checklist of what's left, then submit. */
 const KitchenRegisterReview = ({ onEditStep }: { onEditStep?: (step: 'DOCUMENTS' | 'BANK_DETAILS') => void } = {}) => {
+  const theme = useTheme();
+  const styles = useMemo(() => createStyles(theme), [theme]);
   const navigation = useNavigation<KitchenPartnerNavigation>();
   const insets = useSafeAreaInsets();
   const onboarding = useKitchenOnboardingStatus();
@@ -174,7 +177,7 @@ const KitchenRegisterReview = ({ onEditStep }: { onEditStep?: (step: 'DOCUMENTS'
 
 export default KitchenRegisterReview;
 
-const styles = StyleSheet.create({
+const createStyles = (theme: ReturnType<typeof useTheme>) => StyleSheet.create({
   header: {
     flexDirection: 'row',
     alignItems: 'center',

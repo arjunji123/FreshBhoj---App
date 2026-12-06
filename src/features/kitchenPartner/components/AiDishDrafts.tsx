@@ -1,8 +1,8 @@
 import { AppAlert } from '@components/AppAlert';
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { Check } from 'lucide-react-native';
-import { theme } from '@app/theme/index';
+import { useTheme } from '@app/theme/useTheme';
 import { Button, Card, Input } from '@components/ui';
 import { useCreateMeal, useKitchenAiDraft, useKitchenProfile } from '../hooks/useKitchenPortal';
 import type { AiDraftMeal, AiDraftResponse } from '../kitchenPartner.types';
@@ -25,6 +25,8 @@ interface Row {
  * and turns them on.
  */
 const AiDishDrafts = ({ onSaved }: { onSaved: () => void }) => {
+  const theme = useTheme();
+  const styles = useMemo(() => createStyles(theme), [theme]);
   const profile = useKitchenProfile();
   const aiDraft = useKitchenAiDraft();
   const createMeal = useCreateMeal();
@@ -159,7 +161,7 @@ const AiDishDrafts = ({ onSaved }: { onSaved: () => void }) => {
 
 export default AiDishDrafts;
 
-const styles = StyleSheet.create({
+const createStyles = (theme: ReturnType<typeof useTheme>) => StyleSheet.create({
   card: { marginBottom: theme.spacing.paddings.lg },
   title: { ...theme.text.h4, color: theme.colors.text.primary },
   sub: { ...theme.text.bodySmall, color: theme.colors.text.secondary, marginTop: 2, marginBottom: theme.spacing.paddings.md },

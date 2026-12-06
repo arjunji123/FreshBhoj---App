@@ -1,9 +1,10 @@
 import { AppAlert } from '@components/AppAlert';
 import React from 'react';
+import { useMemo } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Landmark, Sparkles } from 'lucide-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { theme } from '@app/theme/index';
+import { useTheme } from '@app/theme/useTheme';
 import { AppBar, Button, Card, Screen } from '@components/ui';
 import { KitchenApiError } from '../api/kitchenClient';
 import { useFssaiAssistanceStatus, useStartFssaiAssistance } from '../hooks/useKitchenPortal';
@@ -18,6 +19,8 @@ interface Props {
  * hands routing over to `FssaiAssistanceGate`'s status-driven branch.
  */
 const FssaiAssistancePricing: React.FC<Props> = ({ onBack }) => {
+  const theme = useTheme();
+  const styles = useMemo(() => createStyles(theme), [theme]);
   const insets = useSafeAreaInsets();
   const start = useStartFssaiAssistance();
   // Fees are not in the public config; the server only returns them on an
@@ -79,7 +82,7 @@ const FssaiAssistancePricing: React.FC<Props> = ({ onBack }) => {
 
 export default FssaiAssistancePricing;
 
-const styles = StyleSheet.create({
+const createStyles = (theme: ReturnType<typeof useTheme>) => StyleSheet.create({
   scroll: { paddingHorizontal: theme.layout.screenPadding, paddingTop: theme.spacing.paddings.sm, alignItems: 'center' },
   iconWrap: {
     width: 56,

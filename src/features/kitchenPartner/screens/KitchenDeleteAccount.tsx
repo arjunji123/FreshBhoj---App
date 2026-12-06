@@ -1,11 +1,11 @@
 import { AppAlert } from '@components/AppAlert';
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import { friendlyApiError } from '@utils/apiErrors';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { AlertTriangle } from 'lucide-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { theme } from '@app/theme/index';
+import { useTheme } from '@app/theme/useTheme';
 import { AppBar, Button, Card, Input, Screen } from '@components/ui';
 import { kitchenAuthApi } from '../api/kitchenPortal.api';
 import { useKitchenAuthStore } from '../store/kitchenAuthStore';
@@ -24,6 +24,8 @@ const RETAINED_ITEMS = [
 type Step = 'confirm' | 'otp';
 
 const KitchenDeleteAccount = () => {
+  const theme = useTheme();
+  const styles = useMemo(() => createStyles(theme), [theme]);
   const navigation = useNavigation<KitchenPartnerNavigation>();
   const insets = useSafeAreaInsets();
   const account = useKitchenAuthStore((s) => s.account);
@@ -100,7 +102,7 @@ const KitchenDeleteAccount = () => {
                 We&apos;ll send a verification code to {phone} to confirm it&apos;s really you.
               </Text>
               {error ? <Text style={styles.errorText}>{error}</Text> : null}
-              <Button title={isSending ? 'Sending…' : 'Send verification code'} onPress={handleSendCode} loading={isSending} />
+              <Button title={isSending ? 'Sending…' : 'Send verification code'} onPress={handleSendCode} loading={isSending} variant="danger" />
             </>
           ) : (
             <>
@@ -118,6 +120,7 @@ const KitchenDeleteAccount = () => {
                 title={isConfirming ? 'Deleting…' : 'Permanently delete my account'}
                 onPress={handleConfirmDelete}
                 loading={isConfirming}
+                variant="danger"
                 disabled={otp.trim().length < 4}
               />
             </>
@@ -130,7 +133,7 @@ const KitchenDeleteAccount = () => {
 
 export default KitchenDeleteAccount;
 
-const styles = StyleSheet.create({
+const createStyles = (theme: ReturnType<typeof useTheme>) => StyleSheet.create({
   scroll: { padding: theme.layout.screenPadding, paddingBottom: theme.spacing.paddings.xxl },
   warningBanner: {
     flexDirection: 'row',

@@ -1,15 +1,17 @@
 import { AppAlert } from '@components/AppAlert';
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import { Linking, Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { ChevronDown, ChevronUp, Clock, Mail, MessageCircle, Phone } from 'lucide-react-native';
 import { useNavigation } from '@react-navigation/native';
-import { theme } from '@app/theme/index';
+import { useTheme } from '@app/theme/useTheme';
 import { AppBar, Card, EmptyState, Screen, Skeleton, Text } from '@components/ui';
 import type { KitchenPartnerNavigation } from '@app/navigation/navigation.types';
 import { useKitchenFaqs, useKitchenSupportContact } from '../hooks/useKitchenPortal';
 
 /** Contact options and FAQs — same `/config/support` and `/config/faqs` data as the website's Help & support page. */
 const KitchenSupport = () => {
+  const theme = useTheme();
+  const styles = useMemo(() => createStyles(theme), [theme]);
   const navigation = useNavigation<KitchenPartnerNavigation>();
   const contact = useKitchenSupportContact();
   const faqs = useKitchenFaqs();
@@ -115,7 +117,7 @@ const KitchenSupport = () => {
 
 export default KitchenSupport;
 
-const styles = StyleSheet.create({
+const createStyles = (theme: ReturnType<typeof useTheme>) => StyleSheet.create({
   scroll: { paddingHorizontal: theme.layout.screenPadding, paddingTop: theme.spacing.paddings.sm, paddingBottom: theme.spacing.paddings.xxl },
   intro: { marginBottom: theme.spacing.paddings.md },
   gap: { marginBottom: theme.spacing.paddings.sm },

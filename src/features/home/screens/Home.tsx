@@ -1,4 +1,4 @@
-import React, { useCallback, useMemo, useState } from 'react';
+import React, { useCallback, useMemo, useRef, useState } from 'react';
 import { NativeScrollEvent, NativeSyntheticEvent, RefreshControl, StyleSheet, View } from 'react-native';
 import { useQueryClient } from '@tanstack/react-query';
 import { useIsFocused, useNavigation } from '@react-navigation/native';
@@ -176,12 +176,22 @@ const Home = () => {
   const activeOrder = home?.activeOrders?.[0];
   const isFiltered = goalTags.length > 0 || Boolean(cuisine);
 
+  // Rapid taps (or a tap while the overlay is closing) used to push a second Search screen,
+  // which showed up as a ghost search pill after closing the first one.
+  const lastSearchOpen = useRef(0);
+  const openSearch = (origin: { x: number; y: number; width: number; height: number }) => {
+    const now = Date.now();
+    if (now - lastSearchOpen.current < 800) return;
+    lastSearchOpen.current = now;
+    navigation.navigate('Search', { origin });
+  };
+
   return (
     <View style={styles.screen}>
       <HomeHeader
         scrollY={scrollY}
         notificationCount={unreadNotifications ?? 0}
-        onPressSearch={(origin) => navigation.navigate('Search', { origin })}
+        onPressSearch={openSearch}
         onPressNotifications={() => requireAuth(() => navigation.navigate('NotificationInbox'))}
         onPressReferral={() => requireAuth(() => navigation.navigate('Referral'))}
         onPressLocation={() => navigation.navigate('Addresses')}

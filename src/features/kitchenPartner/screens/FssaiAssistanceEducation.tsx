@@ -1,8 +1,9 @@
 import React from 'react';
+import { useMemo } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { BookOpen, CheckCircle2 } from 'lucide-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { theme } from '@app/theme/index';
+import { useTheme } from '@app/theme/useTheme';
 import { AppBar, Button, Card, Screen } from '@components/ui';
 
 const POINTS = [
@@ -19,6 +20,8 @@ interface Props {
 
 /** Step 2 of the assistance flow — a short explainer before the pricing screen. */
 const FssaiAssistanceEducation: React.FC<Props> = ({ onNext, onBack }) => {
+  const theme = useTheme();
+  const styles = useMemo(() => createStyles(theme), [theme]);
   const insets = useSafeAreaInsets();
 
   return (
@@ -50,7 +53,7 @@ const FssaiAssistanceEducation: React.FC<Props> = ({ onNext, onBack }) => {
 
 export default FssaiAssistanceEducation;
 
-const styles = StyleSheet.create({
+const createStyles = (theme: ReturnType<typeof useTheme>) => StyleSheet.create({
   scroll: { paddingHorizontal: theme.layout.screenPadding, paddingTop: theme.spacing.paddings.sm, alignItems: 'center' },
   iconWrap: {
     width: 56,

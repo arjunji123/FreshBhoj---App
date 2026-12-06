@@ -114,7 +114,7 @@ export const AppStatusGate: React.FC<{ children: React.ReactNode }> = ({ childre
 
 const createStyles = (theme: ReturnType<typeof useTheme>) =>
   StyleSheet.create({
-    full: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 32, backgroundColor: theme.colors.surface.page },
+    full: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 32, backgroundColor: theme.colors.surface.pageSolid },
     iconWrap: { width: 80, height: 80, borderRadius: 40, alignItems: 'center', justifyContent: 'center', backgroundColor: theme.colors.brand.primarySubtle, marginBottom: 24 },
     title: { color: theme.colors.text.primary, textAlign: 'center' },
     body: { color: theme.colors.text.secondary, textAlign: 'center', marginTop: 12, maxWidth: 320 },

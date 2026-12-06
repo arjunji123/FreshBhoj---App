@@ -5,7 +5,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Pressable, RefreshControl, SectionList, StyleSheet, View } from 'react-native';
 import { Bell, CheckCheck, Clapperboard, Package, RotateCw } from 'lucide-react-native';
 import { useNavigation } from '@react-navigation/native';
-import { theme } from '@app/theme/index';
+import { useTheme } from '@app/theme/useTheme';
 import { AppBar, AppBarAction, Button, Card, Chip, ChipRow, EmptyState, Screen, Skeleton, Text } from '@components/ui';
 import type { KitchenPartnerNavigation } from '@app/navigation/navigation.types';
 import { KitchenApiError } from '../api/kitchenClient';
@@ -68,6 +68,8 @@ function sectionize(items: KitchenNotification[]): { title: string; data: Kitche
 }
 
 const Notifications = () => {
+  const theme = useTheme();
+  const styles = useMemo(() => createStyles(theme), [theme]);
   const navigation = useNavigation<KitchenPartnerNavigation>();
   const [category, setCategory] = useState<NotificationCategory | undefined>(undefined);
   const [page, setPage] = useState(1);
@@ -265,6 +267,8 @@ function NotificationRow({
   onAccept?: () => void;
   isAccepting: boolean;
 }) {
+  const theme = useTheme();
+  const styles = useMemo(() => createStyles(theme), [theme]);
   return (
     <Pressable onPress={onPress} accessibilityRole="button" style={({ pressed }) => (pressed ? styles.pressed : null)}>
       <Card style={[styles.row, !item.isRead ? styles.rowUnread : null]} padding="md" bordered>
@@ -293,7 +297,7 @@ function NotificationRow({
 
 export default Notifications;
 
-const styles = StyleSheet.create({
+const createStyles = (theme: ReturnType<typeof useTheme>) => StyleSheet.create({
   chipRow: { paddingVertical: theme.spacing.paddings.sm },
   listPadding: { paddingHorizontal: theme.layout.screenPadding, paddingBottom: theme.spacing.paddings.xxl },
   emptyPadding: { flexGrow: 1, justifyContent: 'center', paddingHorizontal: theme.layout.screenPadding },

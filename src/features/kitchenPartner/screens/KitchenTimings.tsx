@@ -1,9 +1,9 @@
 import { AppAlert } from '@components/AppAlert';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useMemo } from 'react';
 import { Pressable, RefreshControl, ScrollView, StyleSheet, Switch, View } from 'react-native';
 import { ChevronDown, Trash2 } from 'lucide-react-native';
 import { useNavigation } from '@react-navigation/native';
-import { theme } from '@app/theme/index';
+import { useTheme } from '@app/theme/useTheme';
 import { AppBar, Button, Card, EmptyState, Input, Screen, Skeleton, Text } from '@components/ui';
 import type { KitchenPartnerNavigation } from '@app/navigation/navigation.types';
 import { KitchenApiError } from '../api/kitchenClient';
@@ -55,6 +55,8 @@ function summarizeDay(day: { isClosed: boolean; session1Start: string | null; se
 }
 
 const KitchenTimings = () => {
+  const theme = useTheme();
+  const styles = useMemo(() => createStyles(theme), [theme]);
   const navigation = useNavigation<KitchenPartnerNavigation>();
   const profile = useKitchenProfile();
   const setAccepting = useSetAcceptingOrders();
@@ -88,6 +90,7 @@ const KitchenTimings = () => {
               </Text>
             </View>
             <Switch
+            thumbColor={theme.colors.palette.white}
               value={profile.data?.isAcceptingOrders ?? true}
               onValueChange={(value) =>
                 setAccepting.mutate(value, {
@@ -133,6 +136,8 @@ const KitchenTimings = () => {
 };
 
 function DayCard({ day }: { day: OperatingHoursWeeklyRow }) {
+  const theme = useTheme();
+  const styles = useMemo(() => createStyles(theme), [theme]);
   const updateDay = useUpdateWeeklyHours();
   const [expanded, setExpanded] = useState(false);
   const [isClosed, setIsClosed] = useState(day.isClosed);
@@ -226,7 +231,8 @@ function DayCard({ day }: { day: OperatingHoursWeeklyRow }) {
         <View style={styles.dayBody}>
           <View style={styles.closedRow}>
             <Text variant="label">Closed all day</Text>
-            <Switch value={isClosed} onValueChange={setIsClosed} trackColor={{ true: theme.colors.brand.primary }} />
+            <Switch
+            thumbColor={theme.colors.palette.white} value={isClosed} onValueChange={setIsClosed} trackColor={{ true: theme.colors.brand.primary }} />
           </View>
 
           {!isClosed ? (
@@ -236,6 +242,7 @@ function DayCard({ day }: { day: OperatingHoursWeeklyRow }) {
               <View style={styles.closedRow}>
                 <Text variant="label">Closes after midnight</Text>
                 <Switch
+            thumbColor={theme.colors.palette.white}
                   value={overnight}
                   onValueChange={setOvernight}
                   accessibilityLabel="Closes after midnight"
@@ -279,6 +286,8 @@ function SessionInputs({
   onStart: (v: string) => void;
   onEnd: (v: string) => void;
 }) {
+  const theme = useTheme();
+  const styles = useMemo(() => createStyles(theme), [theme]);
   return (
     <View style={styles.sessionWrap}>
       <Text variant="caption" color="secondary" style={styles.sessionLabel}>
@@ -296,6 +305,8 @@ function SessionInputs({
 }
 
 function ClosuresSection({ closures }: { closures: KitchenClosure[] }) {
+  const theme = useTheme();
+  const styles = useMemo(() => createStyles(theme), [theme]);
   const addClosure = useAddClosure();
   const removeClosure = useRemoveClosure();
   const [from, setFrom] = useState('');
@@ -333,9 +344,9 @@ function ClosuresSection({ closures }: { closures: KitchenClosure[] }) {
 
   return (
     <Card style={styles.dayCard} bordered>
-      <View style={styles.dayBody}>
+      <View style={styles.closureBody}>
         <Text variant="caption" color="secondary">
-          Going away? Close for a date range. Customers see "Closed until ..." and your message. Subscription deliveries on those days are skipped.
+          Going away? Close for a date range. Customers see "Closed until ..." and your message. Subscription deliveries on those days are skipped. Enter dates as YYYY-MM-DD.
         </Text>
         {closures.map((c) => (
           <View key={`${c.from}-${c.to}`} style={styles.closedRow}>
@@ -363,8 +374,8 @@ function ClosuresSection({ closures }: { closures: KitchenClosure[] }) {
           </View>
         ))}
         <View style={styles.sessionRow}>
-          <Input value={from} onChangeText={setFrom} placeholder="From YYYY-MM-DD" maxLength={10} containerStyle={styles.sessionField} size="md" />
-          <Input value={to} onChangeText={setTo} placeholder="To YYYY-MM-DD" maxLength={10} containerStyle={styles.sessionField} size="md" />
+          <Input value={from} onChangeText={setFrom} placeholder="From date" maxLength={10} containerStyle={styles.sessionField} size="md" />
+          <Input value={to} onChangeText={setTo} placeholder="To date" maxLength={10} containerStyle={styles.sessionField} size="md" />
         </View>
         <Input value={message} onChangeText={setMessage} placeholder="Message for customers (optional)" maxLength={200} size="md" />
         <Button
@@ -382,6 +393,8 @@ function ClosuresSection({ closures }: { closures: KitchenClosure[] }) {
 }
 
 function HolidaysSection({ holidays }: { holidays: OperatingHoursHoliday[] }) {
+  const theme = useTheme();
+  const styles = useMemo(() => createStyles(theme), [theme]);
   const addHoliday = useAddHoliday();
   const removeHoliday = useRemoveHoliday();
 
@@ -489,7 +502,8 @@ function HolidaysSection({ holidays }: { holidays: OperatingHoursHoliday[] }) {
         <Input label="Date" value={date} onChangeText={setDate} placeholder="YYYY-MM-DD" maxLength={10} containerStyle={styles.field} />
         <View style={styles.closedRow}>
           <Text variant="label">Closed all day</Text>
-          <Switch value={isClosed} onValueChange={setIsClosed} trackColor={{ true: theme.colors.brand.primary }} />
+          <Switch
+            thumbColor={theme.colors.palette.white} value={isClosed} onValueChange={setIsClosed} trackColor={{ true: theme.colors.brand.primary }} />
         </View>
         {!isClosed ? (
           <>
@@ -506,7 +520,7 @@ function HolidaysSection({ holidays }: { holidays: OperatingHoursHoliday[] }) {
 
 export default KitchenTimings;
 
-const styles = StyleSheet.create({
+const createStyles = (theme: ReturnType<typeof useTheme>) => StyleSheet.create({
   scroll: { paddingHorizontal: theme.layout.screenPadding, paddingTop: theme.spacing.paddings.sm, paddingBottom: theme.spacing.paddings.xxl },
   emergencyCard: { marginBottom: theme.spacing.paddings.lg, backgroundColor: theme.colors.state.warningBg },
   emergencyRow: { flexDirection: 'row', alignItems: 'center', gap: theme.spacing.paddings.sm },
@@ -519,6 +533,7 @@ const styles = StyleSheet.create({
   dayHeaderRight: { flexDirection: 'row', alignItems: 'center', gap: theme.spacing.paddings.xs },
   chevronOpen: { transform: [{ rotate: '180deg' }] },
   dayBody: { marginTop: theme.spacing.paddings.md, paddingTop: theme.spacing.paddings.md, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: theme.colors.borders.subtle },
+  closureBody: { gap: theme.spacing.paddings.sm },
   closedRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: theme.spacing.paddings.sm },
   sessionWrap: { marginBottom: theme.spacing.paddings.sm },
   sessionLabel: { marginBottom: theme.spacing.paddings.xs },

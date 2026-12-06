@@ -1,10 +1,10 @@
 import { AppAlert } from '@components/AppAlert';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useMemo } from 'react';
 import { Image, RefreshControl, ScrollView, Share, StyleSheet, Switch, Text, TouchableOpacity, View } from 'react-native';
 import { launchImageLibrary } from 'react-native-image-picker';
 import { useNavigation } from '@react-navigation/native';
 import { Camera, Clock, Crown, HelpCircle, LogOut, MessageSquare, Mail, MapPin, Phone, Plus, Share2, ShieldCheck, Star, Trash2, X } from 'lucide-react-native';
-import { theme } from '@app/theme/index';
+import { useTheme } from '@app/theme/useTheme';
 import { cleanGstin, gstinError } from '../utils/gstin';
 import { Badge, Button, Card, EmptyState, Input, Screen, Skeleton } from '@components/ui';
 import { usePaymentsEnabled } from '@features/profile/hooks/useAppConfig';
@@ -28,6 +28,8 @@ const MAX_SPECIALITIES = 10;
 const TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
 
 const KitchenProfile = () => {
+  const theme = useTheme();
+  const styles = useMemo(() => createStyles(theme), [theme]);
   const paymentsEnabled = usePaymentsEnabled();
   const navigation = useNavigation<KitchenPartnerNavigation>();
   const account = useKitchenAuthStore((s) => s.account);
@@ -119,6 +121,7 @@ const KitchenProfile = () => {
             <View style={styles.acceptingRow}>
               <Text style={styles.acceptingLabel}>Accepting orders</Text>
               <Switch
+            thumbColor={theme.colors.palette.white}
                 value={profile.data.isAcceptingOrders}
                 onValueChange={(value) =>
                   setAccepting.mutate(value, {
@@ -244,6 +247,8 @@ function KitchenDetailsCard({
   profile: KitchenProfileType;
   onDraftSpecialities: (tags: string[]) => void;
 }) {
+  const theme = useTheme();
+  const styles = useMemo(() => createStyles(theme), [theme]);
   const updateProfile = useUpdateKitchenProfile();
   const aiDraft = useKitchenAiDraft();
   const [draftMeta, setDraftMeta] = useState<AiDraftResponse | null>(null);
@@ -452,6 +457,8 @@ function KitchenDetailsCard({
  * was already defined in the API layer but had no UI using it yet.
  */
 function SpecialitiesCard({ profile, draftSpecialities }: { profile: KitchenProfileType; draftSpecialities: string[] | null }) {
+  const theme = useTheme();
+  const styles = useMemo(() => createStyles(theme), [theme]);
   const updateProfile = useUpdateKitchenProfile();
   const [specialities, setSpecialities] = useState<string[]>(profile.specialities ?? []);
   const [draftTag, setDraftTag] = useState('');
@@ -576,6 +583,8 @@ function SpecialitiesCard({ profile, draftSpecialities }: { profile: KitchenProf
  * dependency since `Share` ships inside react-native core.
  */
 function PublicLinkCard({ slug }: { slug: string }) {
+  const theme = useTheme();
+  const styles = useMemo(() => createStyles(theme), [theme]);
   const link = `https://freshbhoj.com/kitchen/${slug}`;
 
   const handleShare = () => {
@@ -603,7 +612,7 @@ function PublicLinkCard({ slug }: { slug: string }) {
 
 export default KitchenProfile;
 
-const styles = StyleSheet.create({
+const createStyles = (theme: ReturnType<typeof useTheme>) => StyleSheet.create({
   draftError: { ...theme.text.caption, color: theme.colors.text.danger, marginBottom: theme.spacing.paddings.md },
   slugText: { ...theme.text.caption, color: theme.colors.text.tertiary, marginTop: 2 },
   scroll: { paddingHorizontal: theme.layout.screenPadding, paddingTop: theme.spacing.paddings.sm, paddingBottom: theme.spacing.paddings.xxl },

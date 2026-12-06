@@ -1,13 +1,15 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState, useMemo } from 'react';
 import { Pressable, StyleSheet, Vibration } from 'react-native';
 import { BellRing } from 'lucide-react-native';
-import { theme } from '@app/theme/index';
+import { useTheme } from '@app/theme/useTheme';
 import { Text } from '@components/ui';
 import { useKitchenIncomingOrders } from '../hooks/useKitchenPortal';
 import { findNewOrderIds } from '../utils/newOrders';
 
-/** In-app banner + vibration when a new order arrives while the app is open (orders poll every 15s). Tap to dismiss. */
+/** In-app banner + vibration when a new order arrives while the app is open (orders poll every 15s). Tap to dismiss; auto-dismisses after ~8s. */
 export default function NewOrderBanner({ onPress }: { onPress?: () => void }) {
+  const theme = useTheme();
+  const styles = useMemo(() => createStyles(theme), [theme]);
   const orders = useKitchenIncomingOrders();
   const seen = useRef<Set<string> | null>(null);
   const [count, setCount] = useState(0);
@@ -21,6 +23,12 @@ export default function NewOrderBanner({ onPress }: { onPress?: () => void }) {
       Vibration.vibrate([0, 250, 120, 250]);
     }
   }, [orders.data]);
+
+  useEffect(() => {
+    if (count === 0) return undefined;
+    const t = setTimeout(() => setCount(0), 8000);
+    return () => clearTimeout(t);
+  }, [count]);
 
   if (count === 0) return null;
   const label = count === 1 ? 'New order received' : `${count} new orders received`;
@@ -42,7 +50,7 @@ export default function NewOrderBanner({ onPress }: { onPress?: () => void }) {
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (theme: ReturnType<typeof useTheme>) => StyleSheet.create({
   banner: {
     flexDirection: 'row',
     alignItems: 'center',

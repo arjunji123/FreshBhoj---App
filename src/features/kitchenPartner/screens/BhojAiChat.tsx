@@ -1,11 +1,11 @@
 import Loader from '@components/ui/Loader';
 import { AppAlert } from '@components/AppAlert';
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState, useMemo } from 'react';
 import { FlatList, KeyboardAvoidingView, Platform, Pressable, StyleSheet, View } from 'react-native';
 import { CheckCircle2, Circle, Clock3, RotateCcw, Send, ShieldAlert, Sparkles } from 'lucide-react-native';
 import { useNavigation } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { theme } from '@app/theme/index';
+import { useTheme } from '@app/theme/useTheme';
 import { AppBar, AppBarAction, Badge, Card, EmptyState, Input, Screen, Text } from '@components/ui';
 import type { KitchenPartnerNavigation } from '@app/navigation/navigation.types';
 import { KitchenApiError } from '../api/kitchenClient';
@@ -35,6 +35,8 @@ function localId() {
 }
 
 const BhojAiChat = () => {
+  const theme = useTheme();
+  const styles = useMemo(() => createStyles(theme), [theme]);
   const navigation = useNavigation<KitchenPartnerNavigation>();
   const insets = useSafeAreaInsets();
   const history = useBhojAiHistory();
@@ -212,6 +214,8 @@ const BhojAiChat = () => {
 };
 
 function ChatBubble({ message, navigation }: { message: BhojAiMessage; navigation: KitchenPartnerNavigation }) {
+  const theme = useTheme();
+  const styles = useMemo(() => createStyles(theme), [theme]);
   const isUser = message.role === 'USER';
   const card = !isUser ? parseBhojAiCard(message.card) : null;
 
@@ -238,6 +242,8 @@ function humanizeStage(stage: string): string {
 }
 
 function BhojAiCardView({ card, navigation }: { card: BhojAiCard; navigation: KitchenPartnerNavigation }) {
+  const theme = useTheme();
+  const styles = useMemo(() => createStyles(theme), [theme]);
   if (card.type === 'FSSAI_STATUS') {
     return (
       <Card style={styles.card} padding="md">
@@ -349,7 +355,7 @@ function BhojAiCardView({ card, navigation }: { card: BhojAiCard; navigation: Ki
 
 export default BhojAiChat;
 
-const styles = StyleSheet.create({
+const createStyles = (theme: ReturnType<typeof useTheme>) => StyleSheet.create({
   flex: { flex: 1 },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   listContent: { paddingHorizontal: theme.layout.screenPadding, paddingVertical: theme.spacing.paddings.md, flexGrow: 1 },

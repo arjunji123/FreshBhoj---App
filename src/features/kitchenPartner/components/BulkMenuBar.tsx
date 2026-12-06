@@ -1,6 +1,6 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import { Modal, Pressable, StyleSheet, View } from 'react-native';
-import { theme } from '@app/theme/index';
+import { useTheme } from '@app/theme/useTheme';
 import { Button, Input, Text } from '@components/ui';
 import { AppAlert } from '@components/AppAlert';
 import { KitchenApiError } from '../api/kitchenClient';
@@ -16,6 +16,8 @@ const errMsg = (e: unknown) => (e instanceof KitchenApiError ? e.message : 'Plea
 
 /** Bottom action bar shown while selecting dishes: show/pause, change price (with preview), delete. */
 export default function BulkMenuBar({ ids, onDone }: Props) {
+  const theme = useTheme();
+  const styles = useMemo(() => createStyles(theme), [theme]);
   const bulk = useBulkMenu();
   const [priceOpen, setPriceOpen] = useState(false);
   const [mode, setMode] = useState<'PERCENT' | 'AMOUNT'>('PERCENT');
@@ -121,7 +123,7 @@ export default function BulkMenuBar({ ids, onDone }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (theme: ReturnType<typeof useTheme>) => StyleSheet.create({
   bar: {
     padding: theme.spacing.paddings.md,
     gap: theme.spacing.paddings.sm,

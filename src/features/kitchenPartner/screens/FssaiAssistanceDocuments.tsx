@@ -1,12 +1,12 @@
 import { AppAlert } from '@components/AppAlert';
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { launchImageLibrary } from 'react-native-image-picker';
 import DocumentPicker, { types as DocumentPickerTypes } from 'react-native-document-picker';
 import { Camera, CreditCard, FileText, Home, UserSquare2 } from 'lucide-react-native';
 import { useNavigation } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { theme } from '@app/theme/index';
+import { useTheme } from '@app/theme/useTheme';
 import { AppBar, Badge, Button, Card, Screen } from '@components/ui';
 import CancelFssaiApplicationLink from '../components/CancelFssaiApplicationLink';
 import type { KitchenPartnerNavigation } from '@app/navigation/navigation.types';
@@ -28,6 +28,8 @@ interface Props {
 
 /** Step 4 — the 4 documents the government application needs. Mirrors `KitchenRegisterDocuments`'s pick-upload-register pattern. */
 const FssaiAssistanceDocuments: React.FC<Props> = ({ documents }) => {
+  const theme = useTheme();
+  const styles = useMemo(() => createStyles(theme), [theme]);
   const navigation = useNavigation<KitchenPartnerNavigation>();
   const insets = useSafeAreaInsets();
   const status = useFssaiAssistanceStatus();
@@ -180,6 +182,8 @@ function DocumentSlot({
   isUploading: boolean;
   onPress: () => void;
 }) {
+  const theme = useTheme();
+  const styles = useMemo(() => createStyles(theme), [theme]);
   return (
     <Card style={styles.slotCard} onPress={isUploading ? undefined : onPress}>
       <View style={styles.slotIconWrap}>{icon}</View>
@@ -200,7 +204,7 @@ function DocumentSlot({
 
 export default FssaiAssistanceDocuments;
 
-const styles = StyleSheet.create({
+const createStyles = (theme: ReturnType<typeof useTheme>) => StyleSheet.create({
   scroll: { paddingHorizontal: theme.layout.screenPadding, paddingTop: theme.spacing.paddings.sm },
   headerBlock: { alignItems: 'center', marginBottom: theme.spacing.paddings.lg },
   iconWrap: {

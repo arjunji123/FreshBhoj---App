@@ -1,11 +1,11 @@
 import Loader from '@components/ui/Loader';
 import { AppAlert } from '@components/AppAlert';
-import React, { useRef, useState } from 'react';
+import React, { useRef, useState, useMemo } from 'react';
 import { FlatList, KeyboardAvoidingView, Platform, Pressable, StyleSheet, View } from 'react-native';
 import { Phone, Send, ShieldAlert } from 'lucide-react-native';
 import { useNavigation, useRoute, type RouteProp } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { theme } from '@app/theme/index';
+import { useTheme } from '@app/theme/useTheme';
 import { AppBar, Badge, EmptyState, Input, Screen, Text } from '@components/ui';
 import type { KitchenPartnerNavigation, KitchenPartnerStackParamList } from '@app/navigation/navigation.types';
 import { KitchenApiError } from '../api/kitchenClient';
@@ -40,6 +40,8 @@ function localId() {
 }
 
 const OrderChat = () => {
+  const theme = useTheme();
+  const styles = useMemo(() => createStyles(theme), [theme]);
   const navigation = useNavigation<KitchenPartnerNavigation>();
   const route = useRoute<OrderChatRoute>();
   const { orderId, orderNumber } = route.params;
@@ -212,6 +214,8 @@ const OrderChat = () => {
 };
 
 function ChatBubble({ message }: { message: OrderMessage }) {
+  const theme = useTheme();
+  const styles = useMemo(() => createStyles(theme), [theme]);
   const isKitchen = message.sender === 'KITCHEN';
 
   return (
@@ -235,7 +239,7 @@ function ChatBubble({ message }: { message: OrderMessage }) {
 
 export default OrderChat;
 
-const styles = StyleSheet.create({
+const createStyles = (theme: ReturnType<typeof useTheme>) => StyleSheet.create({
   flex: { flex: 1 },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   customerBar: {

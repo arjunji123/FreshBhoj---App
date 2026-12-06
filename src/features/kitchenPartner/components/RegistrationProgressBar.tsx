@@ -1,6 +1,7 @@
 import React from 'react';
+import { useMemo } from 'react';
 import { StyleProp, StyleSheet, Text, View, ViewStyle } from 'react-native';
-import { theme } from '@app/theme/index';
+import { useTheme } from '@app/theme/useTheme';
 import AppGradient from '@components/AppGradient';
 import type { OnboardingStepState } from '../kitchenPartner.types';
 import GreenView from '@components/GreenView';
@@ -18,6 +19,8 @@ interface RegistrationProgressBarProps {
  * comes next; the backend is the single source of truth for that.
  */
 const RegistrationProgressBar: React.FC<RegistrationProgressBarProps> = ({ steps, progressPercent, style }) => {
+  const theme = useTheme();
+  const styles = useMemo(() => createStyles(theme), [theme]);
   const current = steps.find((s) => s.isCurrent) ?? steps.find((s) => !s.isComplete);
   const clamped = Math.min(100, Math.max(0, progressPercent));
 
@@ -62,7 +65,7 @@ const RegistrationProgressBar: React.FC<RegistrationProgressBarProps> = ({ steps
 
 export default RegistrationProgressBar;
 
-const styles = StyleSheet.create({
+const createStyles = (theme: ReturnType<typeof useTheme>) => StyleSheet.create({
   container: {
     paddingHorizontal: theme.layout.screenPadding,
     paddingTop: theme.spacing.paddings.sm,

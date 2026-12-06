@@ -1,9 +1,10 @@
 import { AppAlert } from '@components/AppAlert';
 import React from 'react';
+import { useMemo } from 'react';
 import { Image, RefreshControl, ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
 import { CalendarCheck, CalendarX, Clapperboard, Eye, IndianRupee, MousePointerClick, Pause, Play, ShoppingBag, Square, TrendingUp, Users } from 'lucide-react-native';
 import { useNavigation, useRoute, type RouteProp } from '@react-navigation/native';
-import { theme } from '@app/theme/index';
+import { useTheme } from '@app/theme/useTheme';
 import { AppBar, Badge, Card, EmptyState, Screen, Skeleton, Text } from '@components/ui';
 import type { BadgeTone } from '@components/ui';
 import type { KitchenPartnerNavigation, KitchenPartnerStackParamList } from '@app/navigation/navigation.types';
@@ -30,6 +31,8 @@ function formatRupees(value: number): string {
 }
 
 const AdsCampaignDetail = () => {
+  const theme = useTheme();
+  const styles = useMemo(() => createStyles(theme), [theme]);
   const navigation = useNavigation<KitchenPartnerNavigation>();
   const route = useRoute<AdsCampaignDetailRoute>();
   const { campaignId } = route.params;
@@ -215,6 +218,8 @@ const AdsCampaignDetail = () => {
 };
 
 function StatCard({ icon, label, value }: { icon: React.ReactNode; label: string; value: string | number }) {
+  const theme = useTheme();
+  const styles = useMemo(() => createStyles(theme), [theme]);
   return (
     <Card style={styles.statCard} padding="md">
       <View style={styles.statIcon}>{icon}</View>
@@ -228,7 +233,7 @@ function StatCard({ icon, label, value }: { icon: React.ReactNode; label: string
 
 export default AdsCampaignDetail;
 
-const styles = StyleSheet.create({
+const createStyles = (theme: ReturnType<typeof useTheme>) => StyleSheet.create({
   scroll: { paddingHorizontal: theme.layout.screenPadding, paddingTop: theme.spacing.paddings.sm, paddingBottom: theme.spacing.paddings.xxl },
   headerCard: { marginBottom: theme.spacing.paddings.md },
   headerRow: { flexDirection: 'row', alignItems: 'center', gap: theme.spacing.paddings.sm },

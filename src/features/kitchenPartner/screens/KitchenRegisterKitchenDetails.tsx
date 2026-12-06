@@ -1,9 +1,9 @@
 import { AppAlert } from '@components/AppAlert';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useMemo } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Cloud, Home, Package, UtensilsCrossed } from 'lucide-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { theme } from '@app/theme/index';
+import { useTheme } from '@app/theme/useTheme';
 import { Button, Input, Screen } from '@components/ui';
 import { KitchenApiError } from '../api/kitchenClient';
 import { useKitchenLogout } from '../hooks/useKitchenAuth';
@@ -27,6 +27,8 @@ const KITCHEN_TYPES: { value: KitchenType; label: string; description: string; i
  * copy, so this is a small bespoke grid rather than a force-fit of `Chip`.
  */
 function KitchenTypeGrid({ value, onChange }: { value: KitchenType | null; onChange: (v: KitchenType) => void }) {
+  const theme = useTheme();
+  const styles = useMemo(() => createStyles(theme), [theme]);
   return (
     <View style={styles.grid}>
       {KITCHEN_TYPES.map(({ value: typeValue, label, description, icon: Icon }) => {
@@ -61,6 +63,8 @@ function KitchenTypeGrid({ value, onChange }: { value: KitchenType | null; onCha
 
 /** Step 2 of registration — what the kitchen is called and what kind it is. */
 const KitchenRegisterKitchenDetails = () => {
+  const theme = useTheme();
+  const styles = useMemo(() => createStyles(theme), [theme]);
   const insets = useSafeAreaInsets();
   const onboarding = useKitchenOnboardingStatus();
   const saveKitchenDetails = useSaveKitchenDetails();
@@ -277,7 +281,7 @@ const KitchenRegisterKitchenDetails = () => {
 
 export default KitchenRegisterKitchenDetails;
 
-const styles = StyleSheet.create({
+const createStyles = (theme: ReturnType<typeof useTheme>) => StyleSheet.create({
   header: {
     flexDirection: 'row',
     alignItems: 'center',

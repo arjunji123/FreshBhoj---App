@@ -1,10 +1,11 @@
 import { AppAlert } from '@components/AppAlert';
 import React from 'react';
+import { useMemo } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { CreditCard, Info } from 'lucide-react-native';
 import { useNavigation } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { theme } from '@app/theme/index';
+import { useTheme } from '@app/theme/useTheme';
 import { AppBar, Button, Card, Screen } from '@components/ui';
 import CancelFssaiApplicationLink from '../components/CancelFssaiApplicationLink';
 import type { KitchenPartnerNavigation } from '@app/navigation/navigation.types';
@@ -22,6 +23,8 @@ interface Props {
  * backend request to `DOCUMENTS_SUBMITTED`, so the copy says so plainly.
  */
 const FssaiAssistancePay: React.FC<Props> = ({ request }) => {
+  const theme = useTheme();
+  const styles = useMemo(() => createStyles(theme), [theme]);
   const navigation = useNavigation<KitchenPartnerNavigation>();
   const insets = useSafeAreaInsets();
   const confirmPayment = useConfirmFssaiAssistancePayment();
@@ -80,7 +83,7 @@ const FssaiAssistancePay: React.FC<Props> = ({ request }) => {
 
 export default FssaiAssistancePay;
 
-const styles = StyleSheet.create({
+const createStyles = (theme: ReturnType<typeof useTheme>) => StyleSheet.create({
   scroll: { paddingHorizontal: theme.layout.screenPadding, paddingTop: theme.spacing.paddings.sm, alignItems: 'center' },
   iconWrap: {
     width: 56,

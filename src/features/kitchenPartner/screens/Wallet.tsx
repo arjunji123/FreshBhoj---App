@@ -4,7 +4,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { CalendarClock, CircleAlert, CircleCheckBig, IndianRupee, Plus, TrendingDown, Wallet as WalletIcon } from 'lucide-react-native';
 import { useNavigation } from '@react-navigation/native';
-import { theme } from '@app/theme/index';
+import { useTheme } from '@app/theme/useTheme';
 import { AppBar, Badge, Button, Card, Chip, EmptyState, Input, Screen, Sheet, Skeleton, Text } from '@components/ui';
 import type { SheetHandle } from '@components/ui';
 import type { BadgeTone } from '@components/ui';
@@ -33,6 +33,8 @@ function formatRupees(value: number): string {
 }
 
 const Wallet = () => {
+  const theme = useTheme();
+  const styles = useMemo(() => createStyles(theme), [theme]);
   const navigation = useNavigation<KitchenPartnerNavigation>();
   const summary = useWalletSummary();
 
@@ -202,6 +204,8 @@ const Wallet = () => {
 };
 
 function AddMoneySheet({ sheetRef, onToppedUp }: { sheetRef: React.RefObject<SheetHandle | null>; onToppedUp: () => void }) {
+  const theme = useTheme();
+  const styles = useMemo(() => createStyles(theme), [theme]);
   const topup = useTopupWallet();
   const [amountInput, setAmountInput] = useState('');
 
@@ -276,7 +280,7 @@ function AddMoneySheet({ sheetRef, onToppedUp }: { sheetRef: React.RefObject<She
 
 export default Wallet;
 
-const styles = StyleSheet.create({
+const createStyles = (theme: ReturnType<typeof useTheme>) => StyleSheet.create({
   scroll: { paddingHorizontal: theme.layout.screenPadding, paddingTop: theme.spacing.paddings.sm, paddingBottom: theme.spacing.paddings.xxl },
   statsRow: { flexDirection: 'row', gap: theme.spacing.paddings.sm, marginBottom: theme.spacing.paddings.sm },
   statSkeleton: { flex: 1 },

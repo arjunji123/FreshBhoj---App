@@ -12,7 +12,7 @@ import {
   X,
 } from 'lucide-react-native';
 import { useNavigation } from '@react-navigation/native';
-import { theme } from '@app/theme/index';
+import { useTheme } from '@app/theme/useTheme';
 import { AppBar, AppBarAction, Badge, Button, Card, EmptyState, Screen, Sheet, Skeleton, Text } from '@components/ui';
 import type { SheetHandle } from '@components/ui';
 import type { BadgeTone } from '@components/ui';
@@ -40,6 +40,8 @@ function formatRupees(value: number): string {
 }
 
 const AdsInsights = () => {
+  const theme = useTheme();
+  const styles = useMemo(() => createStyles(theme), [theme]);
   const navigation = useNavigation<KitchenPartnerNavigation>();
   const query = useSuggestions({ status: 'NEW', page: 1 });
   const generateSuggestions = useGenerateSuggestions();
@@ -237,6 +239,8 @@ const AdsInsights = () => {
 };
 
 function ImpactChip({ label, value }: { label: string; value: string }) {
+  const theme = useTheme();
+  const styles = useMemo(() => createStyles(theme), [theme]);
   return (
     <View style={styles.impactChip}>
       <Text variant="caption" color="tertiary">
@@ -266,6 +270,8 @@ function SuggestionCard({
   onDismiss: () => void;
   isBusy: boolean;
 }) {
+  const theme = useTheme();
+  const styles = useMemo(() => createStyles(theme), [theme]);
   const isMechanical = MECHANICAL_TYPES.has(suggestion.type);
   const primaryLabel = isMechanical ? 'Apply Suggestion' : 'Acknowledge';
   const { impact } = suggestion;
@@ -343,6 +349,8 @@ function CompareSheet({
   isApplying: boolean;
   onApplySelected: () => void;
 }) {
+  const theme = useTheme();
+  const styles = useMemo(() => createStyles(theme), [theme]);
   return (
     <Sheet ref={sheetRef} title="Compare Suggestions" heightRatio={0.8}>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.compareScroll}>
@@ -374,6 +382,8 @@ function CompareSheet({
 }
 
 function CompareRow({ label, value }: { label: string; value: string }) {
+  const theme = useTheme();
+  const styles = useMemo(() => createStyles(theme), [theme]);
   return (
     <View style={styles.compareRow}>
       <Text variant="caption" color="tertiary">
@@ -386,7 +396,7 @@ function CompareRow({ label, value }: { label: string; value: string }) {
 
 export default AdsInsights;
 
-const styles = StyleSheet.create({
+const createStyles = (theme: ReturnType<typeof useTheme>) => StyleSheet.create({
   scopeBadge: { alignSelf: 'flex-start', marginTop: theme.spacing.paddings.xs },
   compareBarDisabled: { opacity: 0.6 },
   applySelectedWrap: { paddingHorizontal: theme.layout.screenPadding, paddingBottom: theme.spacing.paddings.lg },

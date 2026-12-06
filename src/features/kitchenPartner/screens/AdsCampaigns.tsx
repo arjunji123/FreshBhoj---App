@@ -21,7 +21,7 @@ import {
   Wallet,
 } from 'lucide-react-native';
 import { useNavigation } from '@react-navigation/native';
-import { theme } from '@app/theme/index';
+import { useTheme } from '@app/theme/useTheme';
 import { AppBar, AppBarAction, Badge, Button, Card, Chip, ChipRow, EmptyState, Screen, Sheet, Skeleton, Text } from '@components/ui';
 import type { SheetHandle } from '@components/ui';
 import type { BadgeTone } from '@components/ui';
@@ -71,6 +71,8 @@ function formatRupees(value: number): string {
 }
 
 const AdsCampaigns = () => {
+  const theme = useTheme();
+  const styles = useMemo(() => createStyles(theme), [theme]);
   const navigation = useNavigation<KitchenPartnerNavigation>();
   const [tab, setTab] = useState<FilterTab>('ALL');
   // Always fetch the full list and filter locally so every tab can show its count (same as the website).
@@ -261,6 +263,8 @@ function CampaignRow({
   onStop: () => void;
   isBusy: boolean;
 }) {
+  const theme = useTheme();
+  const styles = useMemo(() => createStyles(theme), [theme]);
   return (
     <Card style={styles.campaignCard} onPress={onPress}>
       <View style={styles.campaignTopRow}>
@@ -349,6 +353,8 @@ function CampaignRow({
 
 /** Mounts only while expanded, so the per-campaign detail (with `dailyStats`) is fetched on demand. */
 function CampaignTrend({ campaignId }: { campaignId: string }) {
+  const theme = useTheme();
+  const styles = useMemo(() => createStyles(theme), [theme]);
   const detail = useCampaignDetail(campaignId);
   return (
     <View style={styles.trendPanel}>
@@ -378,6 +384,8 @@ function CompareSheet({
   isOpen: boolean;
   onClose: () => void;
 }) {
+  const theme = useTheme();
+  const styles = useMemo(() => createStyles(theme), [theme]);
   const analytics = useCampaignAnalytics(ids, isOpen);
   return (
     <Sheet ref={sheetRef} title="Compare campaigns" heightRatio={0.85} onClose={onClose}>
@@ -415,6 +423,8 @@ function CompareSheet({
 }
 
 function CompareCell({ label, value }: { label: string; value: string }) {
+  const theme = useTheme();
+  const styles = useMemo(() => createStyles(theme), [theme]);
   return (
     <View style={styles.compareCell}>
       <Text variant="label">{value}</Text>
@@ -426,6 +436,8 @@ function CompareCell({ label, value }: { label: string; value: string }) {
 }
 
 function StatChip({ icon, label, value }: { icon: React.ReactNode; label: string; value: string }) {
+  const theme = useTheme();
+  const styles = useMemo(() => createStyles(theme), [theme]);
   return (
     <View style={styles.statChip}>
       <View style={styles.statChipHeader}>
@@ -440,6 +452,8 @@ function StatChip({ icon, label, value }: { icon: React.ReactNode; label: string
 }
 
 function CreateCampaignSheet({ sheetRef }: { sheetRef: React.RefObject<SheetHandle | null> }) {
+  const theme = useTheme();
+  const styles = useMemo(() => createStyles(theme), [theme]);
   const navigation = useNavigation<KitchenPartnerNavigation>();
   const reels = useKitchenReels();
   const activeCampaigns = useCampaigns('ACTIVE');
@@ -613,6 +627,8 @@ function CreateCampaignSheet({ sheetRef }: { sheetRef: React.RefObject<SheetHand
 }
 
 function ReelPickerRow({ reel, selected, onPress }: { reel: KitchenReel; selected: boolean; onPress: () => void }) {
+  const theme = useTheme();
+  const styles = useMemo(() => createStyles(theme), [theme]);
   return (
     <TouchableOpacity onPress={onPress} style={[styles.reelPickerRow, selected ? styles.reelPickerRowSelected : null]}>
       {reel.thumbnailUrl ? (
@@ -631,7 +647,7 @@ function ReelPickerRow({ reel, selected, onPress }: { reel: KitchenReel; selecte
 
 export default AdsCampaigns;
 
-const styles = StyleSheet.create({
+const createStyles = (theme: ReturnType<typeof useTheme>) => StyleSheet.create({
   compareBar: { flexDirection: 'row', alignItems: 'center', gap: theme.spacing.paddings.sm, paddingHorizontal: theme.layout.screenPadding, marginBottom: theme.spacing.paddings.sm },
   selectHit: { width: 32, height: 44, alignItems: 'center', justifyContent: 'center' },
   selectBox: { width: 20, height: 20, borderRadius: 6, borderWidth: 2, borderColor: theme.colors.borders.default, alignItems: 'center', justifyContent: 'center' },

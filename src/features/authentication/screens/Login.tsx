@@ -114,7 +114,10 @@ const Login = () => {
   return (
     <KeyboardAwareScrollView
       style={styles.container}
+      contentContainerStyle={styles.scrollContent}
       showsVerticalScrollIndicator={false}
+      keyboardShouldPersistTaps="handled"
+      bottomOffset={140}
     >
       {!isKitchenIntent ? (
         <View style={styles.headerRow}>
@@ -227,7 +230,7 @@ const createStyles = (theme: ReturnType<typeof useTheme>) => StyleSheet.create({
   checkboxText: {
     fontSize: theme.typography.fontSizes.md,
     fontFamily: theme.typography.fontFamilies.plusJakartaSans.regular,
-    color: theme.colors.palette.black,
+    color: theme.colors.text.primary,
   },
   continueButton: {
     marginBottom: theme.spacing.paddings.md,

@@ -1,12 +1,12 @@
 import { AppAlert } from '@components/AppAlert';
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { launchImageLibrary } from 'react-native-image-picker';
 import DocumentPicker, { types as DocumentPickerTypes } from 'react-native-document-picker';
 import { Camera, FileText, UtensilsCrossed } from 'lucide-react-native';
 import { useNavigation } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { theme } from '@app/theme/index';
+import { useTheme } from '@app/theme/useTheme';
 import { Badge, Button, Card, Input, Screen } from '@components/ui';
 import type { KitchenPartnerNavigation } from '@app/navigation/navigation.types';
 import { KitchenApiError } from '../api/kitchenClient';
@@ -31,6 +31,8 @@ const REQUIRED_TYPES: KitchenDocumentType[] = ['FSSAI', 'KITCHEN_PHOTO_FRONT', '
 
 /** Step 4 of registration — FSSAI licence plus two kitchen photos. */
 const KitchenRegisterDocuments = ({ onDone }: { onDone?: () => void } = {}) => {
+  const theme = useTheme();
+  const styles = useMemo(() => createStyles(theme), [theme]);
   const navigation = useNavigation<KitchenPartnerNavigation>();
   const insets = useSafeAreaInsets();
   const onboarding = useKitchenOnboardingStatus();
@@ -280,6 +282,8 @@ function DocumentSlot({
   isUploading: boolean;
   onPress: () => void;
 }) {
+  const theme = useTheme();
+  const styles = useMemo(() => createStyles(theme), [theme]);
   return (
     <Card style={styles.slotCard} onPress={isUploading ? undefined : onPress}>
       <View style={styles.slotIconWrap}>{icon}</View>
@@ -304,7 +308,7 @@ function DocumentSlot({
 
 export default KitchenRegisterDocuments;
 
-const styles = StyleSheet.create({
+const createStyles = (theme: ReturnType<typeof useTheme>) => StyleSheet.create({
   optionalHeading: { ...theme.text.label, color: theme.colors.text.secondary, marginTop: theme.spacing.paddings.md, marginBottom: theme.spacing.paddings.xs },
   header: {
     flexDirection: 'row',

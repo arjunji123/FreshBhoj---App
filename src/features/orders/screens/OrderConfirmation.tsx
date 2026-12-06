@@ -12,7 +12,7 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 import { Check, Clock, CreditCard, Store, X } from 'lucide-react-native';
-import { formatCurrency } from '@utils/format';
+import { formatCurrency, formatDateTime } from '@utils/format';
 import AppGradient from '@components/AppGradient';
 import { Button, Skeleton, Text } from '@components/ui';
 import type { PrivateNavigation, PrivateStackParamList } from '@app/navigation/navigation.types';
@@ -110,7 +110,14 @@ const OrderConfirmation = () => {
             </View>
           ) : (
             <>
-              {order.eta?.etaMinutes ? (
+              {order.status === 'SCHEDULED' && order.slot?.scheduledFor ? (
+                <View style={styles.etaPill}>
+                  <Clock size={16} color={theme.colors.text.brand} strokeWidth={2.4} />
+                  <Text style={[theme.text.label, styles.etaText]}>
+                    Scheduled for {formatDateTime(order.slot.scheduledFor)}
+                  </Text>
+                </View>
+              ) : order.eta?.etaMinutes ? (
                 <View style={styles.etaPill}>
                   <Clock size={16} color={theme.colors.text.brand} strokeWidth={2.4} />
                   <Text style={[theme.text.label, styles.etaText]}>

@@ -20,6 +20,8 @@ export interface OTPHeaderProps {
 }
 
 export interface OTPInputSectionProps {
+  /** Called when the user edits the code while an error is showing, so the caller can clear it. */
+  onEdit?: () => void;
 	onSubmit: (otp: string) => void;
 	onResend: () => void;
 	/** Rendered under the boxes when the backend rejects the code. */

@@ -1,11 +1,11 @@
 import { AppAlert } from '@components/AppAlert';
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState, useMemo } from 'react';
 import { Image, ScrollView, StyleSheet, Switch, Text, TouchableOpacity, View } from 'react-native';
 import { launchImageLibrary } from 'react-native-image-picker';
 import { Plus, Sparkles, Trash2, X } from 'lucide-react-native';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { theme } from '@app/theme/index';
+import { useTheme } from '@app/theme/useTheme';
 import { AppBar, Badge, Button, Card, Chip, ChipRow, EmptyState, Input, Screen } from '@components/ui';
 import Loader from '@components/ui/Loader';
 import type { KitchenPartnerNavigation } from '@app/navigation/navigation.types';
@@ -56,6 +56,8 @@ function emptyGroup(): MealCustomizationGroup {
 }
 
 const KitchenMealForm = () => {
+  const theme = useTheme();
+  const styles = useMemo(() => createStyles(theme), [theme]);
   const navigation = useNavigation<KitchenPartnerNavigation>();
   const insets = useSafeAreaInsets();
   const route = useRoute<any>();
@@ -430,6 +432,7 @@ const KitchenMealForm = () => {
             </Text>
           </View>
           <Switch
+            thumbColor={theme.colors.palette.white}
             value={isJainAvailable}
             onValueChange={setIsJainAvailable}
             disabled={!JAIN_ELIGIBLE_FOOD_TYPES.includes(foodType)}
@@ -559,7 +562,8 @@ const KitchenMealForm = () => {
                 : 'Visible to customers as soon as you save.'}
             </Text>
           </View>
-          <Switch value={isAvailable} onValueChange={setIsAvailable} trackColor={{ true: theme.colors.brand.primary }} />
+          <Switch
+            thumbColor={theme.colors.palette.white} value={isAvailable} onValueChange={setIsAvailable} trackColor={{ true: theme.colors.brand.primary }} />
         </View>
 
         <Button
@@ -601,6 +605,8 @@ function CustomizationGroupEditor({
   onChange: (next: MealCustomizationGroup) => void;
   onRemove: () => void;
 }) {
+  const theme = useTheme();
+  const styles = useMemo(() => createStyles(theme), [theme]);
   const updateOption = (index: number, patch: Partial<{ name: string; priceDelta: number }>) => {
     onChange({ ...group, options: group.options.map((option, i) => (i === index ? { ...option, ...patch } : option)) });
   };
@@ -634,6 +640,7 @@ function CustomizationGroupEditor({
         <View style={styles.requiredToggle}>
           <Text style={styles.smallLabel}>Required</Text>
           <Switch
+            thumbColor={theme.colors.palette.white}
             value={group.isRequired}
             onValueChange={(value) => onChange({ ...group, isRequired: value })}
             trackColor={{ true: theme.colors.brand.primary }}
@@ -705,7 +712,7 @@ function CustomizationGroupEditor({
 
 export default KitchenMealForm;
 
-const styles = StyleSheet.create({
+const createStyles = (theme: ReturnType<typeof useTheme>) => StyleSheet.create({
   centerState: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: theme.layout.screenPadding },
   scroll: { paddingHorizontal: theme.layout.screenPadding, paddingBottom: theme.spacing.paddings.xxl, paddingTop: theme.spacing.paddings.sm },
   photoStrip: { gap: theme.spacing.paddings.sm, paddingTop: 8, paddingBottom: theme.spacing.paddings.sm, paddingRight: 8 },

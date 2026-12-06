@@ -1,8 +1,9 @@
 import Loader from '@components/ui/Loader';
 import React from 'react';
+import { useMemo } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { Sparkles } from 'lucide-react-native';
-import { theme } from '@app/theme/index';
+import { useTheme } from '@app/theme/useTheme';
 import { Button } from '@components/ui';
 import type { AiDraftResponse } from '../kitchenPartner.types';
 
@@ -23,6 +24,8 @@ interface ButtonProps {
 
 /** "Generate with AI" button; shows a loader and a hint while the 5-15s call runs. */
 export function AiDraftButton({ title = 'Generate with AI', loading, disabled, onPress }: ButtonProps) {
+  const theme = useTheme();
+  const styles = useMemo(() => createStyles(theme), [theme]);
   return (
     <View style={styles.wrap}>
       <Button
@@ -46,6 +49,8 @@ export function AiDraftButton({ title = 'Generate with AI', loading, disabled, o
 
 /** Banner shown after a draft lands. Says it is a draft and that nothing is saved yet. */
 export function AiDraftNote({ draft, saveHint }: { draft: Pick<AiDraftResponse, 'source' | 'notice' | 'disclaimer'>; saveHint: string }) {
+  const theme = useTheme();
+  const styles = useMemo(() => createStyles(theme), [theme]);
   const isTemplate = draft.source !== 'AI';
   return (
     <View style={styles.note} accessibilityRole="alert">
@@ -63,7 +68,7 @@ export function AiDraftNote({ draft, saveHint }: { draft: Pick<AiDraftResponse, 
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (theme: ReturnType<typeof useTheme>) => StyleSheet.create({
   wrap: { marginBottom: theme.spacing.paddings.md },
   loadingRow: { flexDirection: 'row', alignItems: 'center', gap: theme.spacing.paddings.sm, marginTop: theme.spacing.paddings.sm },
   loadingText: { ...theme.text.caption, color: theme.colors.text.tertiary },

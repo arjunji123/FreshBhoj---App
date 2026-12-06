@@ -74,7 +74,7 @@ const BillSummary: React.FC<BillSummaryProps> = ({ pricing, couponCode, title = 
       </View>
 
       <View style={styles.totalRow}>
-        <Text style={theme.text.label}>{isQuoted ? 'To pay' : 'Subtotal'}</Text>
+        <Text style={[theme.text.label, styles.rowLabel]} numberOfLines={1}>{isQuoted ? 'To pay' : 'Subtotal'}</Text>
         <Text style={theme.text.h4}>{formatCurrency(pricing.totalAmount)}</Text>
       </View>
 

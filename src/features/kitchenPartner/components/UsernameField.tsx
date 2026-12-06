@@ -1,6 +1,6 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState, useMemo } from 'react';
 import { StyleSheet, Text } from 'react-native';
-import { theme } from '@app/theme/index';
+import { useTheme } from '@app/theme/useTheme';
 import { Input } from '@components/ui';
 import { kitchenOnboardingApi } from '../api/kitchenPortal.api';
 
@@ -105,6 +105,8 @@ interface Props {
 const HINT = 'Unique to your kitchen. Shown under your name and your stories.';
 
 export default function UsernameField({ field, containerStyle }: Props) {
+  const theme = useTheme();
+  const styles = useMemo(() => createStyles(theme), [theme]);
   const { status, message } = field;
   const isError = status === 'invalid' || status === 'taken';
   const hasStatusLine = status === 'checking' || status === 'available' || status === 'error';
@@ -133,7 +135,7 @@ export default function UsernameField({ field, containerStyle }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (theme: ReturnType<typeof useTheme>) => StyleSheet.create({
   inputSpaced: { marginBottom: theme.spacing.paddings.md },
   input: { marginBottom: theme.spacing.paddings.xs },
   neutral: { ...theme.text.caption, color: theme.colors.text.tertiary, marginBottom: theme.spacing.paddings.md },

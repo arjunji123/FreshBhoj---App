@@ -129,7 +129,7 @@ const createStyles = (theme: ReturnType<typeof useTheme>) =>
       borderRadius: 14,
       alignItems: 'center',
       justifyContent: 'center',
-      backgroundColor: theme.colors.neutral[100],
+      backgroundColor: theme.colors.neutral[200], // [100] is invisible on a dark card
     },
     dotDone: { backgroundColor: theme.colors.primary[600] },
     dotCurrent: { backgroundColor: theme.colors.surface.brandWash },

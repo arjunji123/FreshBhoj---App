@@ -188,7 +188,7 @@ const Cart = () => {
 
       <StickyBar>
         <View style={styles.stickyRow}>
-          <View>
+          <View style={styles.stickyTotal}>
             <Text style={theme.text.h4}>{formatCurrency(cart.pricing.totalAmount)}</Text>
             <Text style={[theme.text.caption, styles.stickyLabel]}>
               {cart.pricing.isQuoted === false ? 'Subtotal' : 'Total to pay'}
@@ -290,6 +290,8 @@ const createStyles = (theme: ReturnType<typeof useTheme>) => StyleSheet.create({
     justifyContent: 'space-between',
     gap: theme.spacing.lg,
   },
+  // Fixed floor: Android clipped the label to "Total to" after a live theme switch.
+  stickyTotal: { minWidth: 96 },
   stickyLabel: {
     color: theme.colors.text.tertiary,
   },

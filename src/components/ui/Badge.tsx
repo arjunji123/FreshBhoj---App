@@ -2,6 +2,7 @@ import React, { useMemo } from 'react';
 import { StyleProp, StyleSheet, Text, View, ViewStyle } from 'react-native';
 import { BadgeCheck } from 'lucide-react-native';
 import { theme as staticTheme } from '@app/theme/index';
+import { colors as lightColors } from '@app/theme/colors';
 import { useTheme } from '@app/theme/useTheme';
 import { useThemeStore } from '@app/theme/themeStore';
 
@@ -149,11 +150,23 @@ const Badge: React.FC<BadgeProps> = ({
  * The curated-kitchen trust signal. It appears on kitchen cards, kitchen
  * profiles and reels, so it lives here rather than being redrawn per screen.
  */
-export const VerifiedBadge: React.FC<{ size?: number; showLabel?: boolean }> = ({
+export const VerifiedBadge: React.FC<{ size?: number; showLabel?: boolean; onMedia?: boolean }> = ({
   size = 14,
   showLabel = true,
+  onMedia = false,
 }) => {
   const theme = useTheme();
+  // Over photos and video the dark theme's translucent wash is unreadable: keep the light pill.
+  if (onMedia) {
+    return (
+      <View style={[styles.base, styles.sm, { backgroundColor: lightColors.accent[50] }]}>
+        <BadgeCheck size={size} color={lightColors.accent[600]} strokeWidth={2.5} />
+        <Text style={[staticTheme.text.caption, { color: lightColors.accent[700] }]} maxFontSizeMultiplier={1.2}>
+          Verified
+        </Text>
+      </View>
+    );
+  }
   return showLabel ? (
     <Badge
       label="Verified"

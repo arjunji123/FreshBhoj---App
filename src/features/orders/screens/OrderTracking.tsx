@@ -22,6 +22,7 @@ import OrderStatusStepper from '../components/OrderStatusStepper';
 import { formatDateTime } from '@utils/format';
 import { useCancelOrder, useOrder, useOrderTracking } from '../hooks/useOrders';
 import { useTheme } from "@app/theme/useTheme";
+import { colors as lightColors } from '@app/theme/colors';
 
 type Route = RouteProp<PrivateStackParamList, 'OrderTracking'>;
 
@@ -120,7 +121,7 @@ const OrderTracking = () => {
   const isCancelled = tracking.tracking.isCancelled;
   const isScheduled = tracking.status === 'SCHEDULED';
   const etaColors = isCancelled
-    ? [theme.colors.neutral[600], theme.colors.neutral[800]]
+    ? [lightColors.neutral[600], lightColors.neutral[800]]
     : theme.colors.gradients.brand;
   const statusText = tracking.statusLabel ?? tracking.status.replace(/_/g, ' ');
   const kitchenMeta = [
@@ -332,9 +333,9 @@ const createStyles = (theme: ReturnType<typeof useTheme>) =>
       backgroundColor: theme.colors.overlay.glassStrong,
       marginBottom: theme.spacing.md,
     },
-    etaChipText: { color: theme.colors.neutral[0], textTransform: 'capitalize' },
-    etaLabel: { color: theme.colors.neutral[0], opacity: 0.8 },
-    etaValue: { color: theme.colors.neutral[0], marginTop: 2 },
+    etaChipText: { color: theme.colors.palette.white, textTransform: 'capitalize' },
+    etaLabel: { color: theme.colors.palette.white, opacity: 0.8 },
+    etaValue: { color: theme.colors.palette.white, marginTop: 2 },
     card: {
       padding: theme.spacing.lg,
       borderRadius: theme.radius.card,

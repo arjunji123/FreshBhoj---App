@@ -81,18 +81,29 @@ Emulator `FreshBhoj_API37` (arm64, software GPU, slower than a phone), release-l
 |---|---|---|
 | Home scroll up, janky frames | 15.1 % (p90 44 ms, p99 81 ms) | 15.8 % (p90 34 ms, p99 77 ms) |
 | Home scroll down, janky frames | 66.7 % (p90 150 ms, p99 250 ms, 62 missed vsync) | 9.4 % (p90 32 ms, p99 61 ms, 1 missed vsync) |
-| Food Feed scroll (3 passes) | n/a, baseline run did not finish (emulator hung) | 17.9 % / 2.4 % / 7.1 % (p99 34-40 ms) |
-| Reel viewer, ~112 fast swipes ping-pong over 16 reels | no video player existed (posters only) | 1.55 % janky, p50 17 ms, p99 38 ms, no spinner |
-| PSS over the reel run | n/a | 495 MB, 530, 567, 574 MB then 570 MB at the end: plateaus after the players/caches fill, no growth over rounds 3-4 |
-| Release APK size | 47.93 MB | 47.98 MB (+react-native-video) |
+| Food Feed scroll up / down / up, direct to Feed (4) | 38.6 % / 2.4 % / 76.3 % (p90 20 / 25 / 77 ms, p99 28 / 32 / 85 ms) | 22.4 % / 0 % / 4.5 % (p90 18 / 18 / 23 ms, p99 19 / 19 / 26 ms) |
+| Food Feed after scrolling Home first (full `perf-scenario.sh`) | did not finish: emulator graphics hung at the Feed in 3 of 3 runs | 21.0 % / 0 % / 5.8 % (p99 19 ms) |
+| Reel viewer, 112 swipes ping-pong over 16 reels (5) | 5.6 % janky, p90 21 ms, p99 29 ms (**posters only, no video**) | 22.1 % and 24.4 % janky (2 runs), p90 23-24 ms, p99 48 ms (real video playing) |
+| PSS over the reel run | 498 MB, then 540, 565, 573, 578 MB; 575 MB at the end | 520 MB, then 549, 572, 573, 586 MB; 597 MB at the end |
+| Release APK size (arm64) | 47.93 MB | 47.98 MB (+react-native-video); 46.17 MB after removing the duplicate/unused fonts |
+
+(4) Install, skip onboarding, open Food Feed without scrolling Home, wait 45 s, then 10 swipes per pass (`perf-android.sh scroll`, 400 ms).
+Same steps and same emulator boot for both builds, one run each. In the "before" build the first reel's poster was still a dark box after
+45 s. Baseline = commit `2853b1d` (parent of the perf commit) plus only the `devRelease` cleartext manifest, without which it cannot
+reach the local API.
+(5) The viewer is opened from the Feed, then 4 rounds of 14 swipes up + 14 down. This is **not like for like**: the old viewer drew a still
+poster with a fake progress bar, the new one decodes video on the emulator. The higher jank is the price measured here and needs a check
+on a physical phone. PSS was still rising slightly at the end (about 10 MB in the last round), so a longer soak is worth doing. An earlier
+figure of 1.55 % for this row is withdrawn as unreliable: the scripted tap can land while the Feed is still flinging, and the swipes then
+scroll the Feed instead of the viewer (a run where that happened measured 0.75 %). `perf-scenario.sh` now waits before tapping.
+Home rows were re-run on 2026-12-07 and agree in direction (Home down: before 84-87 %, after 6.5 %).
 
 Notes: the first scroll after launch includes JIT/cache warm-up, so "up" numbers are noisier than "down". Emulator numbers are worse than
 a phone; the budgets above apply to devices. Cold start `am start -W` was 0.3-1.1 s in both (it measures to first activity, not first JS paint).
 The reel viewer was measured on the dev DB with only 16 reels, so the 100-reel scroll is simulated by ping-pong (players are created and
 released on each pass, which is what a long scroll does); `preloadWindow.test.ts` proves the player count is bounded for any index.
 
-Not measured / not achievable here: throttled-network runs (emulator hung repeatedly under host memory pressure, so only the scenario above
-completed), a physical device, iOS. Dark mode was checked on Food Feed (live switch, images present).
+Not measured / not achievable here: throttled-network runs (emulator hung repeatedly under host memory pressure), a physical device, iOS. Dark mode was checked on Food Feed (live switch, images present).
 
 ## Known follow-ups
 * Backend: create eager 720p renditions at upload (an on-the-fly `w_720,vc_h264` derivative took 3.7 s on first request, `no-store`).

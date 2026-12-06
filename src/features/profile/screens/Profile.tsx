@@ -69,7 +69,7 @@ const Profile = () => {
           <AppGradient colors={theme.colors.defaultColor} style={styles.hero}>
             <View style={styles.heroRow}>
               <View style={styles.avatarRing}>
-                <Avatar uri={profile?.profileImage} name={profile?.fullName} size={68} />
+                <Avatar uri={profile?.profileImage} name={profile?.fullName} size={68} style={{ backgroundColor: theme.colors.surface.base }} />
               </View>
               <View style={styles.heroText}>
                 <Text style={[theme.text.h2, styles.heroName]} numberOfLines={1}>

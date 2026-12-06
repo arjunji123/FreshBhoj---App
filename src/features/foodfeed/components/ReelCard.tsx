@@ -230,7 +230,7 @@ const ReelCard: React.FC<ReelCardProps> = ({
           <Text style={[theme.text.h4, styles.kitchenName]} numberOfLines={1}>
             {reel.kitchen.name}
           </Text>
-          {reel.kitchen.isVerified ? <VerifiedBadge /> : null}
+          {reel.kitchen.isVerified ? <VerifiedBadge onMedia /> : null}
         </Pressable>
 
         {reel.caption ? (

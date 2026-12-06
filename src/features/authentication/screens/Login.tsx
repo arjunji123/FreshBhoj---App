@@ -25,6 +25,7 @@ import { ApiError } from '@api';
 import { resolveLoginFlow } from '../utils/resolveLoginFlow';
 import { useTheme } from "@app/theme/useTheme";
 import { AppAlert } from '@components/AppAlert';
+import FocusAwareStatusBar from '@components/FocusAwareStatusBar';
 
 const Login = () => {
     const theme = useTheme();
@@ -126,6 +127,8 @@ const Login = () => {
       ) : null}
 
       {/* Top Section */}
+      {/* The top of this screen is a dark food photo in both themes. */}
+      <FocusAwareStatusBar barStyle="light-content" backgroundColor="transparent" translucent />
       <LoginTopSection />
 
       {/* Bottom Section */}

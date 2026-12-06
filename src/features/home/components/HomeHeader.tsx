@@ -27,6 +27,7 @@ import {
 } from '../home.constants';
 import type { HomeHeaderProps } from '../home.types';
 import { useTheme } from '@app/theme/useTheme';
+import { useThemeStore } from '@app/theme/themeStore';
 
 /** The header is brand-teal in both themes, so its foreground is always white. */
 const ON_BRAND = staticTheme.colors.palette.white;
@@ -47,11 +48,12 @@ const HomeHeader = ({
 }: HomeHeaderProps) => {
   const theme = useTheme();
   const styles = useMemo(() => createStyles(theme), [theme]);
+  const isDark = useThemeStore((s) => s.resolvedScheme === 'dark');
   const insets = useSafeAreaInsets();
   const location = useAuthStore((s) => s.location);
   const searchRef = useRef<View>(null);
   const [hintIndex, setHintIndex] = useState(0);
-  // Status-bar icons are white over the green wash and dark once the wash fades away.
+  // Status-bar icons are white over the green wash; once it fades they follow the page colour.
   const [collapsed, setCollapsed] = useState(false);
   useAnimatedReaction(
     () => scrollY.value > SCROLL_THRESHOLD * 0.6,
@@ -105,6 +107,11 @@ const HomeHeader = ({
     opacity: interpolate(scrollY.value, [0, SCROLL_THRESHOLD], [1, 0], Extrapolation.CLAMP),
   }));
 
+  // Without the wash the feed would scroll straight under the clock and battery icons.
+  const statusScrimStyle = useAnimatedStyle(() => ({
+    opacity: interpolate(scrollY.value, [0, SCROLL_THRESHOLD], [0, 1], Extrapolation.CLAMP),
+  }));
+
   return (
     <Animated.View
       style={[styles.shadow, containerStyle]}
@@ -113,7 +120,7 @@ const HomeHeader = ({
       }}
     >
       <FocusAwareStatusBar
-        barStyle={collapsed ? 'dark-content' : 'light-content'}
+        barStyle={collapsed && !isDark ? 'dark-content' : 'light-content'}
         backgroundColor="transparent"
         translucent
       />
@@ -132,6 +139,7 @@ const HomeHeader = ({
             style={StyleSheet.absoluteFill}
           />
         </Animated.View>
+        <Animated.View pointerEvents="none" style={[styles.statusScrim, { height: insets.top }, statusScrimStyle]} />
 
         <Animated.View style={[styles.topRow, topRowStyle]}>
           <PressableScale
@@ -228,6 +236,13 @@ const createStyles = (theme: ReturnType<typeof useTheme>) =>
       left: 0,
       right: 0,
       zIndex: 10,
+    },
+    statusScrim: {
+      position: 'absolute',
+      top: 0,
+      left: 0,
+      right: 0,
+      backgroundColor: theme.colors.surface.pageSolid,
     },
     container: {
       paddingHorizontal: theme.layout.screenPadding,

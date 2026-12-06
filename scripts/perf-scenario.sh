@@ -14,7 +14,7 @@ $ADB shell input tap 540 2225; sleep 8
 "$S" scroll "$label FoodFeed up" 10 up 400
 "$S" scroll "$label FoodFeed down" 10 down 400
 "$S" scroll "$label FoodFeed up2" 10 up 400
-$ADB shell input tap 540 1000; sleep 6
+sleep 3; $ADB shell input tap 540 1000; sleep 6   # wait out the fling first, or the tap only stops the list
 echo "--- reel viewer ping-pong"
 $ADB shell dumpsys gfxinfo freshbhoj.com.dev reset >/dev/null
 echo -n "mem start: "; "$S" mem 0 1 | tail -1

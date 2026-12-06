@@ -39,6 +39,10 @@ const LoginGateSheet = () => {
 
   const isPhoneValid = useMemo(() => phoneNumberSchema.safeParse(phoneNumber).success, [phoneNumber]);
 
+  // A new number swaps the whole navigator for profile setup, which unmounts this sheet before the
+  // `mutate` callback below can run. Without this the sheet reopens, as a guest prompt, after sign-up.
+  useEffect(() => () => useAuthGateStore.getState().close(), []);
+
   useEffect(() => {
     if (visible) {
       setStep('phone');

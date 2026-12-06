@@ -85,7 +85,8 @@ const createStyles = (theme: ReturnType<typeof useTheme>) => StyleSheet.create({
     borderRadius: theme.radius.pill,
   },
   segmentItemActive: {
-    backgroundColor: theme.colors.surface.raised,
+    // In dark mode `raised` equals the track colour, so the selected tab needs the next step up.
+    backgroundColor: theme.colors.surface.raised === theme.colors.surface.subtle ? theme.colors.borders.subtle : theme.colors.surface.raised,
     ...theme.elevation.xs,
   },
 });

@@ -58,6 +58,25 @@ describe('release / config guards', () => {
     expect(block('prod')).toBe('false');
   });
 
+  it('prodrelease uses .env.prod and the build fails closed when it is missing/unsafe', () => {
+    const g = read(path.join(ROOT, 'android/app/build.gradle'));
+    expect(g).toMatch(/prodrelease:\s*"\.env\.prod"/);
+    // dev/stage never use the prod file; prod never silently falls back to the dev file
+    expect(g).toMatch(/devrelease:\s*"\.env"/);
+    expect(g).toMatch(/stagerelease:\s*"\.env"/);
+    expect(g).toContain('GradleException');
+    expect(g).toContain('APP_ENV=prod');
+    expect(g).toMatch(/http:\\\/\\\//); // https-only API_BASE_URL check
+  });
+
+  it('a prod env template exists and is safe to commit (no secrets, https, APP_ENV=prod)', () => {
+    const tpl = read(path.join(ROOT, '.env.prod.example'));
+    expect(tpl).toMatch(/^APP_ENV=prod$/m);
+    expect(tpl).toMatch(/^API_BASE_URL=https:\/\//m);
+    expect(tpl).toMatch(/^GOOGLE_MAPS_API_KEY=$/m); // key left blank in the template
+    expect(read(path.join(ROOT, '.gitignore'))).toContain('!.env.prod.example');
+  });
+
   it('release build is signed with the release config, not debug', () => {
     const g = read(path.join(ROOT, 'android/app/build.gradle'));
     const release = g.match(/buildTypes\s*\{[\s\S]*?release\s*\{([\s\S]*?)\n\s{8}\}/)?.[1] ?? '';

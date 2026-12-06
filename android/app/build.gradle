@@ -2,20 +2,31 @@ apply plugin: "com.android.application"
 apply plugin: "org.jetbrains.kotlin.android"
 apply plugin: "com.facebook.react"
 
-// These per-flavour files (.env.dev/.env.stage/.env.prod) are gitignored and
-// meant to be created locally when those environments actually differ from
-// each other. None exist yet, and react-native-config does not fall back to
-// plain `.env` when the mapped file is missing — it silently loads an empty
-// config instead, which is why native code (e.g. the Google Maps API key
-// meta-data) couldn't find a value at all. Point every flavour at the one
-// tracked `.env` file until real per-flavour files are added.
+// Per-flavour env files (react-native-config). dev/stage use the tracked `.env`.
+// PRODUCTION uses `.env.prod` (gitignored; copy `.env.prod.example`, set the live API
+// URL and a restricted Maps key). A prod RELEASE build FAILS if `.env.prod` is missing,
+// so it can never silently ship the dev config.
+def prodEnvFile = rootProject.file("../.env.prod")
+def prodReleaseRequested = gradle.startParameter.taskNames.any { it.toLowerCase().contains("prodrelease") }
+if (prodReleaseRequested) {
+    if (!prodEnvFile.exists()) {
+        throw new GradleException("Missing .env.prod - a prod release build must not use the dev .env. Copy .env.prod.example to .env.prod and fill it in.")
+    }
+    def prodEnvText = prodEnvFile.text
+    if (!(prodEnvText =~ /(?m)^APP_ENV=prod\s*$/)) {
+        throw new GradleException(".env.prod must contain APP_ENV=prod")
+    }
+    if (prodEnvText =~ /(?m)^API_BASE_URL=.*(localhost|10\.0\.2\.2|127\.0\.0\.1|http:\/\/)/) {
+        throw new GradleException(".env.prod API_BASE_URL must be the https production URL (found a local/http address)")
+    }
+}
 project.ext.envConfigFiles = [
     devdebug: ".env",
     devrelease: ".env",
     stagedebug: ".env",
     stagerelease: ".env",
     proddebug: ".env",
-    prodrelease: ".env",
+    prodrelease: ".env.prod",
 ]
 
 apply from: project(':react-native-config').projectDir.getPath() + "/dotenv.gradle"

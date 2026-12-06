@@ -21,7 +21,8 @@ import { phoneNumberSchema } from '../auth.types';
 import { useAuthStore } from '../store/authStore';
 import { useSendOtp } from '../hooks/useAuth';
 import { useSendKitchenOtp } from '@features/kitchenPartner/hooks/useKitchenAuth';
-import { authApi, ApiError } from '@api';
+import { ApiError } from '@api';
+import { resolveLoginFlow } from '../utils/resolveLoginFlow';
 import { useTheme } from "@app/theme/useTheme";
 import { AppAlert } from '@components/AppAlert';
 
@@ -90,27 +91,18 @@ const Login = () => {
     try {
       // A number can be both a customer and a kitchen — ask which one to sign in as.
       // Neither registered yet → continue as a new customer (same as before).
-      let isUser = false;
-      let isKitchen = false;
-      let isBlocked = false;
-      try {
-        ({ isUser, isKitchen, isBlocked } = await authApi.identify(phoneNumber));
-      } catch (identifyError) {
-        // Older backend without /auth/identify: fall back to the single-account lookup.
-        if (!(identifyError instanceof ApiError) || identifyError.statusCode !== 404) throw identifyError;
-        isKitchen = (await authApi.accountType(phoneNumber)).accountType === 'KITCHEN';
-      }
-      if (isBlocked && !(isUser && isKitchen)) {
+      const flow = await resolveLoginFlow(phoneNumber);
+      if (flow.kind === 'blocked') {
         // Banned customer / suspended kitchen: stop before sending an OTP that could never log in.
         setErrorMessage('This account has been suspended. Please contact FreshBhoj support for help.');
-      } else if (isUser && isKitchen) {
+      } else if (flow.kind === 'choose') {
         AppAlert.alert('Sign in as', 'This number has both a customer and a kitchen account.', [
           { text: 'Customer', onPress: () => sendFor('CUSTOMER') },
           { text: 'Kitchen', onPress: () => sendFor('KITCHEN') },
           { text: 'Cancel', style: 'cancel' },
         ]);
       } else {
-        sendFor(isKitchen ? 'KITCHEN' : 'CUSTOMER');
+        sendFor(flow.accountType);
       }
     } catch (error) {
       setErrorMessage(friendlyApiError(error, 'We could not send the code. Please try again.'));

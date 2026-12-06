@@ -1,5 +1,6 @@
 module.exports = {
   preset: 'react-native',
+  testPathIgnorePatterns: ['/node_modules/', '<rootDir>/__tests__/helpers/'],
   setupFiles: ['<rootDir>/jest.setup.js'],
   // These ship untranspiled ESM/Flow and must go through Babel.
   transformIgnorePatterns: [

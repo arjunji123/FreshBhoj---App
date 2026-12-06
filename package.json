@@ -14,7 +14,10 @@
     "ios": "react-native run-ios",
     "lint": "eslint .",
     "start": "react-native start",
-    "test": "jest"
+    "test": "jest",
+    "test:contract": "node scripts/contract-test.mjs",
+    "test:ci": "tsc --noEmit && eslint . --max-warnings=100 && jest",
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "@react-native-community/blur": "^4.4.1",

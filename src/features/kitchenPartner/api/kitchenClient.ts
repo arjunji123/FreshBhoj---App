@@ -175,7 +175,7 @@ async function executeRequest<T>(path: string, options: RequestOptions, isRetry 
     if (accessToken) {
       kitchenTokenStore.clear();
       const reason = [serverMessage, lastRefreshRejectionMessage].find(
-        (m) => typeof m === 'string' && /suspend|deactivat|no longer active|blocked/i.test(m),
+        (m) => typeof m === 'string' && /suspend|deactivat|no longer active|banned|blocked/i.test(m),
       );
       onKitchenSessionExpired?.(reason);
     }

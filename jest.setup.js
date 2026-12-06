@@ -74,3 +74,5 @@ jest.mock('react-native-image-picker', () => ({ launchImageLibrary: jest.fn(), l
 jest.mock('react-native-keychain', () => ({}));
 jest.mock('@react-native-community/blur', () => ({ BlurView: 'BlurView' }));
 jest.mock('@react-native-community/slider', () => ({ __esModule: true, default: 'Slider' }));
+
+jest.mock('react-native-gifted-charts', () => ({ LineChart: 'LineChart', BarChart: 'BarChart', PieChart: 'PieChart' }));

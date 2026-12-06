@@ -1,6 +1,7 @@
 import { AppAlert } from '@components/AppAlert';
 import React, { useMemo, useRef, useState } from 'react';
-import { FlatList, Image, RefreshControl, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import OptimizedImage from '@components/OptimizedImage';
+import { FlatList, RefreshControl, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { launchImageLibrary } from 'react-native-image-picker';
 import { Camera, Eye, Heart, Pencil, Share2, ShoppingBag, Trash2, Video, X } from 'lucide-react-native';
 import { useTheme } from '@app/theme/useTheme';
@@ -203,7 +204,7 @@ const KitchenStories = () => {
           renderItem={({ item }) => (
             <Card style={styles.storyCard} padding="sm">
               <View>
-                <Image source={{ uri: item.thumbnailUrl ?? item.mediaUrl }} style={styles.storyThumb} />
+                <OptimizedImage uri={item.thumbnailUrl ?? item.mediaUrl} style={styles.storyThumb} />
                 <Badge label={timeLeft(item.expiresAt)} tone="neutral" size="sm" style={styles.expiryBadge} />
                 {item.mediaType === 'VIDEO' ? (
                   <View style={styles.videoMark}>
@@ -293,7 +294,7 @@ const KitchenStories = () => {
                   <Video size={24} color={theme.colors.palette.white} />
                 </View>
               ) : (
-                <Image source={{ uri: pickedAsset.uri }} style={styles.preview} accessibilityLabel="Story preview" />
+                <OptimizedImage uri={pickedAsset.uri} style={styles.preview} accessibilityLabel="Story preview" />
               )}
               <TouchableOpacity
                 onPress={() => setPickedAsset(null)}

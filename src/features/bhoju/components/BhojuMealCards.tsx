@@ -1,5 +1,6 @@
 import React, { useMemo } from 'react';
-import { Image, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import OptimizedImage from '@components/OptimizedImage';
+import { Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { Flame, Beef, Utensils } from 'lucide-react-native';
 import { useNavigation } from '@react-navigation/native';
 import type { BhojuMealCard } from '@api/endpoints/bhoju.api';
@@ -45,7 +46,7 @@ const BhojuMealCards = ({ meals }: Props) => {
         >
           <View style={styles.imageWrap}>
             {m.imageUrl ? (
-              <Image source={{ uri: m.imageUrl }} style={styles.image} />
+              <OptimizedImage uri={m.imageUrl} style={styles.image} width={72} height={72} />
             ) : (
               <View style={[styles.image, styles.placeholder]}>
                 <Utensils size={26} color={theme.colors.text.brand} strokeWidth={2} />

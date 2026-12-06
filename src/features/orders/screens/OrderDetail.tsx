@@ -1,6 +1,7 @@
 import { AppAlert } from '@components/AppAlert';
 import React, { useMemo, useState } from 'react';
-import { Image, Linking, ScrollView, StyleSheet, View } from 'react-native';
+import OptimizedImage from '@components/OptimizedImage';
+import { Linking, ScrollView, StyleSheet, View } from 'react-native';
 import { useNavigation, useRoute, type RouteProp } from '@react-navigation/native';
 import { FileText, MapPin, MessageSquare, RotateCcw } from 'lucide-react-native';
 import { formatCurrency, formatDateTime } from '@utils/format';
@@ -142,7 +143,7 @@ const OrderDetail = () => {
               {index > 0 ? <Divider spacing={theme.spacing.sm} /> : null}
               <View style={styles.itemRow}>
                 {item.image ? (
-                  <Image source={{ uri: item.image }} style={styles.itemImage} />
+                  <OptimizedImage uri={item.image} style={styles.itemImage} />
                 ) : (
                   <View style={[styles.itemImage, styles.itemImageFallback]} />
                 )}

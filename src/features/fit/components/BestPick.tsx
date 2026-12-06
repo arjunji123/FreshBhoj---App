@@ -1,5 +1,6 @@
 import React, { useMemo } from 'react';
-import { Image, StyleSheet, View } from 'react-native';
+import OptimizedImage from '@components/OptimizedImage';
+import { StyleSheet, View } from 'react-native';
 import PressableScale from '@animations/PressableScale';
 import AddToCartControl from '@components/AddToCartControl';
 import { NutritionBadgeRow, Text } from '@components/ui';
@@ -48,7 +49,7 @@ const BestPick: React.FC<BestPickProps> = ({ meal, targets, inCart, quantity, on
     <PressableScale onPress={onPress} scaleTo={0.98} haptic={false} accessibilityRole="button" accessibilityLabel={meal.name} style={styles.card}>
       <View style={styles.row}>
         {meal.image ? (
-          <Image source={{ uri: meal.image }} style={styles.image} resizeMode="cover" />
+          <OptimizedImage uri={meal.image} style={styles.image} resizeMode="cover" />
         ) : (
           <View style={styles.image} />
         )}

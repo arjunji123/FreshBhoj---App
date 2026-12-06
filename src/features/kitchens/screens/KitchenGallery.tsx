@@ -1,8 +1,8 @@
 import React, { useRef, useState, useMemo } from 'react';
+import OptimizedImage from '@components/OptimizedImage';
 import {
   Dimensions,
   FlatList,
-  Image,
   Pressable,
   StyleSheet,
   Text,
@@ -67,7 +67,7 @@ const KitchenGallery = () => {
         }
         renderItem={({ item }) => (
           <View style={styles.page}>
-            <Image source={{ uri: item.url }} style={styles.image} resizeMode="contain" />
+            <OptimizedImage uri={item.url} style={styles.image} width={SCREEN_WIDTH} fit="limit" resizeMode="contain" />
             {item.type === 'VIDEO' ? (
               <View style={styles.playOverlay}>
                 <Play

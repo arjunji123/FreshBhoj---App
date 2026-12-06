@@ -1,9 +1,9 @@
 import React, { useMemo } from 'react';
+import OptimizedImage from '@components/OptimizedImage';
 import {
   View,
   Text,
   StyleSheet,
-  Image,
   TouchableOpacity,
   Dimensions,
 } from 'react-native';
@@ -43,7 +43,7 @@ const FoodCard = ({item, onFavoritePress, onAddPress}: FoodCardProps) => {
     <View style={styles.card}>
       {/* Image Section */}
       <View style={styles.imageContainer}>
-        <Image source={{uri: item.image}} style={styles.cardImage} />
+        <OptimizedImage uri={item.image} style={styles.cardImage} width={CARD_WIDTH} height={130} />
         <TouchableOpacity
           style={styles.favoriteButton}
           activeOpacity={0.7}

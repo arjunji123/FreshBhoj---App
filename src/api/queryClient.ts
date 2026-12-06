@@ -1,4 +1,5 @@
-import { QueryClient } from '@tanstack/react-query';
+import { AppState } from 'react-native';
+import { focusManager, QueryClient } from '@tanstack/react-query';
 import { ApiError } from './client';
 
 /**
@@ -27,4 +28,12 @@ export const queryClient = new QueryClient({
       retry: false,
     },
   },
+});
+
+// React Query only knows "focused" on the web. Without this, every refetchInterval (orders, chat,
+// notifications, the partner dashboards) keeps polling while the app is in the background, burning
+// battery and data. Wire it to AppState so polling pauses in the background and refetches on return.
+focusManager.setEventListener((handleFocus) => {
+  const sub = AppState.addEventListener('change', (state) => handleFocus(state === 'active'));
+  return () => sub.remove();
 });

@@ -1,6 +1,7 @@
 import { AppAlert } from '@components/AppAlert';
 import React, { useEffect, useState, useMemo } from 'react';
-import { Image, RefreshControl, ScrollView, Share, StyleSheet, Switch, Text, TouchableOpacity, View } from 'react-native';
+import OptimizedImage from '@components/OptimizedImage';
+import { RefreshControl, ScrollView, Share, StyleSheet, Switch, Text, TouchableOpacity, View } from 'react-native';
 import { launchImageLibrary } from 'react-native-image-picker';
 import { useNavigation } from '@react-navigation/native';
 import { Camera, Clock, Crown, HelpCircle, LogOut, MessageSquare, Mail, MapPin, Phone, Plus, Share2, ShieldCheck, Star, Trash2, X } from 'lucide-react-native';
@@ -82,7 +83,7 @@ const KitchenProfile = () => {
         ) : (
           <Card style={styles.card}>
             <View style={styles.nameRow}>
-              {profile.data.logoUrl ? <Image source={{ uri: profile.data.logoUrl }} style={styles.logo} accessibilityLabel="Kitchen logo" /> : null}
+              {profile.data.logoUrl ? <OptimizedImage uri={profile.data.logoUrl} style={styles.logo} accessibilityLabel="Kitchen logo" /> : null}
               <Text style={styles.kitchenName} numberOfLines={2}>
                 {profile.data.name}
               </Text>
@@ -383,7 +384,7 @@ function KitchenDetailsCard({
         accessibilityLabel="Change kitchen logo"
       >
         {profile.logoUrl ? (
-          <Image source={{ uri: profile.logoUrl }} style={styles.logoLarge} />
+          <OptimizedImage uri={profile.logoUrl} style={styles.logoLarge} />
         ) : (
           <View style={[styles.logoLarge, styles.logoPlaceholder]}>
             <Camera size={20} color={theme.colors.brand.primary} />

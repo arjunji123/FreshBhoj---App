@@ -33,10 +33,13 @@ export function useCuisines() {
  * customer only ever sees Jaipur kitchens. Refetched fairly often since
  * stories are 24-hour ephemeral content.
  */
+// The backend caps the rail at 30 kitchens by default; ask for up to 60 so a busy city's rail is complete.
+const STORY_RAIL_LIMIT = 60;
+
 export function useKitchenStories(city?: string) {
   return useQuery({
-    queryKey: qk.stories.feed(city),
-    queryFn: () => storiesApi.feed(city),
+    queryKey: qk.stories.feed(city, STORY_RAIL_LIMIT),
+    queryFn: () => storiesApi.feed(city, STORY_RAIL_LIMIT),
     staleTime: 60_000,
   });
 }

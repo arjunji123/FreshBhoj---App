@@ -1,6 +1,7 @@
 import Loader from '@components/ui/Loader';
 import React, { useEffect, useState, useMemo } from 'react';
-import { FlatList, Image, Pressable, StyleSheet, View } from 'react-native';
+import OptimizedImage from '@components/OptimizedImage';
+import { FlatList, Pressable, StyleSheet, View } from 'react-native';
 import { Check } from 'lucide-react-native';
 import { ApiError } from '@api';
 import type { MealSortBy } from '@api/endpoints/meals.api';
@@ -154,7 +155,7 @@ const MealRow: React.FC<{ meal: MealCard; selected: boolean; onPress: () => void
         style={[styles.row, selected ? styles.rowSelected : null]}
       >
         {meal.image ? (
-          <Image source={{ uri: meal.image }} style={styles.rowImage} resizeMode="cover" />
+          <OptimizedImage uri={meal.image} style={styles.rowImage} resizeMode="cover" />
         ) : (
           <View style={[styles.rowImage, styles.rowImageFallback]} />
         )}

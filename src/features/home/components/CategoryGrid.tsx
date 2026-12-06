@@ -1,5 +1,6 @@
 import React, { useMemo } from 'react';
-import { Image, StyleSheet, Text, View } from 'react-native';
+import OptimizedImage from '@components/OptimizedImage';
+import { StyleSheet, Text, View } from 'react-native';
 import { Skeleton } from '@components/ui';
 import PressableScale from '@animations/PressableScale';
 import type { MealCategory } from '@api/types';
@@ -50,7 +51,7 @@ const CategoryGrid: React.FC<CategoryGridProps> = ({ categories, activeSlug, onS
           >
             <View style={styles.iconWrap}>
               {category.iconUrl ? (
-                <Image source={{ uri: category.iconUrl }} style={styles.icon} resizeMode="cover" />
+                <OptimizedImage uri={category.iconUrl} style={styles.icon} width={96} height={96} resizeMode="cover" />
               ) : (
                 <Text style={[{ color: theme.colors.text.primary }, styles.emoji]}>{CATEGORY_EMOJI[category.slug] ?? '🍽️'}</Text>
               )}

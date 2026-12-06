@@ -75,7 +75,7 @@ export const qk = {
     pending: ['reviews', 'pending'] as const,
   },
   stories: {
-    feed: (city?: string) => ['stories', 'feed', city ?? ''] as const,
+    feed: (city?: string, limit?: number) => ['stories', 'feed', city ?? '', limit ?? 0] as const,
     forKitchen: (kitchenId: string) => ['stories', 'kitchen', kitchenId] as const,
   },
   support: {

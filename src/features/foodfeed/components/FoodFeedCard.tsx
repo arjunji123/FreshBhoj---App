@@ -1,6 +1,8 @@
-import React, { useMemo } from 'react';
+import React, { memo, useCallback, useMemo } from 'react';
+import { reelPosterUri } from '../reelPoster';
+import OptimizedImage from '@components/OptimizedImage';
 import LikeHeart from '@components/ui/LikeHeart';
-import { Dimensions, Image, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Dimensions, Pressable, StyleSheet, Text, View } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import { ChevronRight, Play, Share2, Volume2, VolumeX } from 'lucide-react-native';
 import { FoodTypeDot, VerifiedBadge } from '@components/ui';
@@ -11,6 +13,8 @@ import { useTheme } from "@app/theme/useTheme";
 import { neutral } from '@app/theme/palette';
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
+const MEDIA_WIDTH = SCREEN_WIDTH - 40;
+const MEDIA_HEIGHT = Math.round(MEDIA_WIDTH * 1.2);
 
 const FOOD_TYPE_LABEL: Record<string, string> = {
   VEG: 'Veg',
@@ -23,13 +27,13 @@ interface FoodFeedCardProps {
   reel: Reel;
   muted: boolean;
   onToggleMute: () => void;
-  onPress: () => void;
-  onLike: () => void;
-  onShare: () => void;
-  onAddToCart: () => void;
-  onOpenKitchen?: () => void;
+  onPress: (reel: Reel) => void;
+  onLike: (reel: Reel) => void;
+  onShare: (reel: Reel) => void;
+  onAddToCart: (reel: Reel) => void;
+  onOpenKitchen?: (reel: Reel) => void;
   quantity?: number;
-  onChangeQuantity?: (next: number) => void;
+  onChangeQuantity?: (mealId: string, next: number) => void;
 }
 
 /**
@@ -53,16 +57,24 @@ const FoodFeedCard: React.FC<FoodFeedCardProps> = ({
     const theme = useTheme();
     const styles = useMemo(() => createStyles(theme), [theme]);
   const title = reel.meal?.name ?? reel.caption ?? reel.kitchen.name;
+  const handlePress = useCallback(() => onPress(reel), [onPress, reel]);
+  const handleLike = useCallback(() => onLike(reel), [onLike, reel]);
+  const handleShare = useCallback(() => onShare(reel), [onShare, reel]);
+  const handleAdd = useCallback(() => onAddToCart(reel), [onAddToCart, reel]);
+  const handleKitchen = useCallback(() => onOpenKitchen?.(reel), [onOpenKitchen, reel]);
+  const handleQty = useCallback((next: number) => reel.meal && onChangeQuantity?.(reel.meal.id, next), [onChangeQuantity, reel.meal]);
 
   return (
     <View style={styles.wrapper}>
-      <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={`Open ${title}`}>
+      <Pressable onPress={handlePress} accessibilityRole="button" accessibilityLabel={`Open ${title}`}>
         <View style={styles.media}>
-          {reel.thumbnailUrl ? (
-            <Image source={{ uri: reel.thumbnailUrl }} style={StyleSheet.absoluteFillObject} resizeMode="cover" />
-          ) : (
-            <View style={[StyleSheet.absoluteFillObject, styles.fallback]} />
-          )}
+          <OptimizedImage
+              uri={reelPosterUri(reel, MEDIA_WIDTH, MEDIA_HEIGHT)}
+              style={StyleSheet.absoluteFillObject}
+              width={MEDIA_WIDTH}
+              height={MEDIA_HEIGHT}
+              resizeMode="cover"
+            />
 
           <LinearGradient
             colors={['rgba(8,20,16,0.45)', 'transparent', 'transparent', 'rgba(8,20,16,0.88)']}
@@ -77,7 +89,7 @@ const FoodFeedCard: React.FC<FoodFeedCardProps> = ({
           {/* who posted it */}
           <View style={styles.kitchenPill}>
             {reel.kitchen.logoUrl ? (
-              <Image source={{ uri: reel.kitchen.logoUrl }} style={styles.kitchenAvatar} />
+              <OptimizedImage uri={reel.kitchen.logoThumbUrl ?? reel.kitchen.logoUrl} style={styles.kitchenAvatar} />
             ) : (
               <View style={[styles.kitchenAvatar, styles.kitchenAvatarFallback]}>
                 <Text style={styles.kitchenInitial}>{reel.kitchen.name.charAt(0).toUpperCase()}</Text>
@@ -132,12 +144,12 @@ const FoodFeedCard: React.FC<FoodFeedCardProps> = ({
       </Pressable>
 
       <View style={styles.footer}>
-        <Pressable onPress={onLike} hitSlop={theme.layout.hitSlop} style={styles.statButton} accessibilityRole="button" accessibilityLabel={reel.isLiked ? 'Unlike' : 'Like'}>
+        <Pressable onPress={handleLike} hitSlop={theme.layout.hitSlop} style={styles.statButton} accessibilityRole="button" accessibilityLabel={reel.isLiked ? 'Unlike' : 'Like'}>
           <LikeHeart size={18} itemKey={reel.id} liked={reel.isLiked} color={theme.colors.text.secondary} likedColor={theme.colors.primary[600]} />
           {reel.stats.hideLikeCount ? null : <Text style={styles.statText}>{reel.stats.likesLabel}</Text>}
         </Pressable>
 
-        <Pressable onPress={onShare} hitSlop={theme.layout.hitSlop} style={styles.statButton} accessibilityRole="button" accessibilityLabel="Share">
+        <Pressable onPress={handleShare} hitSlop={theme.layout.hitSlop} style={styles.statButton} accessibilityRole="button" accessibilityLabel="Share">
           <Share2 size={17} color={theme.colors.text.secondary} strokeWidth={2.2} />
           <Text style={styles.statText}>{reel.stats.shares}</Text>
         </Pressable>
@@ -147,14 +159,14 @@ const FoodFeedCard: React.FC<FoodFeedCardProps> = ({
         {reel.meal ? (
           <AddToCartControl
             quantity={onChangeQuantity ? quantity : 0}
-            onAdd={onAddToCart}
-            onChangeQuantity={onChangeQuantity ?? (() => {})}
+            onAdd={handleAdd}
+            onChangeQuantity={handleQty}
             disabled={!reel.meal.isAvailable}
             variant="pill"
           />
         ) : onOpenKitchen ? (
           // Not every reel is tied to a dish — those get a way into the kitchen instead of an empty footer.
-          <Pressable onPress={onOpenKitchen} accessibilityRole="button" accessibilityLabel={`View ${reel.kitchen.name}`} style={styles.kitchenButton}>
+          <Pressable onPress={handleKitchen} accessibilityRole="button" accessibilityLabel={`View ${reel.kitchen.name}`} style={styles.kitchenButton}>
             <Text style={[theme.text.label, styles.kitchenButtonText]}>View kitchen</Text>
             <ChevronRight size={14} color={theme.colors.text.brand} strokeWidth={2.4} />
           </Pressable>
@@ -164,7 +176,7 @@ const FoodFeedCard: React.FC<FoodFeedCardProps> = ({
   );
 };
 
-export default FoodFeedCard;
+export default memo(FoodFeedCard);
 
 const createStyles = (theme: ReturnType<typeof useTheme>) => StyleSheet.create({
   // Cards float inside the screen gutter with rounded corners instead of

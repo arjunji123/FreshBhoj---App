@@ -1,5 +1,6 @@
 import React, { useRef, useState, useMemo } from 'react';
-import { FlatList, Image, StyleSheet, View, useWindowDimensions } from 'react-native';
+import OptimizedImage from '@components/OptimizedImage';
+import { FlatList, StyleSheet, View, useWindowDimensions } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import { useTheme } from "@app/theme/useTheme";
 
@@ -34,7 +35,7 @@ const MealHero: React.FC<MealHeroProps> = ({ images }) => {
         }
         renderItem={({ item }) =>
           item ? (
-            <Image source={{ uri: item }} style={styles.image} resizeMode="cover" />
+            <OptimizedImage uri={item} style={styles.image} width={width} height={height} resizeMode="cover" />
           ) : (
             <View style={[styles.image, styles.fallback]} />
           )

@@ -1,6 +1,7 @@
 import React, { useMemo, useRef, useState } from 'react';
+import OptimizedImage from '@components/OptimizedImage';
 import LikeHeart from '@components/ui/LikeHeart';
-import { Image, Modal, Pressable, ScrollView, Share, StyleSheet, Text, View } from 'react-native';
+import { Modal, Pressable, ScrollView, Share, StyleSheet, Text, View, Dimensions } from 'react-native';
 import Animated, {
   Easing,
   useAnimatedStyle,
@@ -207,9 +208,11 @@ const KitchenProfile = () => {
         {/* ── Cover ─────────────────────────────────────────────────── */}
         <View style={styles.cover}>
           {kitchen.coverImage ? (
-            <Image
-              source={{ uri: kitchen.coverImage }}
+            <OptimizedImage
+              uri={kitchen.coverImage}
               style={StyleSheet.absoluteFillObject}
+              width={Dimensions.get('window').width}
+              height={200}
               resizeMode="cover"
             />
           ) : null}
@@ -238,7 +241,7 @@ const KitchenProfile = () => {
         <Animated.View entering={enterRise(0)} style={styles.identity}>
           <View style={styles.logoWrap}>
             {kitchen.logoUrl ? (
-              <Image source={{ uri: kitchen.logoUrl }} style={styles.logo} resizeMode="cover" />
+              <OptimizedImage uri={kitchen.logoUrl} style={styles.logo} resizeMode="cover" />
             ) : (
               <View style={[styles.logo, styles.logoFallback]} />
             )}

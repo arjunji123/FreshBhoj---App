@@ -1,5 +1,6 @@
 import React, { useMemo } from 'react';
-import { Image, ImageStyle, StyleProp, StyleSheet, Text, View, ViewStyle } from 'react-native';
+import OptimizedImage from '@components/OptimizedImage';
+import { ImageStyle, StyleProp, StyleSheet, Text, View, ViewStyle } from 'react-native';
 import { getInitials } from '@utils/format';
 import { useTheme } from "@app/theme/useTheme";
 
@@ -17,7 +18,7 @@ const Avatar: React.FC<AvatarProps> = ({ uri, name, size = 44, style }) => {
   const dimension = { width: size, height: size, borderRadius: size / 2 };
 
   if (uri) {
-    return <Image source={{ uri }} style={[dimension, styles.image, style as StyleProp<ImageStyle>]} />;
+    return <OptimizedImage uri={uri} style={[dimension, styles.image, style as StyleProp<ImageStyle>]} />;
   }
 
   return (

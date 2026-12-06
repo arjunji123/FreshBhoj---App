@@ -1,6 +1,7 @@
 import React, { useMemo } from 'react';
+import OptimizedImage from '@components/OptimizedImage';
 import LikeHeart from '@components/ui/LikeHeart';
-import { Dimensions, Image, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Dimensions, Pressable, StyleSheet, Text, View } from 'react-native';
 import { MapPin } from 'lucide-react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import PressableScale from '@animations/PressableScale';
@@ -57,7 +58,7 @@ const NearbyMealTile: React.FC<NearbyMealTileProps> = ({
     >
       <View style={styles.imageContainer}>
         {meal.image ? (
-          <Image source={{ uri: meal.image }} style={styles.image} resizeMode="cover" />
+          <OptimizedImage uri={meal.image} style={styles.image} width={CARD_WIDTH} height={128} resizeMode="cover" />
         ) : (
           <View style={[styles.image, styles.imageFallback]} />
         )}

@@ -1,5 +1,6 @@
-import React, { useMemo, useState } from 'react';
-import { Image, ScrollView, StyleSheet, Text, View } from 'react-native';
+import React, { useMemo } from 'react';
+import OptimizedImage from '@components/OptimizedImage';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import AppGradient from '@components/AppGradient';
 import PressableScale from '@animations/PressableScale';
 import HomeSectionHeader from './HomeSectionHeader';
@@ -49,7 +50,7 @@ const KitchenStoriesRail: React.FC<KitchenStoriesRailProps> = ({ groups, onPress
       >
       {groups.map((group) => {
         // Just the picture, Instagram-style: the kitchen's own photo, else its latest story frame.
-        const uri = group.kitchen.logoUrl || group.coverImage;
+        const uri = group.kitchen.logoThumbUrl || group.kitchen.logoUrl || group.coverImage;
         const avatar = <StoryAvatar uri={uri} name={group.kitchen.name} styles={styles} />;
 
         return (
@@ -96,15 +97,12 @@ const StoryAvatar: React.FC<{ uri: string | null | undefined; name: string; styl
   name,
   styles,
 }) => {
-  const [failed, setFailed] = useState(false);
-  if (uri && !failed) {
-    return <Image source={{ uri }} style={styles.avatar} onError={() => setFailed(true)} />;
-  }
-  return (
+  const initial = (
     <View style={[styles.avatar, styles.avatarFallback]}>
       <Text style={styles.avatarInitial}>{name.trim().charAt(0).toUpperCase() || 'K'}</Text>
     </View>
   );
+  return <OptimizedImage uri={uri} style={styles.avatar} width={68} height={68} fallback={initial} />;
 };
 
 export default KitchenStoriesRail;

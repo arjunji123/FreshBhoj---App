@@ -1,6 +1,7 @@
 import { AppAlert } from '@components/AppAlert';
 import React, { useMemo } from 'react';
-import { Image, Linking, ScrollView, Share, StyleSheet, View } from 'react-native';
+import OptimizedImage from '@components/OptimizedImage';
+import { Linking, ScrollView, Share, StyleSheet, View } from 'react-native';
 import PressableScale from '@animations/PressableScale';
 import { useNavigation, useRoute, type RouteProp } from '@react-navigation/native';
 import {
@@ -182,7 +183,7 @@ const OrderTracking = () => {
         <View style={styles.card}>
           <View style={styles.personRow}>
             {tracking.kitchen.logoUrl ? (
-              <Image source={{ uri: tracking.kitchen.logoUrl }} style={styles.avatar} />
+              <OptimizedImage uri={tracking.kitchen.logoUrl} style={styles.avatar} />
             ) : (
               <View style={[styles.avatar, styles.avatarFallback]}>
                 <Store size={20} color={theme.colors.text.brand} strokeWidth={2.2} />

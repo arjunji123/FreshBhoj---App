@@ -1,4 +1,5 @@
 import React, { useCallback, useMemo, useRef, useState } from 'react';
+import { useWarmHomeImages } from '../hooks/useWarmHomeImages';
 import { NativeScrollEvent, NativeSyntheticEvent, RefreshControl, StyleSheet, View } from 'react-native';
 import { useQueryClient } from '@tanstack/react-query';
 import { useIsFocused, useNavigation } from '@react-navigation/native';
@@ -79,6 +80,7 @@ const Home = () => {
     const all = storiesQuery.data ?? [];
     return [...all.filter((g) => g.hasUnseen), ...all.filter((g) => !g.hasUnseen)];
   }, [storiesQuery.data]);
+  useWarmHomeImages(homeQuery.data, storyGroups, cuisinesQuery.data);
   const { data: unreadNotifications } = useUnreadNotificationCount();
   const toggleFavorite = useToggleFavorite();
   const { addToCart, conflictDialog } = useAddToCartFlow();

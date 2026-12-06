@@ -1,6 +1,7 @@
 import { AppAlert } from '@components/AppAlert';
 import React, { useEffect, useRef, useState, useMemo } from 'react';
-import { Image, ScrollView, StyleSheet, Switch, Text, TouchableOpacity, View } from 'react-native';
+import OptimizedImage from '@components/OptimizedImage';
+import { ScrollView, StyleSheet, Switch, Text, TouchableOpacity, View } from 'react-native';
 import { launchImageLibrary } from 'react-native-image-picker';
 import { Plus, Sparkles, Trash2, X } from 'lucide-react-native';
 import { useNavigation, useRoute } from '@react-navigation/native';
@@ -311,7 +312,7 @@ const KitchenMealForm = () => {
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.photoStrip}>
             {images.map((uri, index) => (
               <View key={`${uri}-${index}`} style={styles.photoThumbWrap}>
-                <Image source={{ uri }} style={styles.photoThumb} />
+                <OptimizedImage uri={uri} style={styles.photoThumb} />
                 <TouchableOpacity
                   onPress={() => setImages((prev) => prev.filter((_, i) => i !== index))}
                   style={styles.photoRemove}

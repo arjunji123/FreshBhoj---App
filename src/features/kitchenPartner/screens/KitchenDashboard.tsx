@@ -1,6 +1,7 @@
 import { AppAlert } from '@components/AppAlert';
 import React, { useCallback, useMemo } from 'react';
-import { Image, Pressable, RefreshControl, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
+import OptimizedImage from '@components/OptimizedImage';
+import { Pressable, RefreshControl, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
 import {
   BadgeCheck,
   Bell,
@@ -396,7 +397,7 @@ const KitchenDashboard = () => {
               {activeStories.slice(0, 6).map((story) => (
                 <View key={story.id} style={styles.storyCell}>
                   {story.thumbnailUrl || story.mediaType === 'IMAGE' ? (
-                    <Image source={{ uri: story.thumbnailUrl ?? story.mediaUrl }} style={styles.storyThumb} accessibilityLabel="Story thumbnail" />
+                    <OptimizedImage uri={story.thumbnailUrl ?? story.mediaUrl} style={styles.storyThumb} accessibilityLabel="Story thumbnail" />
                   ) : (
                     <View style={[styles.storyThumb, styles.storyThumbFallback]}>
                       <Camera size={18} color={theme.colors.text.tertiary} />

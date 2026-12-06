@@ -1,5 +1,6 @@
 import React, { useMemo } from 'react';
-import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import OptimizedImage from '@components/OptimizedImage';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { MessageCircle, ThumbsUp } from 'lucide-react-native';
 import { formatRelativeTime } from '@utils/format';
 import { Avatar, Badge } from '@components/ui';
@@ -60,7 +61,7 @@ const ReviewCard: React.FC<ReviewCardProps> = ({ review, onHelpful }) => {
         contentContainerStyle={styles.photoRow}
       >
         {review.photos.map((photo) => (
-          <Image key={photo} source={{ uri: photo }} style={styles.photo} resizeMode="cover" />
+          <OptimizedImage uri={photo} style={styles.photo} resizeMode="cover" />
         ))}
       </ScrollView>
     ) : null}

@@ -22,6 +22,8 @@ export type MealSortBy =
 
 export interface MealListParams {
   page?: number;
+  /** Keyset cursor from `meta.nextCursor`; wins over `page` on servers that support it. */
+  cursor?: string;
   limit?: number;
   q?: string;
   goalTags?: GoalTag[];

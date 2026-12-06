@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { FlatList, Pressable, RefreshControl, Share, StyleSheet, Text, TextInput, View } from 'react-native';
+import { FlatList, type ListRenderItemInfo, Pressable, RefreshControl, Share, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AlertCircle, ChevronLeft, Clapperboard, Search, X } from 'lucide-react-native';
@@ -21,6 +21,9 @@ import {
   useSavedReels,
   useToggleReelLike,
 } from '../hooks/useReels';
+import { prefetchImages } from '@utils/imagePrefetch';
+import { reelPosterUri } from '../reelPoster';
+import { SCREEN_WIDTH } from '@utils/screen';
 import { useTheme } from "@app/theme/useTheme";
 
 /**
@@ -31,6 +34,14 @@ import { useTheme } from "@app/theme/useTheme";
  * while tapping a card commits to watching it full-screen and continuing from
  * there — the split Instagram's own feed vs. Reels tab makes for the same reason.
  */
+const MEDIA_WIDTH = SCREEN_WIDTH - 40;
+const MEDIA_HEIGHT = Math.round(MEDIA_WIDTH * 1.2);
+const posterSource = (r: Reel) => ({
+  uri: reelPosterUri(r, MEDIA_WIDTH, MEDIA_HEIGHT),
+  width: MEDIA_WIDTH,
+  height: MEDIA_HEIGHT,
+});
+
 const FoodFeed = () => {
     const theme = useTheme();
     const styles = useMemo(() => createStyles(theme), [theme]);
@@ -78,12 +89,7 @@ const FoodFeed = () => {
       }
     : feedQuery;
 
-  const viewabilityConfig = useRef({ itemVisiblePercentThreshold: 60 }).current;
-  const onViewableItemsChanged = useRef(
-    ({ viewableItems }: { viewableItems: Array<{ item: Reel }> }) => {
-      viewableItems.forEach(({ item }) => recordReelView(item.id));
-    },
-  ).current;
+  const viewabilityConfig = useRef({ itemVisiblePercentThreshold: 60, minimumViewTime: 250 }).current;
 
   const handleShare = useCallback((reel: Reel) => {
     recordReelShare(reel.id);
@@ -92,10 +98,82 @@ const FoodFeed = () => {
     }).catch(() => undefined);
   }, []);
 
-  const openReel = useCallback(
-    (reelId: string) => navigation.navigate('ReelViewer', { reelId, feed: 'for_you', cuisineId }),
+  // Stable, reel-taking handlers: FoodFeedCard is memoised, so a quantity change in one row no longer re-renders every row.
+  const likeRef = useRef(toggleLike.mutate);
+  likeRef.current = toggleLike.mutate;
+  const addRef = useRef(addToCart);
+  addRef.current = addToCart;
+  const qtyRef = useRef(changeQuantity);
+  qtyRef.current = changeQuantity;
+  const handleOpen = useCallback(
+    (reel: Reel) => navigation.navigate('ReelViewer', { reelId: reel.id, feed: 'for_you', cuisineId }),
     [navigation, cuisineId],
   );
+  const handleLike = useCallback((reel: Reel) => likeRef.current(reel.id), []);
+  const handleOpenKitchen = useCallback(
+    (reel: Reel) => navigation.navigate('KitchenProfile', { kitchenId: reel.kitchen.id, kitchenName: reel.kitchen.name }),
+    [navigation],
+  );
+  const handleAddToCart = useCallback((reel: Reel) => {
+    if (!reel.meal) return;
+    addRef.current(
+      {
+        id: reel.meal.id,
+        name: reel.meal.name,
+        isOrderable: reel.meal.isAvailable,
+        image: reel.meal.image,
+        price: reel.meal.price,
+        mrp: reel.meal.mrp,
+        foodType: reel.meal.foodType,
+        calories: reel.meal.calories,
+        proteinG: reel.meal.proteinG,
+        isAvailable: reel.meal.isAvailable,
+        kitchen: reel.kitchen,
+      },
+      { sourceReelId: reel.id },
+    );
+  }, []);
+  const handleChangeQuantity = useCallback((mealId: string, next: number) => qtyRef.current(mealId, next), []);
+  const toggleMute = useCallback(() => setMuted((prev) => !prev), []);
+
+  // Posters of the first screenful and of the rows just below the viewport: on screen before the user scrolls to them.
+  const reelsRef = useRef(reels);
+  reelsRef.current = reels;
+  useEffect(() => {
+    prefetchImages(reels.slice(0, 6).map(posterSource), 6);
+  }, [reels]);
+  const onViewableItemsChanged = useRef(
+    ({ viewableItems }: { viewableItems: Array<{ item: Reel; index: number | null }> }) => {
+      viewableItems.forEach(({ item }) => recordReelView(item.id));
+      const last = viewableItems[viewableItems.length - 1]?.index;
+      if (typeof last === 'number') prefetchImages(reelsRef.current.slice(last + 1, last + 5).map(posterSource), 4);
+    },
+  ).current;
+
+  const keyExtractor = useCallback((reel: Reel) => reel.id, []);
+  const renderItem = useCallback(
+    ({ item }: ListRenderItemInfo<Reel>) => (
+      <FoodFeedCard
+        reel={item}
+        muted={muted}
+        onToggleMute={toggleMute}
+        onPress={handleOpen}
+        onLike={handleLike}
+        onShare={handleShare}
+        onOpenKitchen={handleOpenKitchen}
+        onAddToCart={handleAddToCart}
+        quantity={item.meal ? getQuantity(item.meal.id) : 0}
+        onChangeQuantity={item.meal ? handleChangeQuantity : undefined}
+      />
+    ),
+    [muted, toggleMute, handleOpen, handleLike, handleShare, handleOpenKitchen, handleAddToCart, getQuantity, handleChangeQuantity],
+  );
+  const queryRef = useRef(query);
+  queryRef.current = query;
+  const onEndReached = useCallback(() => {
+    const q = queryRef.current;
+    if (q.hasNextPage && !q.isFetchingNextPage) q.fetchNextPage();
+  }, []);
 
   return (
     <Screen background="page" edges={[]} barStyle="light-content">
@@ -203,7 +281,13 @@ const FoodFeed = () => {
               tintColor={theme.colors.text.brand}
             />
           }
-          keyExtractor={(reel) => reel.id}
+          keyExtractor={keyExtractor}
+          renderItem={renderItem}
+          windowSize={7}
+          initialNumToRender={2}
+          maxToRenderPerBatch={2}
+          updateCellsBatchingPeriod={50}
+          removeClippedSubviews
           keyboardShouldPersistTaps="handled"
           keyboardDismissMode="on-drag"
           showsVerticalScrollIndicator={false}
@@ -211,10 +295,8 @@ const FoodFeed = () => {
           scrollEventThrottle={16}
           viewabilityConfig={viewabilityConfig}
           onViewableItemsChanged={onViewableItemsChanged}
-          onEndReachedThreshold={0.5}
-          onEndReached={() => {
-            if (query.hasNextPage && !query.isFetchingNextPage) query.fetchNextPage();
-          }}
+          onEndReachedThreshold={1.5}
+          onEndReached={onEndReached}
           contentContainerStyle={
             reels.length
               ? [styles.listContent, { paddingBottom: MINI_CART_BAR_CLEARANCE + tabBarFootprint }]
@@ -237,40 +319,6 @@ const FoodFeed = () => {
               onAction={searchTerm ? () => { setSearchText(''); setSearchTerm(''); } : cuisineId ? () => setCuisineId(undefined) : undefined}
             />
           }
-          renderItem={({ item }) => (
-            <FoodFeedCard
-              reel={item}
-              muted={muted}
-              onToggleMute={() => setMuted((prev) => !prev)}
-              onPress={() => openReel(item.id)}
-              onLike={() => toggleLike.mutate(item.id)}
-              onShare={() => handleShare(item)}
-              onOpenKitchen={() =>
-                navigation.navigate('KitchenProfile', { kitchenId: item.kitchen.id, kitchenName: item.kitchen.name })
-              }
-              onAddToCart={() =>
-                item.meal &&
-                addToCart(
-                  {
-                    id: item.meal.id,
-                    name: item.meal.name,
-                    isOrderable: item.meal.isAvailable,
-                    image: item.meal.image,
-                    price: item.meal.price,
-                    mrp: item.meal.mrp,
-                    foodType: item.meal.foodType,
-                    calories: item.meal.calories,
-                    proteinG: item.meal.proteinG,
-                    isAvailable: item.meal.isAvailable,
-                    kitchen: item.kitchen,
-                  },
-                  { sourceReelId: item.id },
-                )
-              }
-              quantity={item.meal ? getQuantity(item.meal.id) : 0}
-              onChangeQuantity={item.meal ? (next) => changeQuantity(item.meal!.id, next) : undefined}
-            />
-          )}
         />
       )}
 

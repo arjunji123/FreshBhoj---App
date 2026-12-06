@@ -1,5 +1,6 @@
 import React, { useMemo } from 'react';
-import { FlatList, Image, Pressable, StyleSheet, Text, View } from 'react-native';
+import OptimizedImage from '@components/OptimizedImage';
+import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 import { BadgeCheck, Clock, Star } from 'lucide-react-native';
 import type { KitchenCard } from '@api/types';
 import { KitchenCardSkeleton } from '@components/ui';
@@ -44,9 +45,11 @@ const SearchKitchenRail: React.FC<Props> = ({ kitchens, loading, onPressKitchen 
         >
           <View style={styles.coverWrap}>
             {item.logoUrl || item.coverImage ? (
-              <Image
-                source={{ uri: (item.logoUrl ?? item.coverImage) as string }}
+              <OptimizedImage
+                uri={(item.logoUrl ?? item.coverImage) as string}
                 style={styles.cover}
+                width={64}
+                height={64}
                 resizeMode="cover"
               />
             ) : null}

@@ -15,6 +15,8 @@ export interface PageMeta {
   total: number;
   totalPages: number;
   hasNextPage: boolean;
+  /** Opaque keyset cursor: pass as `?cursor=` for the next page (reels, meals). Absent on older servers. */
+  nextCursor?: string | null;
 }
 
 export interface Paginated<T> {
@@ -132,7 +134,9 @@ export interface KitchenCard {
   name: string;
   tagline: string | null;
   logoUrl: string | null;
+  logoThumbUrl?: string | null;
   coverImage: string | null;
+  coverThumbUrl?: string | null;
   isVerified: boolean;
   rating: number;
   ratingCount: number;
@@ -438,6 +442,7 @@ export interface StoryKitchenRef {
   username: string | null;
   name: string;
   logoUrl: string | null;
+  logoThumbUrl?: string | null;
   isVerified: boolean;
   locality: string | null;
   isOpenNow: boolean;
@@ -494,6 +499,8 @@ export interface MealCard {
   slug: string;
   description: string | null;
   image: string | null;
+  /** 400px pre-generated thumbnail (backend); use in lists. */
+  thumbnailUrl?: string | null;
   images: string[];
   price: number;
   mrp: number | null;
@@ -800,6 +807,10 @@ export interface Reel {
   id: string;
   videoUrl: string;
   thumbnailUrl: string | null;
+  /** 720px first-frame poster (backend). */
+  posterUrl?: string | null;
+  /** 720px mobile rendition of the video (backend); prefer over `videoUrl` for playback. */
+  streamUrl?: string | null;
   caption: string | null;
   hashtags: string[];
   durationSec: number;
@@ -823,6 +834,7 @@ export interface Reel {
     slug: string;
     name: string;
     logoUrl: string | null;
+    logoThumbUrl?: string | null;
     isVerified: boolean;
     rating: number;
     locality: string | null;

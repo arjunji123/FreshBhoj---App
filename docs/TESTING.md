@@ -381,3 +381,6 @@ Scenario extras to repeat on the bold rows: both-account phone chooser; banned/s
 ## Checkout features batch (W2F)
 
 `__tests__/utils/checkoutW2f.test.ts`: tip parsing and bounds, tracking-poll backoff (10 s x1.5, doubles on failure, 60 s cap, stops at DELIVERED/CANCELLED), order-help form validation, GSTIN parity with the backend pattern, kitchen coupon form bounds and request body (IST day edges), What's New entry. The screens (tip chips, delivery-later day/time picker, Get help, tracking timeline/refund/ETA text, kitchen Coupons, Scheduled tab, GSTIN field, Invoice button) need a manual device check; no emulator was driven for this work.
+
+### Performance runs
+See `docs/PERFORMANCE.md`. A dev-flavour release build (`assembleDevRelease`, always with `ENVFILE=.env.e2e`) works against the local backend; run `scripts/perf-scenario.sh <label> <apk>`.

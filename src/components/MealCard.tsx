@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
-import { Image, LayoutAnimation, Pressable, StyleProp, StyleSheet, Text, View, ViewStyle, Dimensions } from 'react-native';
+import OptimizedImage from '@components/OptimizedImage';
+import { LayoutAnimation, Pressable, StyleProp, StyleSheet, Text, View, ViewStyle, Dimensions } from 'react-native';
 import { ChevronDown, Leaf } from 'lucide-react-native';
 import LikeHeart from '@components/ui/LikeHeart';
 import { formatCurrency } from '@utils/format';
@@ -15,6 +16,9 @@ import PressableScale from '@animations/PressableScale';
 import { useQueryClient } from '@tanstack/react-query';
 import { mealsApi, qk } from '@api';
 import GreenView from '@components/GreenView';
+
+const CARD_COMPACT_WIDTH = Math.min(220, Dimensions.get('window').width * 0.62);
+const CARD_FULL_WIDTH = Dimensions.get('window').width - 40;
 
 interface MealCardProps {
   meal: MealCardType;
@@ -79,11 +83,7 @@ const MealCard: React.FC<MealCardProps> = ({
       >
         <View style={styles.rowTop}>
           <View style={styles.thumbWrap}>
-            {meal.image ? (
-              <Image source={{ uri: meal.image }} style={styles.image} resizeMode="cover" />
-            ) : (
-              <View style={[styles.image, styles.imageFallback]} />
-            )}
+            <OptimizedImage uri={meal.thumbnailUrl ?? meal.image} style={styles.image} width={92} height={92} resizeMode="cover" />
             {meal.isBestseller || isHealthyMeal(meal) ? (
               <View style={[styles.thumbTag, { backgroundColor: meal.isBestseller ? theme.colors.amber[500] : theme.colors.primary[600] }]}>
                 {meal.isBestseller ? null : <Leaf size={8} color={theme.colors.text.inverse} strokeWidth={2.6} />}
@@ -184,11 +184,13 @@ const MealCard: React.FC<MealCardProps> = ({
       style={[styles.card, isCompact ? styles.cardCompact : null, style]}
     >
       <View style={[styles.imageWrap, isCompact ? styles.imageWrapCompact : null]}>
-        {meal.image ? (
-          <Image source={{ uri: meal.image }} style={styles.image} resizeMode="cover" />
-        ) : (
-          <View style={[styles.image, styles.imageFallback]} />
-        )}
+        <OptimizedImage
+          uri={isCompact ? meal.thumbnailUrl ?? meal.image : meal.image}
+          style={styles.image}
+          width={isCompact ? CARD_COMPACT_WIDTH : CARD_FULL_WIDTH}
+          height={Math.round((isCompact ? CARD_COMPACT_WIDTH : CARD_FULL_WIDTH) / (isCompact ? 4 / 3 : 16 / 10))}
+          resizeMode="cover"
+        />
 
         {meal.isBestseller ? (
           <View style={styles.bestsellerTag}>
@@ -326,7 +328,7 @@ const createStyles = (theme: ReturnType<typeof useTheme>) => StyleSheet.create({
     ...theme.elevation.sm,
   },
   cardCompact: {
-    width: Math.min(220, Dimensions.get('window').width * 0.62),
+    width: CARD_COMPACT_WIDTH,
   },
   pressed: {
     opacity: 0.94,

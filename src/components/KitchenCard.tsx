@@ -1,5 +1,6 @@
 import React, { useMemo } from 'react';
-import { Image, StyleProp, StyleSheet, Text, View, ViewStyle, Dimensions } from 'react-native';
+import OptimizedImage from '@components/OptimizedImage';
+import { StyleProp, StyleSheet, Text, View, ViewStyle, Dimensions } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import { Clock, MapPin } from 'lucide-react-native';
 import PressableScale from '@animations/PressableScale';
@@ -9,6 +10,8 @@ import type { KitchenCard as KitchenCardType } from '@api/types';
 import { VerifiedBadge } from './ui/Badge';
 import { RatingPill } from './ui/Rating';
 import { useTheme } from "@app/theme/useTheme";
+
+const RAIL_WIDTH = Math.min(272, Dimensions.get('window').width * 0.78);
 
 interface KitchenCardProps {
   kitchen: KitchenCardType;
@@ -34,7 +37,7 @@ const KitchenCard: React.FC<KitchenCardProps> = ({
     const theme = useTheme();
     const styles = useMemo(() => createStyles(theme), [theme]);
   const isRail = layout === 'rail';
-  const image = kitchen.signatureDish?.image ?? kitchen.coverImage;
+  const image = kitchen.signatureDish?.image ?? kitchen.coverThumbUrl ?? kitchen.coverImage;
 
   return (
     <PressableScale
@@ -46,11 +49,13 @@ const KitchenCard: React.FC<KitchenCardProps> = ({
       style={[styles.card, isRail ? styles.cardRail : styles.cardFull, style]}
     >
       <View style={[styles.imageWrap, isRail ? styles.imageRail : styles.imageFull]}>
-        {image ? (
-          <Image source={{ uri: image }} style={styles.image} resizeMode="cover" />
-        ) : (
-          <View style={[styles.image, styles.imageFallback]} />
-        )}
+        <OptimizedImage
+          uri={image}
+          style={styles.image}
+          width={isRail ? RAIL_WIDTH : Dimensions.get('window').width - 40}
+          height={isRail ? 180 : 200}
+          resizeMode="cover"
+        />
 
         {/* Bottom fade so the signature-dish caption stays legible on any photo. */}
         <LinearGradient
@@ -126,7 +131,7 @@ const createStyles = (theme: ReturnType<typeof useTheme>) => StyleSheet.create({
     ...theme.elevation.md,
   },
   cardRail: {
-    width: Math.min(272, Dimensions.get('window').width * 0.78),
+    width: RAIL_WIDTH,
   },
   cardFull: {
     width: '100%',

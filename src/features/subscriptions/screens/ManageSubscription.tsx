@@ -1,6 +1,7 @@
 import { AppAlert } from '@components/AppAlert';
 import React, { useRef, useState, useMemo } from 'react';
-import { Image, ScrollView, StyleSheet, View } from 'react-native';
+import OptimizedImage from '@components/OptimizedImage';
+import { ScrollView, StyleSheet, View } from 'react-native';
 import { useNavigation, useRoute, type RouteProp } from '@react-navigation/native';
 import { CalendarDays, Heart, Pause, Play, RefreshCw } from 'lucide-react-native';
 import { ApiError } from '@api';
@@ -137,7 +138,7 @@ const ManageSubscription = () => {
           <Card style={styles.card}>
             <View style={styles.headerRow}>
               {subscription.kitchen.logoUrl ? (
-                <Image source={{ uri: subscription.kitchen.logoUrl }} style={styles.kitchenLogo} resizeMode="cover" />
+                <OptimizedImage uri={subscription.kitchen.logoUrl} style={styles.kitchenLogo} resizeMode="cover" />
               ) : (
                 <View style={[styles.kitchenLogo, styles.kitchenLogoFallback]} />
               )}
@@ -223,7 +224,7 @@ const ManageSubscription = () => {
             </Text>
             <View style={styles.mealRow}>
               {nextDelivery?.meal?.images?.[0] ? (
-                <Image source={{ uri: nextDelivery.meal.images[0] }} style={styles.mealImage} resizeMode="cover" />
+                <OptimizedImage uri={nextDelivery.meal.images[0]} style={styles.mealImage} resizeMode="cover" />
               ) : (
                 <View style={[styles.mealImage, styles.mealImageFallback]} />
               )}
@@ -259,7 +260,7 @@ const ManageSubscription = () => {
               {kitchenFavorites.map((meal) => (
                 <View key={meal.id} style={styles.favoriteRow}>
                   {meal.image ? (
-                    <Image source={{ uri: meal.image }} style={styles.favoriteImage} resizeMode="cover" />
+                    <OptimizedImage uri={meal.image} style={styles.favoriteImage} resizeMode="cover" />
                   ) : (
                     <View style={[styles.favoriteImage, styles.favoriteImageFallback]} />
                   )}

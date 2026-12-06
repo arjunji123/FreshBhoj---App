@@ -1,5 +1,6 @@
 import React, { useMemo } from 'react';
-import { Image, StyleSheet, Text, View } from 'react-native';
+import OptimizedImage from '@components/OptimizedImage';
+import { StyleSheet, Text, View } from 'react-native';
 import { Star, Utensils } from 'lucide-react-native';
 import PressableScale from '@animations/PressableScale';
 import AddToCartControl from '@components/AddToCartControl';
@@ -35,7 +36,7 @@ const FitMealCard: React.FC<FitMealCardProps> = ({ meal, targets, quantity, onPr
       <View style={styles.top}>
         <View style={styles.imageWrap}>
           {meal.image ? (
-            <Image source={{ uri: meal.image }} style={styles.image} resizeMode="cover" />
+            <OptimizedImage uri={meal.image} style={styles.image} resizeMode="cover" />
           ) : (
             <View style={[styles.image, styles.placeholder]}>
               <Utensils size={26} color={FIT.emerald} strokeWidth={2} />

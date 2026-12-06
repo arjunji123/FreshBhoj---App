@@ -7,7 +7,8 @@ export const storiesApi = {
    * ever sees Jaipur kitchens. Grouped one entry per kitchen, newest-unseen
    * first; each story expires 24 hours after publishing.
    */
-  feed: (city?: string) => apiClient.get<KitchenStoryGroup[]>('/stories', { query: { city } }),
+  feed: (city?: string, limit?: number) =>
+    apiClient.get<KitchenStoryGroup[]>('/stories', { query: { city, limit } }),
 
   forKitchen: (kitchenId: string) =>
     apiClient.get<KitchenStoryGroup>(`/stories/kitchens/${kitchenId}`),

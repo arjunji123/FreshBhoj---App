@@ -10,6 +10,10 @@ const { assetExts, sourceExts } = defaultConfig.resolver
  */
 const config = {
     transformer: {
+        // Lazy `require` of every module until first use: shorter JS startup (less runs before first paint).
+        getTransformOptions: async () => ({
+            transform: { experimentalImportSupport: false, inlineRequires: true },
+        }),
         babelTransformerPath: require.resolve(
             "react-native-svg-transformer/react-native"
         )

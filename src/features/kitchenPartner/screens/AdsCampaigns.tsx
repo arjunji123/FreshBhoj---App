@@ -1,6 +1,7 @@
 import { AppAlert } from '@components/AppAlert';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { FlatList, Image, RefreshControl, ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
+import OptimizedImage from '@components/OptimizedImage';
+import { FlatList, RefreshControl, ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
 import Slider from '@react-native-community/slider';
 import {
   BarChart3,
@@ -281,7 +282,7 @@ function CampaignRow({
           </GreenView>
         </TouchableOpacity>
         {campaign.reel?.thumbnailUrl ? (
-          <Image source={{ uri: campaign.reel.thumbnailUrl }} style={styles.thumb} />
+          <OptimizedImage uri={campaign.reel.thumbnailUrl} style={styles.thumb} />
         ) : (
           <View style={[styles.thumb, styles.thumbFallback]}>
             <Clapperboard size={20} color={theme.colors.text.tertiary} />
@@ -632,7 +633,7 @@ function ReelPickerRow({ reel, selected, onPress }: { reel: KitchenReel; selecte
   return (
     <TouchableOpacity onPress={onPress} style={[styles.reelPickerRow, selected ? styles.reelPickerRowSelected : null]}>
       {reel.thumbnailUrl ? (
-        <Image source={{ uri: reel.thumbnailUrl }} style={styles.reelPickerThumb} />
+        <OptimizedImage uri={reel.thumbnailUrl} style={styles.reelPickerThumb} />
       ) : (
         <View style={[styles.reelPickerThumb, styles.thumbFallback]}>
           <Clapperboard size={16} color={theme.colors.text.tertiary} />

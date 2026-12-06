@@ -5,6 +5,7 @@ export type ReelFeedType = 'for_you' | 'following' | 'trending';
 
 export interface ReelFeedParams {
   page?: number;
+  cursor?: string;
   limit?: number;
   feed?: ReelFeedType;
   kitchenId?: string;

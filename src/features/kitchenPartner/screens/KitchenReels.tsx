@@ -1,6 +1,7 @@
 import { AppAlert } from '@components/AppAlert';
 import React, { useState, useMemo } from 'react';
-import { FlatList, Image, RefreshControl, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import OptimizedImage from '@components/OptimizedImage';
+import { FlatList, RefreshControl, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { launchImageLibrary } from 'react-native-image-picker';
 import { Clapperboard, Eye, Heart, Pause, Pencil, Play, ShoppingBag, Share2, Sparkles, Trash2 } from 'lucide-react-native';
 import { useTheme } from '@app/theme/useTheme';
@@ -247,7 +248,7 @@ const KitchenReels = () => {
           renderItem={({ item }) => (
             <Card style={styles.reelCard} padding="sm">
               {item.thumbnailUrl ? (
-                <Image source={{ uri: item.thumbnailUrl }} style={styles.reelThumb} />
+                <OptimizedImage uri={item.thumbnailUrl} style={styles.reelThumb} />
               ) : (
                 <View style={[styles.reelThumb, styles.reelThumbFallback]}>
                   <Clapperboard size={28} color={theme.colors.text.tertiary} />

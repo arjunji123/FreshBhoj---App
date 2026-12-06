@@ -1,8 +1,9 @@
-import React, { useEffect, useRef, useState, useMemo } from 'react';
+import React, { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import LikeHeart from '@components/ui/LikeHeart';
 import SaveBookmark from '@components/ui/SaveBookmark';
+import OptimizedImage from '@components/OptimizedImage';
 import {
-  Image,
+  Animated,
   LayoutChangeEvent,
   PanResponder,
   Pressable,
@@ -11,8 +12,9 @@ import {
   View,
 } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
-import { Share2, ShoppingBag } from 'lucide-react-native';
+import { Share2, ShoppingBag, Volume2, VolumeX } from 'lucide-react-native';
 import { formatCurrency } from '@utils/format';
+import { reelPosterUri } from '../reelPoster';
 import AddToCartControl from '@components/AddToCartControl';
 import AppGradient from '@components/AppGradient';
 import { VerifiedBadge } from '@components/ui';
@@ -20,119 +22,157 @@ import FoodTypeDot from '@components/ui/FoodTypeDot';
 import type { Reel } from '@api/types';
 import { useTheme } from "@app/theme/useTheme";
 import { neutral } from '@app/theme/palette';
+import { SCREEN_WIDTH } from '@utils/screen';
+import ReelVideo, { type ReelVideoHandle } from './ReelVideo';
 
 interface ReelCardProps {
   reel: Reel;
   height: number;
+  /** The reel on screen: its video plays. */
   isActive: boolean;
-  onLike: () => void;
-  onSave: () => void;
-  onShare: () => void;
-  onOpenKitchen: () => void;
-  onOpenMeal: () => void;
-  onAddToCart: () => void;
-  quantity?: number;
-  onChangeQuantity?: (next: number) => void;
+  /** Owns a native player (active, hot-ahead or kept-behind): see preloadWindow.ts. */
+  mountVideo: boolean;
+  /** App backgrounded / screen blurred: everything pauses. */
+  suspended: boolean;
+  muted: boolean;
+  onToggleMute: () => void;
+  // Handlers take the reel so the parent can pass ONE stable function to every card (memo stays effective).
+  onLike: (reel: Reel) => void;
+  onSave: (reel: Reel) => void;
+  onShare: (reel: Reel) => void;
+  onOpenKitchen: (reel: Reel) => void;
+  onOpenMeal: (reel: Reel) => void;
+  onAddToCart: (reel: Reel) => void;
   onView: (reelId: string) => void;
 }
 
 /**
  * One full-screen reel.
  *
- * The differentiator versus a plain video feed is the shoppable card: a reel
- * tied to a meal carries its price, veg marker and calories, and an Add button
- * that puts it in the cart without leaving the feed.
+ * Layers, bottom to top: poster (prefetched, so it is on screen instantly) ->
+ * native video (fades in over the poster at the first decoded frame, so there
+ * is never a spinner) -> gradient -> actions.
  *
- * The video itself renders as its poster frame — `react-native-video` is not a
- * dependency yet, so this shows the thumbnail and keeps every other behaviour
- * (paging, likes, saves, shoppable CTA, view counting) real and testable.
- * The scrub bar below fakes playback progress against `durationSec` for the
- * same reason — it seeks and loops correctly, it just isn't tied to a decoder.
+ * The shoppable card (price, veg marker, calories, Add) is the differentiator
+ * versus a plain video feed.
  */
 const ReelCard: React.FC<ReelCardProps> = ({
   reel,
   height,
   isActive,
+  mountVideo,
+  suspended,
+  muted,
+  onToggleMute,
   onLike,
   onSave,
   onShare,
   onOpenKitchen,
   onOpenMeal,
   onAddToCart,
-  quantity = 0,
-  onChangeQuantity,
   onView,
 }) => {
-    const theme = useTheme();
-    const styles = useMemo(() => createStyles(theme), [theme]);
+  const theme = useTheme();
+  const styles = useMemo(() => createStyles(theme), [theme]);
+  const videoRef = useRef<ReelVideoHandle>(null);
+
   useEffect(() => {
     // Counted once per time the reel becomes the active page.
     if (isActive) onView(reel.id);
   }, [isActive, reel.id, onView]);
 
-  const durationMs = Math.max((reel.durationSec || 15) * 1000, 1000);
-  const [progress, setProgress] = useState(0);
+  const durationSec = Math.max(reel.durationSec || 15, 1);
   const [seeking, setSeeking] = useState(false);
-  const progressRef = useRef(0);
-  const barWidthRef = useRef(0);
+  const [barWidth, setBarWidth] = useState(0);
+  const progress = useRef(new Animated.Value(0)).current;
+  const progressValue = useRef(0);
+  const seekingRef = useRef(false);
 
-  // Reset to the start every time this card stops being the one on screen.
+  // Back to the start when this card stops being the one on screen (the player restarts at 0 too).
   useEffect(() => {
     if (!isActive) {
-      progressRef.current = 0;
-      setProgress(0);
+      progressValue.current = 0;
+      progress.setValue(0);
     }
-  }, [isActive]);
+  }, [isActive, progress]);
 
-  // Ticks progress forward while active; pauses the instant the user grabs the bar.
-  useEffect(() => {
-    if (!isActive || seeking) return;
-    let startedAt = Date.now() - progressRef.current * durationMs;
-    const id = setInterval(() => {
-      let next = (Date.now() - startedAt) / durationMs;
-      if (next >= 1) {
-        next = 0;
-        startedAt = Date.now();
-      }
-      progressRef.current = next;
-      setProgress(next);
-    }, 100);
-    return () => clearInterval(id);
-  }, [isActive, seeking, durationMs]);
-
-  const seekTo = (locationX: number) => {
-    const width = barWidthRef.current;
-    if (!width) return;
-    const next = Math.min(Math.max(locationX / width, 0), 1);
-    progressRef.current = next;
-    setProgress(next);
-  };
+  // Progress comes from the decoder (no JS timers, no re-render per tick).
+  const handleProgress = useCallback(
+    (currentSec: number) => {
+      if (seekingRef.current) return;
+      const next = Math.min(currentSec / durationSec, 1);
+      progressValue.current = next;
+      progress.setValue(next);
+    },
+    [durationSec, progress],
+  );
 
   const seekResponder = useRef(
     PanResponder.create({
       onStartShouldSetPanResponder: () => true,
       onMoveShouldSetPanResponder: () => true,
       onPanResponderGrant: (evt) => {
+        seekingRef.current = true;
         setSeeking(true);
-        seekTo(evt.nativeEvent.locationX);
+        moveTo(evt.nativeEvent.locationX);
       },
-      onPanResponderMove: (evt) => seekTo(evt.nativeEvent.locationX),
-      onPanResponderRelease: () => setSeeking(false),
-      onPanResponderTerminate: () => setSeeking(false),
+      onPanResponderMove: (evt) => moveTo(evt.nativeEvent.locationX),
+      onPanResponderRelease: () => finishSeek(),
+      onPanResponderTerminate: () => finishSeek(),
     }),
   ).current;
+  const barWidthRef = useRef(0);
+  function moveTo(locationX: number) {
+    const width = barWidthRef.current;
+    if (!width) return;
+    const next = Math.min(Math.max(locationX / width, 0), 1);
+    progressValue.current = next;
+    progress.setValue(next);
+  }
+  function finishSeek() {
+    videoRef.current?.seek(progressValue.current * durationSec);
+    seekingRef.current = false;
+    setSeeking(false);
+  }
+
+  const posterUri = reelPosterUri(reel, SCREEN_WIDTH, height);
+
+  const fillStyle = useMemo(
+    () => [styles.progressFillWrap, { width: barWidth, transform: [{ translateX: Animated.multiply(Animated.subtract(progress, 1), barWidth) }] }],
+    [styles.progressFillWrap, barWidth, progress],
+  );
+  const thumbStyle = useMemo(
+    () => [styles.progressThumb, seeking ? styles.progressThumbActive : null, { transform: [{ translateX: Animated.multiply(progress, barWidth) }] }],
+    [styles.progressThumb, styles.progressThumbActive, seeking, barWidth, progress],
+  );
+
+  const handleLike = useCallback(() => onLike(reel), [onLike, reel]);
+  const handleSave = useCallback(() => onSave(reel), [onSave, reel]);
+  const handleShare = useCallback(() => onShare(reel), [onShare, reel]);
+  const handleKitchen = useCallback(() => onOpenKitchen(reel), [onOpenKitchen, reel]);
+  const handleMeal = useCallback(() => onOpenMeal(reel), [onOpenMeal, reel]);
+  const handleCart = useCallback(() => onAddToCart(reel), [onAddToCart, reel]);
 
   return (
     <View style={[styles.container, { height }]}>
-      {reel.thumbnailUrl ? (
-        <Image
-          source={{ uri: reel.thumbnailUrl }}
-          style={StyleSheet.absoluteFillObject}
-          resizeMode="cover"
+      <OptimizedImage
+        uri={posterUri}
+        style={StyleSheet.absoluteFillObject}
+        width={SCREEN_WIDTH}
+        height={height}
+        resizeMode="cover"
+        hideFallbackIcon
+        fallback={<View style={[StyleSheet.absoluteFillObject, styles.fallback]} />}
+      />
+      {mountVideo && (reel.streamUrl || reel.videoUrl) ? (
+        <ReelVideo
+          ref={videoRef}
+          uri={reel.streamUrl || reel.videoUrl}
+          playing={isActive && !suspended}
+          muted={muted}
+          onProgress={handleProgress}
         />
-      ) : (
-        <View style={[StyleSheet.absoluteFillObject, styles.fallback]} />
-      )}
+      ) : null}
 
       <LinearGradient
         colors={['rgba(15,23,42,0.45)', 'transparent', 'rgba(15,23,42,0.85)']}
@@ -147,26 +187,31 @@ const ReelCard: React.FC<ReelCardProps> = ({
             <LikeHeart size={28} itemKey={reel.id} liked={reel.isLiked} color={theme.colors.text.inverse} likedColor={theme.colors.text.inverse} />
           }
           label={reel.stats.hideLikeCount ? undefined : reel.stats.likesLabel}
-          onPress={onLike}
+          onPress={handleLike}
           accessibilityLabel={reel.isLiked ? 'Unlike' : 'Like'}
         />
         {reel.meal ? (
           <Action
             icon={<ShoppingBag size={26} color={theme.colors.text.inverse} strokeWidth={2.2} />}
-            onPress={onAddToCart}
+            onPress={handleCart}
             accessibilityLabel="Add to cart"
           />
         ) : null}
         <Action
+          icon={muted ? <VolumeX size={26} color={theme.colors.text.inverse} strokeWidth={2.2} /> : <Volume2 size={26} color={theme.colors.text.inverse} strokeWidth={2.2} />}
+          onPress={onToggleMute}
+          accessibilityLabel={muted ? 'Unmute' : 'Mute'}
+        />
+        <Action
           icon={<Share2 size={26} color={theme.colors.text.inverse} strokeWidth={2.2} />}
-          onPress={onShare}
+          onPress={handleShare}
           accessibilityLabel="Share reel"
         />
         <Action
           icon={
             <SaveBookmark size={28} itemKey={reel.id} saved={reel.isSaved} color={theme.colors.text.inverse} />
           }
-          onPress={onSave}
+          onPress={handleSave}
           accessibilityLabel={reel.isSaved ? 'Unsave' : 'Save'}
         />
       </View>
@@ -176,9 +221,9 @@ const ReelCard: React.FC<ReelCardProps> = ({
         {reel.isSponsored ? (
           <Text style={[theme.text.caption, styles.sponsored]}>Sponsored</Text>
         ) : null}
-        <Pressable style={styles.kitchenRow} onPress={onOpenKitchen} accessibilityRole="button">
+        <Pressable style={styles.kitchenRow} onPress={handleKitchen} accessibilityRole="button">
           {reel.kitchen.logoUrl ? (
-            <Image source={{ uri: reel.kitchen.logoUrl }} style={styles.kitchenLogo} />
+            <OptimizedImage uri={reel.kitchen.logoThumbUrl ?? reel.kitchen.logoUrl} style={styles.kitchenLogo} width={34} height={34} />
           ) : (
             <View style={[styles.kitchenLogo, styles.kitchenLogoFallback]} />
           )}
@@ -203,15 +248,11 @@ const ReelCard: React.FC<ReelCardProps> = ({
         {reel.meal ? (
           <Pressable
             style={styles.shopCard}
-            onPress={onOpenMeal}
+            onPress={handleMeal}
             accessibilityRole="button"
             accessibilityLabel={`Open ${reel.meal.name}`}
           >
-            {reel.meal.image ? (
-              <Image source={{ uri: reel.meal.image }} style={styles.shopImage} />
-            ) : (
-              <View style={[styles.shopImage, styles.kitchenLogoFallback]} />
-            )}
+            <OptimizedImage uri={reel.meal.image} style={styles.shopImage} width={44} height={44} />
 
             <View style={styles.shopText}>
               <View style={styles.shopTitleRow}>
@@ -228,9 +269,9 @@ const ReelCard: React.FC<ReelCardProps> = ({
             </View>
 
             <AddToCartControl
-              quantity={onChangeQuantity ? quantity : 0}
-              onAdd={onAddToCart}
-              onChangeQuantity={onChangeQuantity ?? (() => {})}
+              quantity={0}
+              onAdd={handleCart}
+              onChangeQuantity={NOOP}
               disabled={!reel.meal.isAvailable}
               size="md"
             />
@@ -243,24 +284,21 @@ const ReelCard: React.FC<ReelCardProps> = ({
         style={styles.progressHitArea}
         onLayout={(e: LayoutChangeEvent) => {
           barWidthRef.current = e.nativeEvent.layout.width;
+          setBarWidth(e.nativeEvent.layout.width);
         }}
         {...seekResponder.panHandlers}
       >
         <View style={styles.progressTrack}>
-          <AppGradient
-            colors={theme.colors.gradients.brand}
-            locations={theme.colors.gradients.brandLocations}
-            direction="horizontal"
-            style={[styles.progressFill, { width: `${progress * 100}%` }]}
-          />
+          <Animated.View style={fillStyle}>
+            <AppGradient
+              colors={theme.colors.gradients.brand}
+              locations={theme.colors.gradients.brandLocations}
+              direction="horizontal"
+              style={styles.progressFill}
+            />
+          </Animated.View>
         </View>
-        <View
-          style={[
-            styles.progressThumb,
-            seeking ? styles.progressThumbActive : null,
-            { left: `${progress * 100}%` },
-          ]}
-        />
+        <Animated.View style={thumbStyle} />
       </View>
     </View>
   );
@@ -289,7 +327,9 @@ const Action: React.FC<{
   );
 };
 
-export default ReelCard;
+const NOOP = () => undefined;
+
+export default memo(ReelCard);
 
 const createStyles = (theme: ReturnType<typeof useTheme>) => StyleSheet.create({
   container: {
@@ -347,8 +387,11 @@ const createStyles = (theme: ReturnType<typeof useTheme>) => StyleSheet.create({
     backgroundColor: 'rgba(255,255,255,0.3)',
     overflow: 'hidden',
   },
-  progressFill: {
+  progressFillWrap: {
     height: '100%',
+  },
+  progressFill: {
+    flex: 1,
     borderRadius: theme.radius.pill,
   },
   progressThumb: {
@@ -357,6 +400,7 @@ const createStyles = (theme: ReturnType<typeof useTheme>) => StyleSheet.create({
     width: 11,
     height: 11,
     borderRadius: 6,
+    left: 0,
     marginTop: -5.5,
     marginLeft: -5.5,
     backgroundColor: theme.colors.text.inverse,

@@ -1,5 +1,6 @@
 import React, { useMemo } from 'react';
-import { FlatList, Image, StyleSheet, Text, View } from 'react-native';
+import OptimizedImage from '@components/OptimizedImage';
+import { FlatList, StyleSheet, Text, View } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import { Check } from 'lucide-react-native';
 import { Skeleton } from '@components/ui';
@@ -76,7 +77,7 @@ const CuisineCarousel: React.FC<CuisineCarouselProps> = ({
               style={[styles.card, isSelected ? styles.cardSelected : null]}
             >
               {item.imageUrl ? (
-                <Image source={{ uri: item.imageUrl }} style={StyleSheet.absoluteFillObject} resizeMode="cover" />
+                <OptimizedImage uri={item.imageUrl} style={StyleSheet.absoluteFillObject} width={CARD_WIDTH} height={CARD_HEIGHT} resizeMode="cover" />
               ) : (
                 <View style={[StyleSheet.absoluteFillObject, styles.fallback]} />
               )}

@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Image, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
+import OptimizedImage from '@components/OptimizedImage';
+import { RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { Star } from 'lucide-react-native';
 import { useNavigation } from '@react-navigation/native';
 import { useTheme } from '@app/theme/useTheme';
@@ -222,7 +223,7 @@ const KitchenReviews = () => {
                 <View style={styles.reviewHead}>
                   <View style={styles.avatar}>
                     {r.author?.avatar ? (
-                      <Image source={{ uri: r.author.avatar }} style={styles.avatarImg} />
+                      <OptimizedImage uri={r.author.avatar} style={styles.avatarImg} />
                     ) : (
                       <Text variant="label" style={styles.avatarText}>
                         {(r.author?.initials ?? '?').slice(0, 2)}

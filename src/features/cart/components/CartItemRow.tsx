@@ -1,5 +1,6 @@
 import React, { useMemo } from 'react';
-import { Image, Pressable, StyleSheet, View } from 'react-native';
+import OptimizedImage from '@components/OptimizedImage';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { Minus, Plus, Trash2 } from 'lucide-react-native';
 import { formatCurrency } from '@utils/format';
 import { FoodTypeDot, Text } from '@components/ui';
@@ -26,7 +27,7 @@ const CartItemRow: React.FC<CartItemRowProps> = ({ line, onChangeQuantity, isUpd
   return (
     <View style={[styles.row, !line.meal.isAvailable ? styles.unavailable : null]}>
       {line.meal.image ? (
-        <Image source={{ uri: line.meal.image }} style={styles.image} resizeMode="cover" />
+        <OptimizedImage uri={line.meal.image} style={styles.image} resizeMode="cover" />
       ) : (
         <View style={styles.image} />
       )}

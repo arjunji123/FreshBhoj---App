@@ -1,5 +1,7 @@
 import React, { useMemo } from 'react';
-import { Image, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { reelPosterUri } from '@features/foodfeed/reelPoster';
+import OptimizedImage from '@components/OptimizedImage';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import Animated from 'react-native-reanimated';
 import { Eye, Flame, Play } from 'lucide-react-native';
@@ -84,15 +86,13 @@ const ReelsRail: React.FC<ReelsRailProps> = ({
               accessibilityLabel={reel.caption ?? `Reel from ${reel.kitchen.name}`}
               style={styles.card}
             >
-              {reel.thumbnailUrl ? (
-                <Image
-                  source={{ uri: reel.thumbnailUrl }}
+              <OptimizedImage
+                  uri={reelPosterUri(reel, CARD_WIDTH, CARD_HEIGHT)}
                   style={StyleSheet.absoluteFillObject}
+                  width={CARD_WIDTH}
+                  height={CARD_HEIGHT}
                   resizeMode="cover"
                 />
-              ) : (
-                <View style={[StyleSheet.absoluteFillObject, styles.fallback]} />
-              )}
 
               <LinearGradient
                 colors={theme.colors.overlay.imageFade}

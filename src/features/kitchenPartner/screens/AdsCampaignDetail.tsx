@@ -1,7 +1,8 @@
 import { AppAlert } from '@components/AppAlert';
 import React from 'react';
+import OptimizedImage from '@components/OptimizedImage';
 import { useMemo } from 'react';
-import { Image, RefreshControl, ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
+import { RefreshControl, ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
 import { CalendarCheck, CalendarX, Clapperboard, Eye, IndianRupee, MousePointerClick, Pause, Play, ShoppingBag, Square, TrendingUp, Users } from 'lucide-react-native';
 import { useNavigation, useRoute, type RouteProp } from '@react-navigation/native';
 import { useTheme } from '@app/theme/useTheme';
@@ -94,7 +95,7 @@ const AdsCampaignDetail = () => {
           <Card style={styles.headerCard}>
             <View style={styles.headerRow}>
               {campaign.reel?.thumbnailUrl ? (
-                <Image source={{ uri: campaign.reel.thumbnailUrl }} style={styles.thumb} />
+                <OptimizedImage uri={campaign.reel.thumbnailUrl} style={styles.thumb} />
               ) : (
                 <View style={[styles.thumb, styles.thumbFallback]}>
                   <Clapperboard size={22} color={theme.colors.text.tertiary} />

@@ -1,6 +1,7 @@
 import { AppAlert } from '@components/AppAlert';
 import React, { useState, useMemo } from 'react';
-import { Image, Pressable, StyleSheet, TextInput, View } from 'react-native';
+import OptimizedImage from '@components/OptimizedImage';
+import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 import { useNavigation, useRoute, type RouteProp } from '@react-navigation/native';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 import { Leaf, PackageCheck, Sparkles } from 'lucide-react-native';
@@ -88,7 +89,7 @@ const WriteReview = () => {
       >
         <Card padding="md" elevation="xs" style={styles.mealCard}>
           {params.mealImage ? (
-            <Image source={{ uri: params.mealImage }} style={styles.mealImage} />
+            <OptimizedImage uri={params.mealImage} style={styles.mealImage} />
           ) : (
             <View style={[styles.mealImage, styles.mealImageFallback]} />
           )}

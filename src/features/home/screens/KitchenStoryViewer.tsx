@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState, useMemo } from 'react';
+import OptimizedImage from '@components/OptimizedImage';
 import LikeHeart from '@components/ui/LikeHeart';
-import { Animated, Image, PanResponder, Pressable, Share, StyleSheet, Text, View } from 'react-native';
+import { Animated, PanResponder, Pressable, Share, StyleSheet, Text, View, Dimensions } from 'react-native';
 import { useNavigation, useRoute, type RouteProp } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Share2, ShoppingBag, X } from 'lucide-react-native';
@@ -11,6 +12,7 @@ import type { PrivateNavigation, PrivateStackParamList } from '@app/navigation/n
 import { useRequireAuth } from '@features/authentication/hooks/useRequireAuth';
 import { useAddToCartFlow } from '@features/cart/hooks/useAddToCartFlow';
 import { useMarkStorySeen, useRegisterStoryShare, useToggleStoryLike } from '../hooks/useHomeFeed';
+import { prefetchImages } from '@utils/imagePrefetch';
 import { useTheme } from "@app/theme/useTheme";
 import GreenView from '@components/GreenView';
 
@@ -57,6 +59,16 @@ const KitchenStoryViewer = () => {
   const requireAuth = useRequireAuth();
 
   const current = items[index];
+
+  // Keep the next 3 story frames (and the first frame of the next kitchen) already decoded-from-disk,
+  // so tapping forward never shows an empty frame.
+  useEffect(() => {
+    const { width, height } = Dimensions.get('window');
+    const next = items.slice(index + 1, index + 4).map((i) => i.thumbnailUrl ?? i.mediaUrl);
+    const nextGroup = groups?.[groupIdx + 1]?.items[0];
+    if (nextGroup) next.push(nextGroup.thumbnailUrl ?? nextGroup.mediaUrl);
+    prefetchImages(next.map((uri) => ({ uri, width, height })), 4);
+  }, [items, index, groups, groupIdx]);
   const progress = useRef(new Animated.Value(0)).current;
   // Guards against the last segment's animation-completion callback firing a
   // second `navigation.goBack()` after a manual tap already exited (the
@@ -221,9 +233,11 @@ const KitchenStoryViewer = () => {
     <View style={styles.screen} {...panResponder.panHandlers}>
       <FocusAwareStatusBar barStyle="light-content" />
 
-      <Image
-        source={{ uri: current.thumbnailUrl ?? current.mediaUrl }}
+      <OptimizedImage
+        uri={current.thumbnailUrl ?? current.mediaUrl}
         style={StyleSheet.absoluteFillObject}
+        width={Dimensions.get('window').width}
+        height={Dimensions.get('window').height}
         resizeMode="cover"
       />
       <View style={styles.scrim} pointerEvents="none" />
@@ -256,7 +270,7 @@ const KitchenStoryViewer = () => {
           accessibilityLabel={`Open ${kitchen.name}`}
         >
           {kitchen.logoUrl ? (
-            <Image source={{ uri: kitchen.logoUrl }} style={styles.avatar} />
+            <OptimizedImage uri={kitchen.logoUrl} style={styles.avatar} />
           ) : (
             <View style={[styles.avatar, styles.avatarFallback]}>
               <Text style={styles.avatarInitial}>{kitchen.name.charAt(0).toUpperCase()}</Text>
@@ -304,7 +318,7 @@ const KitchenStoryViewer = () => {
           accessibilityLabel={`Order ${current.meal.name}`}
         >
           {current.meal.image ? (
-            <Image source={{ uri: current.meal.image }} style={styles.mealImage} />
+            <OptimizedImage uri={current.meal.image} style={styles.mealImage} />
           ) : (
             <View style={[styles.mealImage, styles.mealImageFallback]} />
           )}

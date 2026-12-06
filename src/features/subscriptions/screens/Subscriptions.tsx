@@ -1,6 +1,7 @@
 import { AppAlert } from '@components/AppAlert';
 import React, { useRef, useState, useMemo } from 'react';
-import { FlatList, Image, RefreshControl, StyleSheet, View } from 'react-native';
+import OptimizedImage from '@components/OptimizedImage';
+import { FlatList, RefreshControl, StyleSheet, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { CalendarClock, CalendarOff } from 'lucide-react-native';
 import { ApiError } from '@api';
@@ -136,7 +137,7 @@ const Subscriptions = () => {
             >
               <View style={styles.cardRow}>
                 {item.kitchen.logoUrl ? (
-                  <Image source={{ uri: item.kitchen.logoUrl }} style={styles.logo} resizeMode="cover" />
+                  <OptimizedImage uri={item.kitchen.logoUrl} style={styles.logo} resizeMode="cover" />
                 ) : (
                   <View style={[styles.logo, styles.logoFallback]} />
                 )}

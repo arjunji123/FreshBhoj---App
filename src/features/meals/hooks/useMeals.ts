@@ -3,6 +3,7 @@ import { keepPreviousData, useInfiniteQuery, useMutation, useQuery, useQueryClie
 import { mealsApi, qk } from '@api';
 import type { MealListParams, TrendingNearbyParams } from '@api/endpoints/meals.api';
 import type { MealCard, NearbyMealCard, Paginated } from '@api/types';
+import { nextPageParam, type PageParam } from '@api/pagination';
 import { useAuthStore } from '@features/authentication/store/authStore';
 import { useRequireAuth } from '@features/authentication/hooks/useRequireAuth';
 
@@ -16,11 +17,10 @@ const PAGE_SIZE = 10;
 export function useMealFeed(filters: MealListParams = {}) {
   return useInfiniteQuery({
     queryKey: qk.meals.list(filters as Record<string, unknown>),
-    initialPageParam: 1,
+    initialPageParam: { page: 1 } as PageParam,
     queryFn: ({ pageParam }) =>
-      mealsApi.list({ ...filters, page: pageParam as number, limit: filters.limit ?? PAGE_SIZE }),
-    getNextPageParam: (lastPage: Paginated<MealCard>) =>
-      lastPage.meta.hasNextPage ? lastPage.meta.page + 1 : undefined,
+      mealsApi.list({ ...filters, ...(pageParam as PageParam), limit: filters.limit ?? PAGE_SIZE }),
+    getNextPageParam: nextPageParam<MealCard>,
     // Changing a filter keeps the old list on screen until the new one lands: no skeleton flash.
     placeholderData: keepPreviousData,
     staleTime: 60_000,

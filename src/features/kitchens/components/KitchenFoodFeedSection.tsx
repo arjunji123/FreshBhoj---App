@@ -1,5 +1,6 @@
 import React, { useMemo } from 'react';
-import { Dimensions, Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import OptimizedImage from '@components/OptimizedImage';
+import { Dimensions, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Play } from 'lucide-react-native';
 import { theme as staticTheme } from '@app/theme/index';
 import type { KitchenMedia } from '@api/types';
@@ -50,9 +51,11 @@ const KitchenFoodFeedSection: React.FC<KitchenFoodFeedSectionProps> = ({ media, 
                 accessibilityLabel={item.caption ?? 'Kitchen photo'}
                 style={({ pressed }) => [styles.postCard, pressed ? styles.pressed : null]}
               >
-                <Image
-                  source={{ uri: item.thumbnailUrl ?? item.url }}
+                <OptimizedImage
+                  uri={item.thumbnailUrl ?? item.url}
                   style={styles.postImage}
+                  width={POST_WIDTH}
+                  height={POST_WIDTH * 1.25}
                   resizeMode="cover"
                 />
                 {item.caption ? (
@@ -80,9 +83,11 @@ const KitchenFoodFeedSection: React.FC<KitchenFoodFeedSectionProps> = ({ media, 
                 accessibilityLabel={item.caption ?? 'Kitchen reel'}
                 style={({ pressed }) => [styles.reelTile, pressed ? styles.pressed : null]}
               >
-                <Image
-                  source={{ uri: item.thumbnailUrl ?? item.url }}
+                <OptimizedImage
+                  uri={item.thumbnailUrl ?? item.url}
                   style={styles.reelImage}
+                  width={REEL_TILE}
+                  height={REEL_TILE * 1.5}
                   resizeMode="cover"
                 />
                 <View style={styles.playBadge}>

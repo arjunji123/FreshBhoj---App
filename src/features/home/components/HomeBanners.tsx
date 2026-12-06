@@ -1,6 +1,6 @@
 import React, { useCallback, useMemo, useState } from 'react';
+import OptimizedImage from '@components/OptimizedImage';
 import {
-  ImageBackground,
   NativeScrollEvent,
   NativeSyntheticEvent,
   ScrollView,
@@ -98,27 +98,35 @@ const HomeBanners: React.FC<HomeBannersProps> = ({ placement }) => {
         accessibilityLabel={[banner.title, banner.subtitle].filter(Boolean).join('. ')}
         style={{ width: cardWidth }}
       >
-        {banner.imageUrl ? (
-          <ImageBackground source={{ uri: banner.imageUrl }} style={styles.card} resizeMode="cover">
-            <LinearGradient
-              colors={['rgba(0,0,0,0.62)', 'rgba(0,0,0,0.05)']}
-              start={{ x: 0, y: 0.5 }}
-              end={{ x: 1, y: 0.5 }}
-              style={StyleSheet.absoluteFill}
-            />
-            {content}
-          </ImageBackground>
-        ) : (
-          <LinearGradient
-            colors={gradientFor(banner)}
-            start={{ x: 0, y: 0 }}
-            end={{ x: 1, y: 1 }}
-            style={styles.card}
-          >
+        <LinearGradient
+          colors={gradientFor(banner)}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 1 }}
+          style={styles.card}
+        >
+          {banner.imageUrl ? (
+            <>
+              {/* If the photo can't load the gradient above stays: the banner text is never on a blank box. */}
+              <OptimizedImage
+                uri={banner.imageUrl}
+                style={StyleSheet.absoluteFill}
+                width={cardWidth}
+                height={124}
+                resizeMode="cover"
+                fallback={<View />}
+              />
+              <LinearGradient
+                colors={['rgba(0,0,0,0.62)', 'rgba(0,0,0,0.05)']}
+                start={{ x: 0, y: 0.5 }}
+                end={{ x: 1, y: 0.5 }}
+                style={StyleSheet.absoluteFill}
+              />
+            </>
+          ) : (
             <View pointerEvents="none" style={styles.orb} />
-            {content}
-          </LinearGradient>
-        )}
+          )}
+          {content}
+        </LinearGradient>
       </PressableScale>
     );
   };

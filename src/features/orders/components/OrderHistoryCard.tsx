@@ -1,5 +1,6 @@
 import React, { useMemo } from 'react';
-import { Image, StyleSheet, View } from 'react-native';
+import OptimizedImage from '@components/OptimizedImage';
+import { StyleSheet, View } from 'react-native';
 import { RotateCcw, Star } from 'lucide-react-native';
 import { formatCurrency, formatDateTime } from '@utils/format';
 import { Badge, Button, Card, Divider, type BadgeTone, Text } from '@components/ui';
@@ -41,7 +42,7 @@ const OrderHistoryCard: React.FC<OrderHistoryCardProps> = ({
         <View style={styles.header}>
           <View>
             {order.thumbnails.length ? (
-              <Image source={{ uri: order.thumbnails[0] }} style={styles.thumbnail} resizeMode="cover" />
+              <OptimizedImage uri={order.thumbnails[0]} style={styles.thumbnail} resizeMode="cover" />
             ) : (
               <View style={[styles.thumbnail, styles.thumbnailFallback]} />
             )}

@@ -1,0 +1,9 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+    <!-- Dev flavour talks to a local http:// backend (10.0.2.2). The dev flavour already asks for
+         cleartext, but the release variant's merged manifest came out `false`, so a minified
+         devRelease build (used for performance measurement) could not reach the API. Dev only. -->
+    <application
+        android:usesCleartextTraffic="true"
+        tools:replace="android:usesCleartextTraffic" />
+</manifest>

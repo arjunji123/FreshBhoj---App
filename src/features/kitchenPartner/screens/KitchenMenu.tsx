@@ -1,6 +1,7 @@
 import { AppAlert } from '@components/AppAlert';
 import React, { useMemo, useState } from 'react';
-import { FlatList, Image, Pressable, RefreshControl, StyleSheet, Switch, Text, View } from 'react-native';
+import OptimizedImage from '@components/OptimizedImage';
+import { FlatList, Pressable, RefreshControl, StyleSheet, Switch, Text, View } from 'react-native';
 import { Flame, Plus, Sparkles, Trash2 } from 'lucide-react-native';
 import { useNavigation } from '@react-navigation/native';
 import { useTheme } from '@app/theme/useTheme';
@@ -173,7 +174,7 @@ function MealRow({
     >
       <View style={styles.mealRow}>
         {meal.image ? (
-          <Image source={{ uri: meal.image }} style={styles.mealImage} />
+          <OptimizedImage uri={meal.image} style={styles.mealImage} />
         ) : (
           <View style={[styles.mealImage, styles.mealImagePlaceholder]} />
         )}

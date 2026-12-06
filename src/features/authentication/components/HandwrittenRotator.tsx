@@ -14,11 +14,11 @@ import { scale } from '@utils/responsive';
 
 /** Keep each line short enough to fit one row on a 360dp phone. */
 export const LOGIN_PHRASES = [
-  'Home food, made with love',
-  'Fresh from real kitchens',
-  'Hot tiffin, right on time',
+  'Good food, right on time',
+  'Something for every craving',
+  'Your next favourite meal',
   'Eat well, every single day',
-  'Tastes just like home',
+  "Hungry? We've got you",
 ];
 
 const LETTER_MS = 55;

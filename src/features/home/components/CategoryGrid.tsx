@@ -1,10 +1,12 @@
 import React, { useMemo } from 'react';
 import OptimizedImage from '@components/OptimizedImage';
 import { StyleSheet, Text, View } from 'react-native';
+import { SvgXml } from 'react-native-svg';
 import { Skeleton } from '@components/ui';
 import PressableScale from '@animations/PressableScale';
 import type { MealCategory } from '@api/types';
-import { CATEGORY_EMOJI } from '../home.constants';
+import { categoryArt } from '../categoryArt';
+import { useThemeStore } from '@app/theme/themeStore';
 import { useTheme } from '@app/theme/useTheme';
 
 interface CategoryGridProps {
@@ -14,10 +16,11 @@ interface CategoryGridProps {
   isLoading?: boolean;
 }
 
-/** Breakfast / Lunch / Dinner / Healthy Snacks — four real-photo tiles in a single row. */
+/** Breakfast / Lunch / Dinner / Healthy Snacks in a single row: an admin photo if set, else our illustration. */
 const CategoryGrid: React.FC<CategoryGridProps> = ({ categories, activeSlug, onSelect, isLoading }) => {
   const theme = useTheme();
   const styles = useMemo(() => createStyles(theme), [theme]);
+  const isDark = useThemeStore((s) => s.resolvedScheme) === 'dark';
 
   if (isLoading) {
     return (
@@ -53,7 +56,7 @@ const CategoryGrid: React.FC<CategoryGridProps> = ({ categories, activeSlug, onS
               {category.iconUrl ? (
                 <OptimizedImage uri={category.iconUrl} style={styles.icon} width={96} height={96} resizeMode="cover" />
               ) : (
-                <Text style={[{ color: theme.colors.text.primary }, styles.emoji]}>{CATEGORY_EMOJI[category.slug] ?? '🍽️'}</Text>
+                <SvgXml xml={categoryArt(category.slug, isDark)} width="100%" height="100%" />
               )}
             </View>
             <Text
@@ -110,9 +113,6 @@ const createStyles = (theme: ReturnType<typeof useTheme>) =>
     icon: {
       width: '100%',
       height: '100%',
-    },
-    emoji: {
-      fontSize: 24,
     },
     label: {
       textAlign: 'center',

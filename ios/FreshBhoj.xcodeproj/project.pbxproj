@@ -11,6 +11,7 @@
 		13B07FBF1A68108700A75B9A /* Images.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 13B07FB51A68108700A75B9A /* Images.xcassets */; };
 		761780ED2CA45674006654EE /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 761780EC2CA45674006654EE /* AppDelegate.swift */; };
 		81AB9BB82411601600AC10FF /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 81AB9BB72411601600AC10FF /* LaunchScreen.storyboard */; };
+		E3223D5727D910DEF4707D52 /* Kalam-Bold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 11FD25037D69E45CA0FE0D68 /* Kalam-Bold.ttf */; };
 		92EC6DEE2DF0465E9F0529EF /* MedievalSharp.ttf in Resources */ = {isa = PBXBuildFile; fileRef = D6FEA5B04F6643598F20BEFA /* MedievalSharp.ttf */; };
 /* End PBXBuildFile section */
 
@@ -25,6 +26,7 @@
 		761780EC2CA45674006654EE /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = AppDelegate.swift; path = FreshBhoj/AppDelegate.swift; sourceTree = "<group>"; };
 		81AB9BB72411601600AC10FF /* LaunchScreen.storyboard */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = file.storyboard; name = LaunchScreen.storyboard; path = FreshBhoj/LaunchScreen.storyboard; sourceTree = "<group>"; };
 		ED297162215061F000B7C4FE /* JavaScriptCore.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = JavaScriptCore.framework; path = System/Library/Frameworks/JavaScriptCore.framework; sourceTree = SDKROOT; };
+		11FD25037D69E45CA0FE0D68 /* Kalam-Bold.ttf */ = {isa = PBXFileReference; name = "Kalam-Bold.ttf"; path = "../assets/fonts/Kalam-Bold.ttf"; sourceTree = "<group>"; fileEncoding = undefined; lastKnownFileType = unknown; explicitFileType = undefined; includeInIndex = 0; };
 		D6FEA5B04F6643598F20BEFA /* MedievalSharp.ttf */ = {isa = PBXFileReference; name = "MedievalSharp.ttf"; path = "../assets/fonts/MedievalSharp.ttf"; sourceTree = "<group>"; fileEncoding = undefined; lastKnownFileType = unknown; explicitFileType = undefined; includeInIndex = 0; };
 /* End PBXFileReference section */
 
@@ -103,6 +105,7 @@
 		41C67998D0F94B57819F6423 /* Resources */ = {
 			isa = "PBXGroup";
 			children = (
+				11FD25037D69E45CA0FE0D68 /* Kalam-Bold.ttf */,
 				D6FEA5B04F6643598F20BEFA /* MedievalSharp.ttf */,
 			);
 			name = Resources;
@@ -171,6 +174,7 @@
 			files = (
 				81AB9BB82411601600AC10FF /* LaunchScreen.storyboard in Resources */,
 				13B07FBF1A68108700A75B9A /* Images.xcassets in Resources */,
+				E3223D5727D910DEF4707D52 /* Kalam-Bold.ttf in Resources */,
 				92EC6DEE2DF0465E9F0529EF /* MedievalSharp.ttf in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

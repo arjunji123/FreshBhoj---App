@@ -127,7 +127,7 @@ const Login = () => {
       ) : null}
 
       {/* Top Section */}
-      {/* The top of this screen is a dark food photo in both themes. */}
+      {/* The top of this screen is the dark green brand header in both themes. */}
       <FocusAwareStatusBar barStyle="light-content" backgroundColor="transparent" translucent />
       <LoginTopSection />
 
@@ -192,7 +192,7 @@ const createStyles = (theme: ReturnType<typeof useTheme>) => StyleSheet.create({
     position: 'absolute',
     top: Platform.OS === 'ios' ? AUTH_VALUES.loginHeaderTopIos : AUTH_VALUES.loginHeaderTopAndroid,
     right: 20,
-    zIndex: 20, // Ensures the Skip button stays clickable and above the food
+    zIndex: 20, // Ensures the Skip button stays clickable and above the header
   },
   bottomSection: {
     flex: 1,

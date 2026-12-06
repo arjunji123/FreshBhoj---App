@@ -2,6 +2,8 @@ export const fontFamilies = {
     medievalSharp: 'MedievalSharp',
     paytoneOne: 'PaytoneOne-Regular',
     mochiyPopOne: 'MochiyPopOne-Regular',
+    // Handwritten accent (login screen headline). Kalam, SIL OFL: assets/licenses/Kalam-OFL.txt
+    handwritten: 'Kalam-Bold',
     // "Bhoj Fit" wordmark: a solid geometric "Bhoj" + a slanted, sporty "Fit".
     bhojFitBhoj: 'Poppins-ExtraBold',
     bhojFitFit: 'BarlowCondensed-ExtraBoldItalic',

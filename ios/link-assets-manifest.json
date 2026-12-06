@@ -2,6 +2,10 @@
   "migIndex": 1,
   "data": [
     {
+      "path": "assets/fonts/Kalam-Bold.ttf",
+      "sha1": "5b1ca2a94b44d57d1852e50090f84579332dcd49"
+    },
+    {
       "path": "assets/fonts/MedievalSharp.ttf",
       "sha1": "2aa66be87b648c3e4ca7983c440e1f009b092ee6"
     }

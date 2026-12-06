@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { LayoutChangeEvent, Pressable, StyleSheet, View } from 'react-native';
+import { LayoutChangeEvent, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { FeedPlayIcon, BhojuTabIcon, FitTabIcon, HomeTabIcon, ProfileTabIcon } from '@components/icons';
 import Animated, {
   Easing,
@@ -27,6 +27,9 @@ const TABS: Record<string, { label: string; Icon: TabIconComponent }> = {
   BhojuTab: { label: 'Bhoju', Icon: BhojuTabIcon },
 };
 
+/** The floating bar takes this share of the phone's width (capped for large screens / tablets). */
+const BAR_WIDTH_RATIO = 0.82;
+const BAR_MAX_WIDTH = 380;
 /** Horizontal breathing room between the pill highlight and its slot edges. */
 const PILL_INSET = 6;
 const PILL_HEIGHT = 46;
@@ -41,7 +44,12 @@ const SLIDE = { duration: 260, easing: Easing.out(Easing.cubic) } as const;
 const BottomTabBar: React.FC<BottomTabBarProps> = ({ state, navigation }) => {
   const theme = useTheme();
   const bottomGapForStyles = useTabBarBottomGap();
-  const styles = useMemo(() => createStyles(theme, bottomGapForStyles), [theme, bottomGapForStyles]);
+  const { width: screenWidth } = useWindowDimensions();
+  const barWidth = Math.min(Math.round(screenWidth * BAR_WIDTH_RATIO), BAR_MAX_WIDTH);
+  const styles = useMemo(
+    () => createStyles(theme, bottomGapForStyles, barWidth),
+    [theme, bottomGapForStyles, barWidth],
+  );
   const isDark = useThemeStore((s) => s.resolvedScheme) === 'dark';
   const ACTIVE_COLOR = theme.colors.text.brand;
   // neutral[400] is too close to the raised dark surface to read as an icon/label.
@@ -178,7 +186,7 @@ const BottomTabBar: React.FC<BottomTabBarProps> = ({ state, navigation }) => {
 
 export default BottomTabBar;
 
-const createStyles = (theme: ReturnType<typeof useTheme>, bottomGap: number) => StyleSheet.create({
+const createStyles = (theme: ReturnType<typeof useTheme>, bottomGap: number, barWidth: number) => StyleSheet.create({
   container: {
     position: 'absolute',
     left: 0,
@@ -188,8 +196,7 @@ const createStyles = (theme: ReturnType<typeof useTheme>, bottomGap: number) => 
     alignItems: 'center',
   },
   bar: {
-    width: '100%',
-    marginHorizontal: 40,
+    width: barWidth,
     borderRadius: 32,
     backgroundColor: theme.colors.surface.raised,
     borderWidth: StyleSheet.hairlineWidth,

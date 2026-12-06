@@ -71,6 +71,7 @@
 	<false/>
 	<key>UIAppFonts</key>
 	<array>
+		<string>Kalam-Bold.ttf</string>
 		<string>MedievalSharp.ttf</string>
 		<string>PaytoneOne-Regular.ttf</string>
 		<string>MochiyPopOne-Regular.ttf</string>

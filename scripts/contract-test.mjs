@@ -66,6 +66,9 @@ const SHAPES = {
   '/customer/orders/active': ['[]', ORDER, { allowEmpty: true }],
   '/customer/orders/fit-streak': ['obj', { current: 'number', best: 'number', todayDone: 'boolean', week: 'array' }],
   '/customer/orders/:id': ['obj', { ...ORDER, paymentStatus: 'string', paymentMethod: 'string' }],
+  '/customer/orders/:id/support': ['obj', { issueTypes: 'array', canOpen: 'boolean' }],
+  '/customer/orders/schedule-slots': ['obj', { kitchenId: 'string', minLeadMins: 'number', maxDaysAhead: 'number', stepMins: 'number', days: 'array' }, { query: () => `?kitchenId=${ids['/kitchens/:id']}` }],
+  '/config/app-status': ['obj', { maintenance: 'object', platforms: 'object', serverTime: 'string' }],
   '/customer/orders/:id/tracking': ['obj', { id: 'string', status: 'string' }],
   '/customer/orders/:id/messages': ['[]', { id: 'string' }, { allowEmpty: true }],
   '/customer/reviews/pending': ['[]', {}, { allowEmpty: true }],
@@ -203,7 +206,7 @@ for (const tmpl of gets) {
     if (!id) { record(`GET ${tmpl}`, 'SKIP', 'no seed record available to resolve :id'); continue; }
     url = tmpl.replace(':key', id).replace(':id', id);
   }
-  const r = await call('GET', url + (opts.query || ''));
+  const r = await call('GET', url + (typeof opts.query === 'function' ? opts.query() : opts.query || ''));
   if (r.status !== 200) { record(`GET ${tmpl}`, 'FAIL', `HTTP ${r.status} ${r.json?.message ?? ''}`); continue; }
   if (r.json && 'success' in r.json && r.json.success === false) { record(`GET ${tmpl}`, 'FAIL', 'success=false'); continue; }
   const errs = validate(kind, fields, opts, r.json?.data);
